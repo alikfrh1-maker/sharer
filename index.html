@@ -1984,6 +1984,18 @@ create policy "messages update" on public.vault_messages for update using (true)
               <button type="button" class="btn btn-primary btn-sm" id="saveSiteControlBtn">حفظ إعدادات الموقع</button>
             </div>
 
+            <!-- Visibility Control Panel (Creator / manageVisibility) -->
+            <div class="panel-card" id="visibilityControlCard" style="margin-bottom:0;display:none;grid-column:1 / -1;">
+              <div class="panel-title">
+                <span>التحكم في إظهار وإخفاء الأزرار والقوائم والأشرطة</span>
+                <button type="button" class="btn btn-sm" id="resetVisibilityBtn">إظهار الكل للجميع</button>
+              </div>
+              <p style="font-size:0.8rem;color:var(--muted);margin-bottom:12px;">
+                حدّد لكل زر أو قائمة أو شريط إن كان ظاهراً للجميع، أو مخفياً عمّن لا يمتلك صلاحية معينة، أو مخفياً بالكامل إلا عن الصانع وأصحاب صلاحية إدارة الإظهار.
+              </p>
+              <div id="visibilityControlList" style="display:flex;flex-direction:column;gap:8px;max-height:420px;overflow-y:auto;"></div>
+            </div>
+
             <!-- Keyboard Shortcuts -->
             <div class="panel-card" style="margin-bottom:0;">
               <div class="panel-title">اختصارات لوحة المفاتيح</div>
@@ -3095,6 +3107,12 @@ create policy "messages update" on public.vault_messages for update using (true)
       PHRASE_MAP["إرسال الرسائل في قسم المراسلة"] = ["Send messages in Messaging", "メッセージ送信権限", "允许发送消息", "메시지 전송 권한"];
       PHRASE_MAP["منع رؤية الرسائل العامة"] = ["Block viewing public messages", "全体メッセージ閲覧禁止", "禁止查看公开消息", "전체 메시지 열람 금지"];
       PHRASE_MAP["منع رؤية الرسائل الخاصة"] = ["Block viewing private messages", "個別メッセージ閲覧禁止", "禁止查看私信", "개인 메시지 열람 금지"];
+      PHRASE_MAP["إخفاء وإظهار الأزرار والقوائم والأشرطة"] = ["Hide / show buttons, menus & bars", "ボタン・メニュー・バー表示管理", "隐藏/显示按钮、菜单与栏", "버튼·메뉴·바 표시 관리"];
+      PHRASE_MAP["التحكم في إظهار وإخفاء الأزرار والقوائم والأشرطة"] = ["Buttons, Menus & Bars Visibility", "ボタン・メニュー・バー表示制御", "按钮、菜单与栏可见性控制", "버튼·메뉴·바 표시 제어"];
+      PHRASE_MAP["إظهار الكل للجميع"] = ["Show All", "すべて表示", "全部显示", "전체 표시"];
+      PHRASE_MAP["ظاهر للجميع"] = ["Visible to All", "全員に表示", "对所有人可见", "전체 공개"];
+      PHRASE_MAP["لأصحاب الصلاحية فقط"] = ["Permission Required", "権限保持者のみ", "仅限有权限者", "권한 보유자만"];
+      PHRASE_MAP["مخفي عن الجميع"] = ["Hidden from All", "全員に非表示", "对所有人隐藏", "전체 숨김"];
 
       const LANG_IDX = { en: 0, ja: 1, zh: 2, ko: 3 };
 
@@ -3424,6 +3442,7 @@ create policy "messages update" on public.vault_messages for update using (true)
         reportsQuery: "",
         reportsTab: "mine",
         msgTab: "public",
+        visibility: {},
         pendingReportCtx: null,
         pendingAskReportId: null,
         reports: [], 
@@ -3844,6 +3863,32 @@ create policy "messages update" on public.vault_messages for update using (true)
       }
 
       const STORAGE_SITE_CFG_KEY = "vault_site_cfg_v1";
+      const STORAGE_VISIBILITY_KEY = "vault_visibility_v1";
+      const VISIBILITY_ITEMS = [
+        { key: "nav:discover", label: "قائمة ديسكوفر (استكشاف)", selector: '.nav-btn[data-view="discover"]', defaultPerm: "" },
+        { key: "nav:search", label: "قائمة البحث الموحّد", selector: '.nav-btn[data-view="search"]', defaultPerm: "" },
+        { key: "nav:vault", label: "قائمة الصيغ والأقسام", selector: '.nav-btn[data-view="vault"]', defaultPerm: "" },
+        { key: "nav:upload", label: "قائمة رفع ملف جديد", selector: '.nav-btn[data-view="upload"]', defaultPerm: "" },
+        { key: "nav:users", label: "قائمة المستخدمون", selector: '.nav-btn[data-view="users"]', defaultPerm: "" },
+        { key: "nav:reports", label: "قائمة الإبلاغات", selector: '.nav-btn[data-view="reports"]', defaultPerm: "viewAllReports" },
+        { key: "nav:messages", label: "قائمة المراسلة", selector: '.nav-btn[data-view="messages"]', defaultPerm: "sendMessages" },
+        { key: "nav:settings", label: "قائمة السحابة والأمان", selector: '.nav-btn[data-view="settings"]', defaultPerm: "manageCloud" },
+        { key: "btn:quickUpload", label: "زر (+ رفع ملف) العلوي", selector: '#quickUploadNavBtn', defaultPerm: "" },
+        { key: "btn:topReport", label: "زر (إبلاغ) العلوي", selector: '#topReportBtn', defaultPerm: "" },
+        { key: "btn:sort", label: "شريط ترتيب الملفات", selector: '#globalSortSelect', defaultPerm: "" },
+        { key: "bar:discoverChips", label: "شريط الصيغ السريع في ديسكوفر", selector: '#discoverChipsBar', defaultPerm: "" },
+        { key: "bar:vaultChips", label: "شريط الصيغ السريع في الأقسام", selector: '#vaultChipsBar', defaultPerm: "" },
+        { key: "bar:discoverSearch", label: "شريط البحث في ديسكوفر", selector: '[data-section-search="discoverSearchInput"]', defaultPerm: "" },
+        { key: "bar:vaultSearch", label: "شريط البحث في الأقسام", selector: '[data-section-search="vaultSearchInput"]', defaultPerm: "" },
+        { key: "bar:usersSearch", label: "شريط البحث في المستخدمين", selector: '[data-section-search="usersSearchInput"]', defaultPerm: "" },
+        { key: "bar:reportsSearch", label: "شريط البحث في الإبلاغات", selector: '[data-section-search="reportsSearchInput"]', defaultPerm: "" },
+        { key: "bar:settingsSearch", label: "شريط البحث في الإعدادات", selector: '[data-section-search="settingsSearchInput"]', defaultPerm: "" },
+        { key: "btn:newReport", label: "زر (إرسال إبلاغ جديد)", selector: '#reportsViewNewBtn', defaultPerm: "" },
+        { key: "btn:msgForm", label: "شريط إرسال الرسائل في المراسلة", selector: '#msgForm', defaultPerm: "sendMessages" },
+        { key: "bar:deleteBtns", label: "أزرار حذف الملفات", selector: '[data-action="delete"]', defaultPerm: "deleteAnyFile" },
+        { key: "bar:reportFileBtns", label: "أزرار الإبلاغ عن الملفات", selector: '[data-action="report-file"]', defaultPerm: "" },
+        { key: "bar:reportUserBtns", label: "أزرار الإبلاغ عن المستخدمين", selector: '[data-action="report-user"]', defaultPerm: "" }
+      ];
       const PERM_DEFS = [
         { key: "deleteAnyFile", label: "حذف أي ملف (بدون PIN)" },
         { key: "deleteUsers", label: "حذف المستخدمين (عدا الصانع)" },
@@ -3865,7 +3910,8 @@ create policy "messages update" on public.vault_messages for update using (true)
         { key: "resolveReports", label: "الموافقة على الإبلاغات أو رفضها" },
         { key: "removeAvatars", label: "إزالة صور المستخدمين" },
         { key: "bypassUploadLimits", label: "تجاوز حد حجم الرفع" },
-        { key: "sendMessages", label: "إرسال الرسائل في قسم المراسلة" }
+        { key: "sendMessages", label: "إرسال الرسائل في قسم المراسلة" },
+        { key: "manageVisibility", label: "إخفاء وإظهار الأزرار والقوائم والأشرطة" }
       ];
 
       const STORAGE_REPORTS_KEY = "vault_reports_v1";
@@ -4054,6 +4100,68 @@ create policy "messages update" on public.vault_messages for update using (true)
         if (utIn) utIn.value = cfg.customUploadTerms || "";
       }
 
+      function applyVisibilityRules() {
+        let styleEl = document.getElementById("dynamicVisibilityStyle");
+        if (!styleEl) {
+          styleEl = document.createElement("style");
+          styleEl.id = "dynamicVisibilityStyle";
+          document.head.appendChild(styleEl);
+        }
+        const canBypass = isCreatorUser() || hasPerm("manageVisibility");
+        if (canBypass) {
+          styleEl.textContent = "";
+          return;
+        }
+        const rules = state.visibility || {};
+        const cssRules = [];
+        for (const item of VISIBILITY_ITEMS) {
+          const r = rules[item.key];
+          if (!r || r.mode === "all") continue;
+          if (r.mode === "hidden") {
+            cssRules.push(`${item.selector} { display: none !important; }`);
+          } else if (r.mode === "perm" && r.perm && !hasPerm(r.perm)) {
+            cssRules.push(`${item.selector} { display: none !important; }`);
+          }
+        }
+        styleEl.textContent = cssRules.join("\n");
+      }
+
+      function renderVisibilityControlPanel() {
+        const card = document.getElementById("visibilityControlCard");
+        const listEl = document.getElementById("visibilityControlList");
+        if (!card || !listEl) return;
+        const canManage = isCreatorUser() || hasPerm("manageVisibility");
+        card.style.display = canManage ? "block" : "none";
+        if (!canManage) return;
+
+        const rules = state.visibility || {};
+        const permOptionsHtml = PERM_DEFS.map((p) => `<option value="${escapeHtml(p.key)}">${escapeHtml(p.label)}</option>`).join("");
+        listEl.innerHTML = VISIBILITY_ITEMS.map((item) => {
+          const r = rules[item.key] || { mode: "all", perm: item.defaultPerm || PERM_DEFS[0].key };
+          const mode = r.mode || "all";
+          const perm = r.perm || item.defaultPerm || PERM_DEFS[0].key;
+          return `
+            <div data-vis-row="${escapeHtml(item.key)}" style="display:grid;grid-template-columns:minmax(180px,1.2fr) minmax(150px,0.9fr) minmax(180px,1.2fr);gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--bg-elev);">
+              <span style="font-size:0.82rem;font-weight:700;">${escapeHtml(item.label)}</span>
+              <select class="select vis-mode-sel" data-vis-key="${escapeHtml(item.key)}" style="padding:6px 8px;font-size:0.78rem;">
+                <option value="all" ${mode === "all" ? "selected" : ""}>ظاهر للجميع</option>
+                <option value="perm" ${mode === "perm" ? "selected" : ""}>لأصحاب الصلاحية فقط</option>
+                <option value="hidden" ${mode === "hidden" ? "selected" : ""}>مخفي عن الجميع</option>
+              </select>
+              <select class="select vis-perm-sel" data-vis-key="${escapeHtml(item.key)}" style="padding:6px 8px;font-size:0.78rem;" ${mode === "perm" ? "" : "disabled"}>
+                ${permOptionsHtml.replace(`value="${escapeHtml(perm)}"`, `value="${escapeHtml(perm)}" selected`)}
+              </select>
+            </div>
+          `;
+        }).join("");
+      }
+
+      async function saveVisibilityRules() {
+        safeLocalSet(STORAGE_VISIBILITY_KEY, state.visibility);
+        await idbMetaSet(STORAGE_VISIBILITY_KEY, state.visibility);
+        applyVisibilityRules();
+      }
+
       function populateMyProfileForm() {
         if (!state.currentUser || isCreatorUser()) return;
         const acc = getAccounts().find((a) => a.username === state.currentUser.username);
@@ -4237,6 +4345,8 @@ create policy "messages update" on public.vault_messages for update using (true)
           const canSiteCtrl = isCreatorUser() || hasPerm("manageSiteInfo") || hasPerm("manageSiteTerms");
           siteCtrl.style.display = canSiteCtrl ? "block" : "none";
         }
+        renderVisibilityControlPanel();
+        applyVisibilityRules();
         const sbSave = document.getElementById("saveSupabaseBtn");
         if (sbSave) sbSave.disabled = !hasPerm("manageCloud") && state.currentUser !== null;
         const limSave = document.getElementById("saveSecurityBtn");
@@ -4808,6 +4918,8 @@ create policy "messages update" on public.vault_messages for update using (true)
 
         const savedSiteCfg = safeLocalGet(STORAGE_SITE_CFG_KEY, null) || await idbMetaGet(STORAGE_SITE_CFG_KEY, null);
         if (savedSiteCfg) state.siteCfg = { ...state.siteCfg, ...savedSiteCfg };
+        const savedVis = safeLocalGet(STORAGE_VISIBILITY_KEY, null) || await idbMetaGet(STORAGE_VISIBILITY_KEY, null);
+        if (savedVis && typeof savedVis === "object") state.visibility = savedVis;
         const savedLang = safeLocalGet(STORAGE_LANG_KEY, null) || await idbMetaGet(STORAGE_LANG_KEY, null) || "en";
         applyLanguage(savedLang, false);
         applySiteSettingsToUI();
@@ -6631,6 +6743,8 @@ create policy "messages update" on public.vault_messages for update using (true)
               if (card.id === "siteControlCard") {
                 const can = isCreatorUser() || hasPerm("manageSiteInfo") || hasPerm("manageSiteTerms");
                 card.style.display = can ? "block" : "none";
+              } else if (card.id === "visibilityControlCard") {
+                card.style.display = (isCreatorUser() || hasPerm("manageVisibility")) ? "block" : "none";
               } else {
                 card.style.display = "block";
               }
@@ -6640,6 +6754,8 @@ create policy "messages update" on public.vault_messages for update using (true)
             if (card.id === "siteControlCard") {
               const can = isCreatorUser() || hasPerm("manageSiteInfo") || hasPerm("manageSiteTerms");
               card.style.display = (can && txt.includes(q)) ? "block" : "none";
+            } else if (card.id === "visibilityControlCard") {
+              card.style.display = ((isCreatorUser() || hasPerm("manageVisibility")) && txt.includes(q)) ? "block" : "none";
             } else {
               card.style.display = txt.includes(q) ? "block" : "none";
             }
@@ -7283,6 +7399,30 @@ create policy "messages update" on public.vault_messages for update using (true)
           await idbMetaSet(STORAGE_SITE_CFG_KEY, state.siteCfg);
           applySiteSettingsToUI();
           showToast("تم حفظ إعدادات الموقع بنجاح!", "ok");
+        });
+
+        document.getElementById("visibilityControlList")?.addEventListener("change", async (e) => {
+          if (!(isCreatorUser() || hasPerm("manageVisibility"))) return;
+          const el = e.target.closest(".vis-mode-sel, .vis-perm-sel");
+          if (!el) return;
+          const key = el.dataset.visKey;
+          const row = document.querySelector(`[data-vis-row="${key}"]`);
+          const modeSel = row?.querySelector(".vis-mode-sel");
+          const permSel = row?.querySelector(".vis-perm-sel");
+          if (!modeSel || !permSel) return;
+          const mode = modeSel.value;
+          permSel.disabled = mode !== "perm";
+          state.visibility[key] = { mode, perm: permSel.value };
+          await saveVisibilityRules();
+          showToast("تم حفظ إعداد الإظهار والإخفاء.", "ok");
+        });
+
+        document.getElementById("resetVisibilityBtn")?.addEventListener("click", async () => {
+          if (!(isCreatorUser() || hasPerm("manageVisibility"))) return;
+          state.visibility = {};
+          await saveVisibilityRules();
+          renderVisibilityControlPanel();
+          showToast("تمت إعادة إظهار جميع الأزرار والقوائم والأشرطة.", "ok");
         });
 
         // Return to Creator after impersonating
