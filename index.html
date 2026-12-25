@@ -1265,6 +1265,21 @@
           </span>
         </button>
 
+        <button class="nav-btn" id="navProfileEditBtn" data-view="profile" role="tab" aria-selected="false" style="display:none;">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            تعديل البيانات
+          </span>
+        </button>
+
+        <button class="nav-btn" data-view="users" role="tab" aria-selected="false">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            المستخدمون
+          </span>
+          <span class="nav-badge" id="navCountUsers">1</span>
+        </button>
+
         <button class="nav-btn" data-view="settings" role="tab" aria-selected="false">
           <span class="nav-btn-left">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -1412,6 +1427,10 @@
                 <span>رفع ملف إلى الخزينة</span>
                 <span style="font-size:0.76rem;color:var(--amber-light);" id="uploadTargetBadge">الوجهة: IndexedDB</span>
               </div>
+              <div id="uploadAsBanner" style="display:none;background:rgba(245,158,11,0.12);border:1px solid var(--border-strong);border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:0.8rem;align-items:center;justify-content:space-between;gap:8px;">
+                <span id="uploadAsText">👑 الرفع باسم مستخدم آخر</span>
+                <button type="button" class="btn btn-sm" id="clearUploadAsBtn">إلغاء</button>
+              </div>
 
               <div class="dropzone" id="fileDropzone" tabindex="0" role="button" aria-label="اختر ملفاً أو اسحبه هنا">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
@@ -1525,6 +1544,75 @@
           </div>
         </section>
 
+        <!-- VIEW: EDIT MY PROFILE (Hidden for Creator & Guests) -->
+        <section class="view" id="view-profile" aria-label="تعديل البيانات الشخصية">
+          <div class="panel-card" style="max-width:680px;">
+            <div class="panel-title">
+              <span>تعديل البيانات الشخصية</span>
+              <span class="hint-code" id="profileEditHandle">@user</span>
+            </div>
+            <p style="font-size:0.8rem;color:var(--muted);margin-bottom:14px;">
+              حدّث بيانات حسابك الظاهرة للجميع وتحكّم في إظهار صفحتك داخل قائمة المستخدمين. يتطلب الحفظ توثيق كلمة السر الحالية.
+            </p>
+            <form id="myProfileEditForm" style="display:flex;flex-direction:column;gap:12px;">
+              <div class="form-grid" style="margin-bottom:0;">
+                <div class="field">
+                  <label for="profDisplayName">اسم المستخدم الظاهر للجميع</label>
+                  <input id="profDisplayName" class="input" required placeholder="مثال: أحمد" />
+                </div>
+                <div class="field">
+                  <label for="profUsername">اسم المستخدم (للدخول)</label>
+                  <input id="profUsername" class="input" dir="ltr" required placeholder="مثال: ahmed" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="profBio">نبذة عن صفحتي (اختياري)</label>
+                <textarea id="profBio" class="textarea" style="min-height:66px;" placeholder="اكتب تعريفاً مختصراً يظهر في صفحتك..."></textarea>
+              </div>
+
+              <div class="field">
+                <label for="profContact">رابط أو وسيلة تواصل (اختياري)</label>
+                <input id="profContact" class="input" placeholder="مثال: @telegram أو بريد تواصل" />
+              </div>
+
+              <label style="display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:11px;background:var(--bg);border:1px solid var(--border);font-size:0.86rem;font-weight:700;cursor:pointer;">
+                <input type="checkbox" id="profIsPublic" checked />
+                <span>إظهار صفحتي في قائمة المستخدمين للجميع</span>
+              </label>
+
+              <div class="form-grid" style="margin-bottom:0;">
+                <div class="field">
+                  <label for="profNewPass">كلمة السر الجديدة (اتركه فارغاً للإبقاء)</label>
+                  <input id="profNewPass" type="password" class="input" minlength="4" placeholder="كلمة سر جديدة..." />
+                </div>
+                <div class="field">
+                  <label for="profCurrentPass">كلمة السر الحالية (إلزامي للتوثيق)</label>
+                  <input id="profCurrentPass" type="password" class="input" required placeholder="أدخل كلمة سرك الحالية..." />
+                </div>
+              </div>
+
+              <div style="display:flex;gap:10px;justify-content:flex-end;">
+                <button type="submit" class="btn btn-primary">حفظ التعديلات</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- VIEW: USERS LIST -->
+        <section class="view" id="view-users" aria-label="قائمة المستخدمين">
+          <div class="panel-card">
+            <div class="panel-title">
+              <span>قائمة المستخدمين</span>
+              <span style="font-size:0.78rem;color:var(--muted);" id="usersCountLabel">1 مستخدم</span>
+            </div>
+            <p style="font-size:0.8rem;color:var(--muted);margin-bottom:14px;">
+              اضغط على أي مستخدم لعرض معلوماته وجميع الملفات التي رفعها. إذا كنت مسجلاً بحساب <strong>الصانع</strong> يمكنك الدخول لحسابه، الرفع باسمه، أو حذفه.
+            </p>
+            <div class="files-grid" id="usersGrid" style="grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));"></div>
+          </div>
+        </section>
+
         <!-- VIEW 5: SETTINGS / CLOUD & SECURITY -->
         <section class="view" id="view-settings" aria-label="إعدادات السحابة والأمان">
           <div class="settings-grid">
@@ -1584,6 +1672,31 @@ create policy "public insert" on public.vault_items for insert with check (true)
 create policy "public delete" on public.vault_items for delete using (true);</pre>
                 <button class="btn btn-sm" id="copySqlBtn" style="margin-top:6px;">نسخ كود SQL</button>
               </details>
+            </div>
+
+            <!-- Site Control Panel (Creator / Delegated) -->
+            <div class="panel-card" id="siteControlCard" style="margin-bottom:0;display:none;">
+              <div class="panel-title">
+                <span>👑 تحكم الصانع في الموقع</span>
+                <span class="hint-code">إدارة شاملة</span>
+              </div>
+              <div class="field" style="margin-bottom:10px;">
+                <label for="siteTitleInput">اسم الموقع</label>
+                <input id="siteTitleInput" class="input" placeholder="خزينة الصيغ والملفات" />
+              </div>
+              <div class="field" style="margin-bottom:10px;">
+                <label for="siteSubtitleInput">الوصف الفرعي / الترحيب</label>
+                <input id="siteSubtitleInput" class="input" placeholder="إصدار السحابة والأمان v2" />
+              </div>
+              <div class="field" style="margin-bottom:10px;">
+                <label for="siteCustomTermsInput">نص شروط الاستخدام المخصص (اختياري)</label>
+                <textarea id="siteCustomTermsInput" class="textarea" style="min-height:70px;" placeholder="اتركه فارغاً لاستخدام النص الافتراضي..."></textarea>
+              </div>
+              <div class="field" style="margin-bottom:12px;">
+                <label for="uploadCustomTermsInput">نص شروط رفع الملفات المخصص (اختياري)</label>
+                <textarea id="uploadCustomTermsInput" class="textarea" style="min-height:60px;" placeholder="اتركه فارغاً لاستخدام النص الافتراضي..."></textarea>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="saveSiteControlBtn">حفظ إعدادات الموقع</button>
             </div>
 
             <!-- Keyboard Shortcuts -->
@@ -1672,14 +1785,50 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         <button class="btn btn-sm btn-icon" data-close-modal="authModal" aria-label="إغلاق">✕</button>
       </div>
       <div class="modal-body">
-        <div id="authLoggedInBox" style="display:none;text-align:center;padding:8px 0;">
-          <div style="font-size:2rem;margin-bottom:6px;">👤</div>
-          <div style="font-weight:800;font-size:1.05rem;" id="authCurrentDisplay">—</div>
-          <div style="font-size:0.8rem;color:var(--amber-light);font-family:var(--mono);margin-bottom:14px;" id="authCurrentUser">@user</div>
-          <p style="font-size:0.8rem;color:var(--muted);margin-bottom:14px;">
-            جميع الملفات التي ترفعها الآن تُسجّل باسم حسابك، ويمكنك حذف الملفات المحمية بخيار <strong>المالك</strong> أو <strong>المالك أو PIN</strong> مباشرة.
-          </p>
-          <button type="button" class="btn btn-danger btn-sm" id="logoutBtn">تسجيل الخروج</button>
+        <div id="authLoggedInBox" style="display:none;padding:4px 0;">
+          <div style="text-align:center;margin-bottom:12px;">
+            <div style="font-size:2rem;margin-bottom:4px;" id="authCurrentAvatar">👤</div>
+            <div style="font-weight:800;font-size:1.08rem;" id="authCurrentDisplay">—</div>
+            <div style="font-size:0.8rem;color:var(--amber-light);font-family:var(--mono);" id="authCurrentUser">@user</div>
+            <div id="authRoleBadge" style="display:inline-block;margin-top:6px;font-size:0.72rem;font-weight:800;padding:2px 10px;border-radius:99px;background:rgba(245,158,11,0.14);color:var(--amber-light);border:1px solid var(--border-strong);">مستخدم</div>
+          </div>
+
+          <div id="myPermsBox" style="border:1px solid var(--border);border-radius:11px;padding:10px;margin-bottom:10px;background:var(--bg);">
+            <div style="font-size:0.78rem;font-weight:800;color:var(--amber-light);margin-bottom:6px;">صلاحياتي الحالية</div>
+            <div id="myPermsList" style="display:flex;flex-wrap:wrap;gap:5px;font-size:0.72rem;"></div>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-sm" id="returnToCreatorBtn" style="display:none;width:100%;margin-bottom:10px;">👑 العودة إلى حساب الصانع</button>
+
+          <details id="changePasswordDetails" style="border:1px solid var(--border);border-radius:11px;padding:10px;margin-bottom:10px;background:var(--bg);">
+            <summary style="cursor:pointer;font-size:0.84rem;font-weight:800;color:var(--amber-light);">تغيير كلمة المرور</summary>
+            <form id="changePasswordForm" style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
+              <div class="field">
+                <label for="oldPassInput">كلمة المرور الحالية (للتوثيق)</label>
+                <input id="oldPassInput" type="password" class="input" required />
+              </div>
+              <div class="field">
+                <label for="newPassInput">كلمة المرور الجديدة</label>
+                <input id="newPassInput" type="password" class="input" minlength="4" required />
+              </div>
+              <div class="field">
+                <label for="newPassConfirmInput">تأكيد كلمة المرور الجديدة</label>
+                <input id="newPassConfirmInput" type="password" class="input" minlength="4" required />
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">حفظ كلمة المرور الجديدة</button>
+            </form>
+          </details>
+
+          <details id="deleteAccountDetails" style="border:1px solid rgba(239,68,68,0.3);border-radius:11px;padding:10px;margin-bottom:12px;background:rgba(239,68,68,0.06);">
+            <summary style="cursor:pointer;font-size:0.84rem;font-weight:800;color:#fca5a5;">حذف المستخدم (حسابي)</summary>
+            <form id="deleteSelfAccountForm" style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
+              <div style="font-size:0.75rem;color:var(--muted);">أدخل كلمة مرورك الحالية لتأكيد حذف حسابك نهائياً.</div>
+              <input id="deleteSelfPassInput" type="password" class="input" placeholder="كلمة المرور للتوثيق..." required />
+              <button type="submit" class="btn btn-danger btn-sm">تأكيد حذف حسابي</button>
+            </form>
+          </details>
+
+          <button type="button" class="btn btn-sm" id="logoutBtn" style="width:100%;">تسجيل الخروج</button>
         </div>
 
         <div id="authFormsBox">
@@ -1745,6 +1894,20 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
     </div>
   </div>
 
+  <!-- User Profile Modal -->
+  <div class="modal-backdrop" id="userProfileModal" role="dialog" aria-modal="true" aria-labelledby="userProfileTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title" id="userProfileTitle">ملف المستخدم</div>
+        <button class="btn btn-sm btn-icon" data-close-modal="userProfileModal" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="modal-body" id="userProfileBody"></div>
+      <div class="modal-foot" id="userProfileFoot">
+        <button class="btn btn-sm" data-close-modal="userProfileModal">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 
   <script>
@@ -1758,6 +1921,9 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
       const STORAGE_CFG_KEY = "vault_cfg_v2";
       const STORAGE_SEC_KEY = "vault_sec_v2";
       const STORAGE_ACCOUNTS_KEY = "vault_accounts_v1";
+      const CREATOR_USERNAME = "creator";
+      const CREATOR_DISPLAY = "الصانع";
+      const CREATOR_DEFAULT_PASS = "134679";
       const STORAGE_SESSION_KEY = "vault_session_v1";
       const STORAGE_TERMS_USERS_KEY = "vault_terms_accepted_users_v1";
       const STORAGE_UPLOAD_TERMS_KEY = "vault_upload_terms_accepted_v1";
@@ -1825,7 +1991,10 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         exeTargetId: null,
         sbConfig: { url: "", key: "", bucket: "vault-files", table: "vault_items", enabled: false },
         security: { maxSizeMb: 25, deleteMode: "pin", deletePin: "", blockedExts: "" },
-        currentUser: null, // { username, displayName }
+        siteCfg: { title: "", subtitle: "", customSiteTerms: "", customUploadTerms: "" },
+        currentUser: null, // { username, displayName, role }
+        impersonatingFromCreator: false,
+        uploadAsUser: null, // { username, displayName } when Creator uploads on behalf of someone
         storageBackend: "indexeddb" // "supabase" | "indexeddb" | "memory" 
       };
 
@@ -2223,7 +2392,162 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
       }
 
       function normalizeUsername(u) {
-        return String(u || "").trim().toLowerCase().replace(/[^a-z0-9_.-]/g, "");
+        const raw = String(u || "").trim();
+        if (raw === CREATOR_DISPLAY) return CREATOR_USERNAME;
+        return raw.toLowerCase().replace(/[^a-z0-9_.-]/g, "");
+      }
+
+      function isCreatorUser(user = state.currentUser) {
+        return Boolean(user && (user.role === "creator" || user.username === CREATOR_USERNAME));
+      }
+
+      const STORAGE_SITE_CFG_KEY = "vault_site_cfg_v1";
+      const PERM_DEFS = [
+        { key: "deleteAnyFile", label: "حذف أي ملف (بدون PIN)" },
+        { key: "deleteUsers", label: "حذف المستخدمين (عدا الصانع)" },
+        { key: "editUsers", label: "تعديل المستخدمين وكلمات مرورهم" },
+        { key: "impersonateUsers", label: "الدخول لحسابات الآخرين" },
+        { key: "uploadAsUsers", label: "الرفع باسم مستخدمين آخرين" },
+        { key: "grantPerms", label: "إعطاء الصلاحيات للآخرين" },
+        { key: "hideAnyProfile", label: "إظهار / إخفاء صفحات المستخدمين" },
+        { key: "manageCloud", label: "إدارة التخزين السحابي (Supabase)" },
+        { key: "manageUploadLimits", label: "تعديل حدود الرفع والامتدادات المحظورة" },
+        { key: "manageSiteInfo", label: "تعديل اسم ووصف الموقع" },
+        { key: "manageSiteTerms", label: "تعديل نصوص شروط الاستخدام" }
+      ];
+
+      function getUserPerms(user = state.currentUser) {
+        if (!user) return {};
+        if (isCreatorUser(user)) {
+          const all = {};
+          for (const d of PERM_DEFS) all[d.key] = true;
+          return all;
+        }
+        const live = getAccounts().find((a) => a.username === user.username);
+        return (live && live.perms) || user.perms || {};
+      }
+
+      function applySiteSettingsToUI() {
+        const cfg = state.siteCfg || {};
+        const title = (cfg.title || "").trim() || "خزينة الصيغ والملفات";
+        const sub = (cfg.subtitle || "").trim() || "إصدار السحابة والأمان v2";
+        const brandTitle = document.querySelector(".brand-title");
+        const brandSub = document.querySelector(".brand-sub");
+        if (brandTitle) brandTitle.textContent = title;
+        if (brandSub) brandSub.textContent = sub;
+        document.title = `${title} — Vault Explorer`;
+        const tIn = document.getElementById("siteTitleInput");
+        const sIn = document.getElementById("siteSubtitleInput");
+        const ctIn = document.getElementById("siteCustomTermsInput");
+        const utIn = document.getElementById("uploadCustomTermsInput");
+        if (tIn) tIn.value = cfg.title || "";
+        if (sIn) sIn.value = cfg.subtitle || "";
+        if (ctIn) ctIn.value = cfg.customSiteTerms || "";
+        if (utIn) utIn.value = cfg.customUploadTerms || "";
+      }
+
+      function populateMyProfileForm() {
+        if (!state.currentUser || isCreatorUser()) return;
+        const acc = getAccounts().find((a) => a.username === state.currentUser.username);
+        if (!acc) return;
+        const handle = document.getElementById("profileEditHandle");
+        if (handle) handle.textContent = `@${acc.username}`;
+        const dn = document.getElementById("profDisplayName");
+        const un = document.getElementById("profUsername");
+        const bio = document.getElementById("profBio");
+        const con = document.getElementById("profContact");
+        const pub = document.getElementById("profIsPublic");
+        if (dn) dn.value = acc.displayName || "";
+        if (un) un.value = acc.username || "";
+        if (bio) bio.value = acc.bio || "";
+        if (con) con.value = acc.contact || "";
+        if (pub) pub.checked = acc.isPublic !== false;
+      }
+
+      function renderMyPermsBox() {
+        const listEl = document.getElementById("myPermsList");
+        if (!listEl || !state.currentUser) return;
+        if (isCreatorUser()) {
+          listEl.innerHTML = `<span class="hint-code">👑 جميع الصلاحيات المطلقة</span>` +
+            PERM_DEFS.map((d) => `<span style="padding:2px 7px;border-radius:99px;background:var(--ok-soft);color:#86efac;border:1px solid rgba(34,197,94,0.35);">${escapeHtml(d.label)}</span>`).join("");
+          return;
+        }
+        const perms = getUserPerms();
+        const active = PERM_DEFS.filter((d) => Boolean(perms[d.key]));
+        if (!active.length) {
+          listEl.innerHTML = `<span style="color:var(--dim);">مستخدم عادي (بدون صلاحيات إدارية إضافية)</span>`;
+          return;
+        }
+        listEl.innerHTML = active.map((d) =>
+          `<span style="padding:2px 7px;border-radius:99px;background:var(--ok-soft);color:#86efac;border:1px solid rgba(34,197,94,0.35);">✓ ${escapeHtml(d.label)}</span>`
+        ).join("");
+      }
+
+      // Cascading revocation: if grantor loses permKey (or loses grantPerms), revoke it from everyone they granted it to recursively.
+      function cascadeRevokePermissions(accounts, revokedPairs) {
+        const queue = [...revokedPairs]; // { username, permKey }
+        const seen = new Set();
+        let revokedCount = 0;
+
+        while (queue.length) {
+          const { username, permKey } = queue.shift();
+          const token = `${username}::${permKey}`;
+          if (seen.has(token)) continue;
+          seen.add(token);
+
+          for (const other of accounts) {
+            if (isTargetCreator(other)) continue;
+            if (!other.perms || !other.permGrants) continue;
+
+            if (permKey === "grantPerms") {
+              // Losing grantPerms revokes EVERY permission this user granted to others
+              for (const k of Object.keys(other.permGrants)) {
+                if (other.permGrants[k] === username && other.perms[k]) {
+                  other.perms[k] = false;
+                  delete other.permGrants[k];
+                  revokedCount++;
+                  queue.push({ username: other.username, permKey: k });
+                }
+              }
+            } else if (other.permGrants[permKey] === username && other.perms[permKey]) {
+              other.perms[permKey] = false;
+              delete other.permGrants[permKey];
+              revokedCount++;
+              queue.push({ username: other.username, permKey });
+            }
+          }
+        }
+        return revokedCount;
+      }
+
+      function hasPerm(permKey, user = state.currentUser) {
+        if (isCreatorUser(user)) return true;
+        return Boolean(getUserPerms(user)[permKey]);
+      }
+
+      function isTargetCreator(accOrUsername) {
+        if (!accOrUsername) return false;
+        if (typeof accOrUsername === "string") return accOrUsername === CREATOR_USERNAME;
+        return accOrUsername.role === "creator" || accOrUsername.username === CREATOR_USERNAME;
+      }
+
+      async function ensureCreatorAccount() {
+        const accounts = getAccounts();
+        const exists = accounts.find((a) => a.username === CREATOR_USERNAME);
+        if (!exists) {
+          const passHash = await hashSecret(CREATOR_DEFAULT_PASS);
+          accounts.unshift({
+            username: CREATOR_USERNAME,
+            displayName: CREATOR_DISPLAY,
+            passHash,
+            role: "creator",
+            createdAt: new Date().toISOString()
+          });
+          await saveAccountsForever(accounts);
+        } else if (exists.role !== "creator") {
+          exists.role = "creator";
+          await saveAccountsForever(accounts);
+        }
       }
 
       function updateAuthUI() {
@@ -2233,22 +2557,57 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         const formsBox = document.getElementById("authFormsBox");
         const uploaderInput = document.getElementById("uploaderInput");
 
+        const creator = isCreatorUser();
+        const retBtn = document.getElementById("returnToCreatorBtn");
+        const delDet = document.getElementById("deleteAccountDetails");
+        const roleBadge = document.getElementById("authRoleBadge");
+        const avatarEl = document.getElementById("authCurrentAvatar");
+
         if (state.currentUser) {
-          topBtn.textContent = `👤 ${state.currentUser.displayName}`;
+          const icon = creator ? "👑" : "👤";
+          topBtn.textContent = `${icon} ${state.currentUser.displayName}`;
           sideLabel.textContent = `${state.currentUser.displayName} (@${state.currentUser.username})`;
           loggedBox.style.display = "block";
           formsBox.style.display = "none";
           document.getElementById("authCurrentDisplay").textContent = state.currentUser.displayName;
           document.getElementById("authCurrentUser").textContent = `@${state.currentUser.username}`;
+          if (avatarEl) avatarEl.textContent = icon;
+          if (roleBadge) {
+            roleBadge.textContent = creator ? "👑 الصانع — صلاحيات مطلقة" : "مستخدم";
+          }
+          if (delDet) delDet.style.display = creator ? "none" : "block";
+          const cpDet = document.getElementById("changePasswordDetails");
+          if (cpDet) cpDet.style.display = creator ? "none" : "block";
+          if (retBtn) retBtn.style.display = (state.impersonatingFromCreator && !creator) ? "inline-flex" : "none";
           if (uploaderInput && !uploaderInput.value.trim()) {
-            uploaderInput.value = state.currentUser.displayName;
+            uploaderInput.value = state.uploadAsUser ? state.uploadAsUser.displayName : state.currentUser.displayName;
           }
         } else {
           topBtn.textContent = "تسجيل الدخول";
           sideLabel.textContent = "تسجيل الدخول / حساب خاص";
           loggedBox.style.display = "none";
           formsBox.style.display = "block";
+          if (retBtn) retBtn.style.display = "none";
         }
+        const profNavBtn = document.getElementById("navProfileEditBtn");
+        if (profNavBtn) {
+          profNavBtn.style.display = (state.currentUser && !creator) ? "flex" : "none";
+        }
+        if (state.view === "profile" && (!state.currentUser || creator)) {
+          switchView("discover");
+        }
+        const siteCtrl = document.getElementById("siteControlCard");
+        if (siteCtrl) {
+          const canSiteCtrl = isCreatorUser() || hasPerm("manageSiteInfo") || hasPerm("manageSiteTerms");
+          siteCtrl.style.display = canSiteCtrl ? "block" : "none";
+        }
+        const sbSave = document.getElementById("saveSupabaseBtn");
+        if (sbSave) sbSave.disabled = !hasPerm("manageCloud") && state.currentUser !== null;
+        const limSave = document.getElementById("saveSecurityBtn");
+        if (limSave) limSave.disabled = !hasPerm("manageUploadLimits") && state.currentUser !== null;
+        populateMyProfileForm();
+        renderMyPermsBox();
+        updateUploadAsBanner();
         syncDeleteModeOptions();
         updateDeleteModeHint();
       }
@@ -2668,6 +3027,9 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
       }
 
       function getSiteTermsHtml() {
+        if (state.siteCfg && state.siteCfg.customSiteTerms && state.siteCfg.customSiteTerms.trim()) {
+          return `<p style="white-space:pre-wrap;margin:0;">${escapeHtml(state.siteCfg.customSiteTerms.trim())}</p>`;
+        }
         return `
           <p style="margin-bottom:8px;"><strong>مرحباً بك في خزينة الصيغ والملفات.</strong> باستخدامك هذا الموقع فإنك توافق على ما يلي:</p>
           <ul style="padding-right:18px;display:flex;flex-direction:column;gap:6px;">
@@ -2675,11 +3037,15 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
             <li>المسؤولية الكاملة عن تشغيل أي ملفات تنفيذية (مثل <code>.exe</code> أو السكربتات) تقع على المستخدم.</li>
             <li>احترام حقوق الملكية وشروط الاستخدام الخاصة بكل ملف يضعه صاحبه.</li>
             <li>تُحفظ بيانات جلستك المحلية لسهولة الاستخدام وتبقى دائمة حتى تسجّل الخروج.</li>
+            <li>يمتلك حساب <strong>الصانع</strong> (إدارة الموقع) صلاحيات مطلقة تشمل حذف أي ملف أو أي مستخدم، الدخول لأي حساب، والرفع باسم أي مستخدم عند الحاجة الإدارية.</li>
           </ul>
         `;
       }
 
       function getUploadTermsHtml() {
+        if (state.siteCfg && state.siteCfg.customUploadTerms && state.siteCfg.customUploadTerms.trim()) {
+          return `<p style="white-space:pre-wrap;margin:0;">${escapeHtml(state.siteCfg.customUploadTerms.trim())}</p>`;
+        }
         return `
           <p style="margin-bottom:8px;"><strong>شروط رفع ونشر الملفات (للمرة الأولى):</strong></p>
           <ul style="padding-right:18px;display:flex;flex-direction:column;gap:6px;">
@@ -2776,12 +3142,17 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         const savedSec = safeLocalGet(STORAGE_SEC_KEY, null);
         if (savedSec) state.security = { ...state.security, ...savedSec };
 
+        const savedSiteCfg = safeLocalGet(STORAGE_SITE_CFG_KEY, null) || await idbMetaGet(STORAGE_SITE_CFG_KEY, null);
+        if (savedSiteCfg) state.siteCfg = { ...state.siteCfg, ...savedSiteCfg };
+        applySiteSettingsToUI();
+
         // Restore accounts & session permanently (localStorage + IndexedDB fallback)
         const idbAccounts = await idbMetaGet(STORAGE_ACCOUNTS_KEY, null);
         const lsAccounts = safeLocalGet(STORAGE_ACCOUNTS_KEY, null);
         if ((!lsAccounts || !lsAccounts.length) && Array.isArray(idbAccounts) && idbAccounts.length) {
           safeLocalSet(STORAGE_ACCOUNTS_KEY, idbAccounts);
         }
+        await ensureCreatorAccount();
 
         let savedSession = safeLocalGet(STORAGE_SESSION_KEY, null);
         if (!savedSession || !savedSession.username) {
@@ -3152,12 +3523,303 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         document.querySelectorAll(".files-grid").forEach(applySnakeGridOrder);
       }
 
+      function updateUploadAsBanner() {
+        const banner = document.getElementById("uploadAsBanner");
+        const txt = document.getElementById("uploadAsText");
+        if (!banner || !txt) return;
+        if (state.uploadAsUser && hasPerm("uploadAsUsers")) {
+          banner.style.display = "flex";
+          txt.textContent = `👑 ترفع هذا الملف الآن باسم: ${state.uploadAsUser.displayName} (@${state.uploadAsUser.username})`;
+        } else {
+          banner.style.display = "none";
+        }
+      }
+
+      function renderUsers() {
+        const accounts = getAccounts();
+        const navCnt = document.getElementById("navCountUsers");
+        if (navCnt) navCnt.textContent = accounts.length;
+        const lbl = document.getElementById("usersCountLabel");
+        if (lbl) lbl.textContent = `${accounts.length} مستخدم`;
+        const grid = document.getElementById("usersGrid");
+        if (!grid) return;
+
+        if (!accounts.length) {
+          grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">لا يوجد مستخدمون مسجلون حالياً.</div>`;
+          return;
+        }
+
+        const amCreator = isCreatorUser();
+        const canSeeHidden = amCreator || hasPerm("hideAnyProfile");
+        const visibleAccounts = accounts.filter((acc) => {
+          if (isTargetCreator(acc)) return true;
+          if (state.currentUser && acc.username === state.currentUser.username) return true;
+          if (canSeeHidden) return true;
+          return acc.isPublic !== false;
+        });
+        if (lbl) lbl.textContent = `${visibleAccounts.length} مستخدم`;
+        grid.innerHTML = visibleAccounts.map((acc) => {
+          const isCr = acc.role === "creator" || acc.username === CREATOR_USERNAME;
+          const userFiles = state.files.filter((f) => f.owner === acc.username || (!f.owner && f.uploader === acc.displayName));
+          const totalSize = userFiles.reduce((s, f) => s + (Number(f.size) || 0), 0);
+          return `
+            <article class="panel-card" style="margin-bottom:0;cursor:pointer;display:flex;flex-direction:column;gap:8px;border-color:${isCr ? "var(--border-strong)" : "var(--border)"};" data-action="view-user" data-username="${escapeHtml(acc.username)}">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div style="width:42px;height:42px;border-radius:12px;background:var(--grad-soft);border:1px solid var(--border-strong);display:flex;align-items:center;justify-content:center;font-size:1.25rem;flex-shrink:0;">
+                  ${isCr ? "👑" : "👤"}
+                </div>
+                <div style="min-width:0;">
+                  <div style="font-weight:800;font-size:0.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(acc.displayName)}</div>
+                  <div style="font-size:0.74rem;color:var(--amber-light);font-family:var(--mono);" dir="ltr">@${escapeHtml(acc.username)}</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;font-size:0.74rem;color:var(--muted);flex-wrap:wrap;">
+                <span>${isCr ? "الصانع (صلاحيات مطلقة)" : "مستخدم"}</span>
+                <span>•</span>
+                <span>${userFiles.length} ملف</span>
+                <span>•</span>
+                <span>${escapeHtml(formatSize(totalSize))}</span>
+              </div>
+              ${(() => {
+                if (isCr) return `<div style="font-size:0.7rem;color:var(--amber-light);margin-top:auto;">حساب محمي غير قابل للحذف</div>`;
+                const p = acc.perms || {};
+                const tags = [];
+                if (p.deleteAnyFile) tags.push("حذف ملفات");
+                if (p.deleteUsers) tags.push("حذف مستخدمين");
+                if (p.impersonateUsers) tags.push("دخول لحسابات");
+                if (p.uploadAsUsers) tags.push("رفع بالنيابة");
+                if (p.editUsers) tags.push("تعديل مستخدمين");
+                if (p.grantPerms) tags.push("إعطاء صلاحيات");
+                return tags.length
+                  ? `<div style="font-size:0.68rem;color:#86efac;margin-top:auto;">صلاحيات: ${escapeHtml(tags.join(" • "))}</div>`
+                  : (amCreator ? `<div style="font-size:0.7rem;color:var(--amber-light);margin-top:auto;">اضغط للتعديل / منح الصلاحيات</div>` : "");
+              })()}
+            </article>
+          `;
+        }).join("");
+      }
+
+      function openUserProfileModal(username) {
+        const accounts = getAccounts();
+        const acc = accounts.find((a) => a.username === username);
+        if (!acc) return;
+        const isCr = isTargetCreator(acc);
+        const amCreator = isCreatorUser();
+        const canGrant = amCreator || (!isCr && hasPerm("grantPerms") && acc.username !== state.currentUser?.username);
+        const canEdit = amCreator || (!isCr && (hasPerm("editUsers") || canGrant));
+        const myPerms = getUserPerms();
+        const canDelete = !isCr && hasPerm("deleteUsers");
+        const canImpersonate = !isCr && hasPerm("impersonateUsers");
+        const canUploadAs = !isCr && hasPerm("uploadAsUsers");
+        const p = acc.perms || {};
+
+        const userFiles = state.files.filter((f) => f.owner === acc.username || (!f.owner && f.uploader === acc.displayName));
+        const totalSize = userFiles.reduce((s, f) => s + (Number(f.size) || 0), 0);
+
+        document.getElementById("userProfileTitle").textContent = `${isCr ? "👑 " : "👤 "}${acc.displayName} (@${acc.username})`;
+        const body = document.getElementById("userProfileBody");
+        const foot = document.getElementById("userProfileFoot");
+
+        const editorHtml = (canEdit && !isCr) ? `
+          <details open style="border:1px solid var(--border-strong);border-radius:12px;padding:12px;margin-bottom:16px;background:var(--bg);">
+            <summary style="cursor:pointer;font-weight:800;font-size:0.88rem;color:var(--amber-light);margin-bottom:10px;">
+              ${isCr ? "👑 تعديل بيانات حساب الصانع" : "⚙️ تعديل المستخدم بالكامل وصلاحياته"}
+            </summary>
+            <form id="adminEditUserForm" data-target-username="${escapeHtml(acc.username)}" style="display:flex;flex-direction:column;gap:10px;">
+              <div class="form-grid" style="margin-bottom:0;">
+                <div class="field">
+                  <label for="editUserDisplay">الاسم الظاهر</label>
+                  <input id="editUserDisplay" class="input" value="${escapeHtml(acc.displayName)}" ${(amCreator || hasPerm("editUsers")) ? "required" : "disabled"} />
+                </div>
+                <div class="field">
+                  <label for="editUserUsername">اسم المستخدم</label>
+                  <input id="editUserUsername" class="input" dir="ltr" value="${escapeHtml(acc.username)}" ${(isCr || !(amCreator || hasPerm("editUsers"))) ? "disabled" : "required"} />
+                </div>
+              </div>
+              <div class="field">
+                <label for="editUserNewPass">تعيين كلمة مرور جديدة (اتركه فارغاً للإبقاء على الحالية)</label>
+                <input id="editUserNewPass" type="password" class="input" placeholder="كلمة مرور جديدة..." minlength="4" ${(amCreator || hasPerm("editUsers")) ? "" : "disabled"} />
+              </div>
+              ${canGrant ? `
+                <div style="border-top:1px solid var(--border);padding-top:10px;">
+                  <div style="font-size:0.8rem;font-weight:800;color:var(--amber-light);margin-bottom:8px;">
+                    ${amCreator ? "منح / سحب الصلاحيات لهذا المستخدم:" : "منح الصلاحيات التي تملكها فقط (تُسحَب تلقائياً إذا سُحبت منك):"}
+                  </div>
+                  <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(190px, 1fr));gap:8px;font-size:0.8rem;">
+                    ${PERM_DEFS.map((d) => {
+                      const canToggleThis = amCreator || Boolean(myPerms[d.key]);
+                      const grantedBy = (acc.permGrants && acc.permGrants[d.key]) || "";
+                      const byNote = grantedBy && p[d.key] ? ` <span style="font-size:0.68rem;color:var(--dim);">(من @${escapeHtml(grantedBy)})</span>` : "";
+                      if (!canToggleThis) {
+                        return `<label style="display:flex;align-items:center;gap:7px;opacity:0.42;cursor:not-allowed;" title="لا تملك هذه الصلاحية لمنحها">
+                          <input type="checkbox" disabled ${p[d.key] ? "checked" : ""} />
+                          <span>${escapeHtml(d.label)}${byNote}</span>
+                        </label>`;
+                      }
+                      return `<label style="display:flex;align-items:center;gap:7px;cursor:pointer;">
+                        <input type="checkbox" data-perm-key="${d.key}" ${p[d.key] ? "checked" : ""} />
+                        <span>${escapeHtml(d.label)}${byNote}</span>
+                      </label>`;
+                    }).join("")}
+                  </div>
+                </div>
+              ` : ""}
+              <div style="display:flex;justify-content:flex-end;">
+                <button type="submit" class="btn btn-primary btn-sm">حفظ التعديلات</button>
+              </div>
+            </form>
+          </details>
+        ` : "";
+
+        body.innerHTML = `
+          <table class="meta-table" style="margin-bottom:16px;">
+            <tbody>
+              <tr><td>الاسم الظاهر</td><td>${escapeHtml(acc.displayName)}</td></tr>
+              <tr><td>اسم المستخدم</td><td dir="ltr" style="font-family:var(--mono);">@${escapeHtml(acc.username)}</td></tr>
+              <tr><td>الدور</td><td>${isCr ? '<span class="hint-code">👑 الصانع (صلاحيات مطلقة — محمي من الحذف)</span>' : "مستخدم"}</td></tr>
+              <tr><td>تاريخ الإنشاء</td><td>${escapeHtml(formatDateAr(acc.createdAt))}</td></tr>
+              <tr><td>عدد الملفات المرفوعة</td><td>${userFiles.length} ملف (${escapeHtml(formatSize(totalSize))})</td></tr>
+              ${acc.bio ? `<tr><td>النبذة</td><td>${escapeHtml(acc.bio)}</td></tr>` : ""}
+              ${acc.contact ? `<tr><td>التواصل</td><td>${escapeHtml(acc.contact)}</td></tr>` : ""}
+              ${!isCr ? `<tr><td>ظهور الصفحة</td><td>${acc.isPublic === false ? "🔒 مخفية عن العامة" : "🌍 ظاهرة للجميع"}</td></tr>` : ""}
+            </tbody>
+          </table>
+          ${editorHtml}
+          <div style="font-weight:800;font-size:0.9rem;margin-bottom:10px;">الملفات التي رفعها (${userFiles.length})</div>
+          ${userFiles.length
+            ? `<div class="files-grid" style="grid-template-columns:repeat(auto-fill, minmax(145px, 1fr));">${userFiles.map(renderFileCardHtml).join("")}</div>`
+            : `<div class="empty-state" style="padding:20px;">لم يرفع هذا المستخدم أي ملفات بعد.</div>`}
+        `;
+
+        let footHtml = `<button class="btn btn-sm" data-close-modal="userProfileModal">إغلاق</button>`;
+        if (!isCr) {
+          const btns = [];
+          if (canDelete) btns.push(`<button type="button" class="btn btn-danger btn-sm" data-action="creator-delete-user" data-username="${escapeHtml(acc.username)}">حذف المستخدم</button>`);
+          if (canUploadAs) btns.push(`<button type="button" class="btn btn-sm" data-action="creator-upload-as" data-username="${escapeHtml(acc.username)}">رفع ملف باسمه</button>`);
+          if (canImpersonate) btns.push(`<button type="button" class="btn btn-primary btn-sm" data-action="creator-impersonate" data-username="${escapeHtml(acc.username)}">الدخول لهذا الحساب</button>`);
+          btns.push(`<button class="btn btn-sm" data-close-modal="userProfileModal">إغلاق</button>`);
+          footHtml = btns.join("");
+        }
+        foot.innerHTML = footHtml;
+
+        const editForm = document.getElementById("adminEditUserForm");
+        if (editForm) {
+          editForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const targetOldName = editForm.dataset.targetUsername;
+            const list = getAccounts();
+            const target = list.find((a) => a.username === targetOldName);
+            if (!target) return;
+            if (isTargetCreator(target)) {
+              showToast("بيانات حساب الصانع غير قابلة للتعديل من أي شخص حتى الصانع نفسه.", "err");
+              return;
+            }
+
+            const oldUname = target.username;
+            let newDisplay = target.displayName;
+            let newUsername = target.username;
+            const actorCanEditIdentity = isCreatorUser() || hasPerm("editUsers");
+
+            if (actorCanEditIdentity) {
+              newDisplay = document.getElementById("editUserDisplay").value.trim();
+              if (!newDisplay) return;
+              if (!isTargetCreator(target)) {
+                const cand = normalizeUsername(document.getElementById("editUserUsername").value);
+                if (cand.length < 2) {
+                  showToast("اسم المستخدم يجب أن يكون حرفين على الأقل.", "warn");
+                  return;
+                }
+                if (cand !== target.username && list.some((a) => a.username === cand)) {
+                  showToast("اسم المستخدم مستخدم بالفعل.", "warn");
+                  return;
+                }
+                newUsername = cand;
+              }
+
+              const newPass = document.getElementById("editUserNewPass").value;
+              if (newPass) {
+                if (newPass.length < 4) {
+                  showToast("كلمة المرور يجب أن تكون 4 أحرف على الأقل.", "warn");
+                  return;
+                }
+                target.passHash = await hashSecret(newPass);
+              }
+
+              target.displayName = newDisplay;
+              target.username = newUsername;
+            }
+
+            let totalCascaded = 0;
+            const actorCanGrant = isCreatorUser() || (hasPerm("grantPerms") && target.username !== state.currentUser?.username);
+            if (actorCanGrant && !isTargetCreator(target)) {
+              const actorPerms = getUserPerms();
+              target.perms = target.perms || {};
+              target.permGrants = target.permGrants || {};
+              const revokedPairs = [];
+
+              for (const d of PERM_DEFS) {
+                const chk = editForm.querySelector(`[data-perm-key="${d.key}"]`);
+                if (!chk) continue;
+                // Only allow toggling permissions the actor owns
+                if (!isCreatorUser() && !actorPerms[d.key]) continue;
+                const had = Boolean(target.perms[d.key]);
+                const nowHas = Boolean(chk.checked);
+                if (nowHas && !had) {
+                  target.perms[d.key] = true;
+                  target.permGrants[d.key] = state.currentUser.username;
+                } else if (!nowHas && had) {
+                  target.perms[d.key] = false;
+                  delete target.permGrants[d.key];
+                  revokedPairs.push({ username: target.username, permKey: d.key });
+                }
+              }
+              if (revokedPairs.length) {
+                totalCascaded = cascadeRevokePermissions(list, revokedPairs);
+              }
+            }
+
+            await saveAccountsForever(list);
+
+            // Propagate username/displayName changes to that user's uploaded files
+            if (oldUname !== newUsername || newDisplay) {
+              for (const f of state.files) {
+                if (f.owner === oldUname) {
+                  f.owner = newUsername;
+                  f.uploader = newDisplay;
+                  if (state.storageBackend === "indexeddb") await idbPut(f);
+                }
+              }
+            }
+
+            // Update active session if editing self
+            if (state.currentUser && state.currentUser.username === oldUname) {
+              state.currentUser = {
+                username: target.username,
+                displayName: target.displayName,
+                role: target.role || "user",
+                perms: target.perms || {}
+              };
+              await persistSessionForever(state.currentUser);
+              updateAuthUI();
+            }
+
+            renderAll();
+            openUserProfileModal(target.username);
+            const cascadeNote = totalCascaded ? ` (وتم سحب ${totalCascaded} صلاحية متفرعة تلقائياً)` : "";
+            showToast(`تم حفظ تعديلات «${target.displayName}» بنجاح${cascadeNote}!`, "ok");
+          });
+        }
+
+        openModal("userProfileModal");
+      }
+
       function renderAll() {
         document.getElementById("navCountDiscover").textContent = state.files.length;
         document.getElementById("navCountExts").textContent = getExtCounts(state.files).length;
         renderDiscover();
         renderSearch();
         renderVault();
+        renderUsers();
         requestAnimationFrame(applyAllSnakeGrids);
       }
 
@@ -3169,6 +3831,8 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         search: "البحث الموحّد الذكي",
         vault: "الصيغ والأقسام الديناميكية",
         upload: "رفع ملف جديد إلى الخزينة",
+        profile: "تعديل البيانات الشخصية",
+        users: "قائمة المستخدمين",
         settings: "إعدادات السحابة والأمان"
       };
 
@@ -3296,7 +3960,9 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         const mode = file.deleteMode || "pin";
         const owner = isFileOwner(file);
 
-        if (mode === "owner" && !owner) {
+        const isCreatorOwnedFile = file.owner === CREATOR_USERNAME;
+        const creatorOverride = isCreatorUser() || (!isCreatorOwnedFile && hasPerm("deleteAnyFile"));
+        if (mode === "owner" && !owner && !creatorOverride) {
           if (!state.currentUser) {
             showToast("هذا الملف محمي — سجّل الدخول بحساب المالك لحذفه.", "warn");
             openModal("authModal");
@@ -3311,7 +3977,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         const pinInput = document.getElementById("confirmDeletePinInput");
         pinInput.value = "";
 
-        const needsPin = (mode === "pin") || (mode === "owner_pin" && !owner);
+        const needsPin = !creatorOverride && ((mode === "pin") || (mode === "owner_pin" && !owner));
         pinWrap.style.display = needsPin ? "block" : "none";
 
         let extraNote = "";
@@ -3335,12 +4001,14 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         const mode = file.deleteMode || "pin";
         const owner = isFileOwner(file);
 
-        if (mode === "owner" && !owner) {
+        const isCreatorOwnedFile = file.owner === CREATOR_USERNAME;
+        const creatorOverride = isCreatorUser() || (!isCreatorOwnedFile && hasPerm("deleteAnyFile"));
+        if (!creatorOverride && mode === "owner" && !owner) {
           showToast("الحذف مسموح للمالك فقط.", "err");
           return;
         }
 
-        if (mode === "pin" || (mode === "owner_pin" && !owner)) {
+        if (!creatorOverride && (mode === "pin" || (mode === "owner_pin" && !owner))) {
           const entered = document.getElementById("confirmDeletePinInput").value.trim();
           if (!entered) {
             showToast("يرجى إدخال رمز PIN الخاص بهذا الملف.", "warn");
@@ -3551,8 +4219,12 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
             ext,
             size: file.size,
             mime: file.type || "application/octet-stream",
-            uploader: (document.getElementById("uploaderInput").value || (state.currentUser ? state.currentUser.displayName : "زائر")).trim(),
-            owner: state.currentUser ? state.currentUser.username : "",
+            uploader: (state.uploadAsUser && hasPerm("uploadAsUsers")
+              ? state.uploadAsUser.displayName
+              : (document.getElementById("uploaderInput").value || (state.currentUser ? state.currentUser.displayName : "زائر"))).trim(),
+            owner: (state.uploadAsUser && hasPerm("uploadAsUsers"))
+              ? state.uploadAsUser.username
+              : (state.currentUser ? state.currentUser.username : ""),
             deleteMode: fileDeleteMode,
             deletePinHash: fileDeletePinHash,
             description: (document.getElementById("fileDescInput").value || "").trim(),
@@ -3681,6 +4353,50 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
             else if (action === "download-terms") {
               const target = state.files.find((f) => f.id === id);
               triggerFileDownloadWithTerms(target);
+            } else if (action === "view-user") {
+              openUserProfileModal(actionEl.dataset.username);
+            } else if (action === "creator-impersonate") {
+              if (!hasPerm("impersonateUsers")) return;
+              const uname = actionEl.dataset.username;
+              const acc = getAccounts().find((a) => a.username === uname);
+              if (!acc || isTargetCreator(acc)) {
+                showToast("لا يمكن الدخول لحساب الصانع.", "err");
+                return;
+              }
+              state.currentUser = { username: acc.username, displayName: acc.displayName, role: acc.role || "user" };
+              state.impersonatingFromCreator = true;
+              persistSessionForever(state.currentUser);
+              updateAuthUI();
+              closeModal("userProfileModal");
+              renderAll();
+              showToast(`تم الدخول إلى حساب ${acc.displayName} (@${acc.username}).`, "ok");
+            } else if (action === "creator-upload-as") {
+              if (!hasPerm("uploadAsUsers")) return;
+              const uname = actionEl.dataset.username;
+              const acc = getAccounts().find((a) => a.username === uname);
+              if (!acc || isTargetCreator(acc)) {
+                showToast("لا يمكن الرفع باسم حساب الصانع.", "err");
+                return;
+              }
+              state.uploadAsUser = { username: acc.username, displayName: acc.displayName };
+              document.getElementById("uploaderInput").value = acc.displayName;
+              updateUploadAsBanner();
+              closeModal("userProfileModal");
+              switchView("upload");
+              showToast(`جاهز لرفع ملف باسم ${acc.displayName}.`, "ok");
+            } else if (action === "creator-delete-user") {
+              if (!hasPerm("deleteUsers")) return;
+              const uname = actionEl.dataset.username;
+              const targetAcc = getAccounts().find((a) => a.username === uname);
+              if (!targetAcc || isTargetCreator(targetAcc)) {
+                showToast("حساب الصانع محمي وغير قابل للحذف نهائياً.", "err");
+                return;
+              }
+              const nextAccounts = getAccounts().filter((a) => a.username !== uname);
+              saveAccountsForever(nextAccounts);
+              closeModal("userProfileModal");
+              renderUsers();
+              showToast(`تم حذف المستخدم @${uname}.`, "ok");
             }
             else if (action === "upload-cover") {
               state.coverTargetFileId = id;
@@ -3928,7 +4644,8 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
             showToast("كلمة المرور غير صحيحة.", "err");
             return;
           }
-          state.currentUser = { username: acc.username, displayName: acc.displayName };
+          state.currentUser = { username: acc.username, displayName: acc.displayName, role: acc.role || "user" };
+          state.impersonatingFromCreator = false;
           persistSessionForever(state.currentUser);
           updateAuthUI();
           document.getElementById("loginForm").reset();
@@ -3974,11 +4691,183 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           showSiteTermsIfNeeded();
         });
 
+        // My Profile Edit Form (all logged-in users EXCEPT Creator)
+        document.getElementById("myProfileEditForm").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (!state.currentUser || isCreatorUser()) {
+            showToast("هذا القسم غير متاح لحساب الصانع.", "err");
+            return;
+          }
+          const currPass = document.getElementById("profCurrentPass").value;
+          const accounts = getAccounts();
+          const acc = accounts.find((a) => a.username === state.currentUser.username);
+          if (!acc) return;
+
+          const currHash = await hashSecret(currPass);
+          if (currHash !== acc.passHash) {
+            showToast("كلمة السر الحالية غير صحيحة — تعذر حفظ التعديلات.", "err");
+            return;
+          }
+
+          const newDisplay = document.getElementById("profDisplayName").value.trim();
+          const newUname = normalizeUsername(document.getElementById("profUsername").value);
+          if (!newDisplay || newUname.length < 2) {
+            showToast("أدخل اسماً ظاهراً واسم مستخدم صالحاً (حرفان على الأقل).", "warn");
+            return;
+          }
+          if (newUname !== acc.username && accounts.some((a) => a.username === newUname)) {
+            showToast("اسم المستخدم مستخدم بالفعل.", "warn");
+            return;
+          }
+
+          const newPass = document.getElementById("profNewPass").value;
+          if (newPass) {
+            if (newPass.length < 4) {
+              showToast("كلمة السر الجديدة يجب أن تكون 4 أحرف على الأقل.", "warn");
+              return;
+            }
+            acc.passHash = await hashSecret(newPass);
+          }
+
+          const oldUname = acc.username;
+          acc.displayName = newDisplay;
+          acc.username = newUname;
+          acc.bio = document.getElementById("profBio").value.trim();
+          acc.contact = document.getElementById("profContact").value.trim();
+          acc.isPublic = Boolean(document.getElementById("profIsPublic").checked);
+
+          await saveAccountsForever(accounts);
+
+          // Update files owned by this user
+          for (const f of state.files) {
+            if (f.owner === oldUname) {
+              f.owner = newUname;
+              f.uploader = newDisplay;
+              if (state.storageBackend === "indexeddb") await idbPut(f);
+            }
+          }
+
+          state.currentUser = { username: acc.username, displayName: acc.displayName, role: acc.role || "user", perms: acc.perms || {} };
+          await persistSessionForever(state.currentUser);
+          document.getElementById("profNewPass").value = "";
+          document.getElementById("profCurrentPass").value = "";
+          updateAuthUI();
+          renderAll();
+          showToast("تم حفظ بياناتك الشخصية بنجاح!", "ok");
+        });
+
+        // Creator / Delegated Site Control Panel
+        document.getElementById("saveSiteControlBtn").addEventListener("click", async () => {
+          const canInfo = isCreatorUser() || hasPerm("manageSiteInfo");
+          const canTerms = isCreatorUser() || hasPerm("manageSiteTerms");
+          if (!canInfo && !canTerms) {
+            showToast("لا تملك صلاحية تعديل إعدادات الموقع.", "err");
+            return;
+          }
+          if (canInfo) {
+            state.siteCfg.title = document.getElementById("siteTitleInput").value.trim();
+            state.siteCfg.subtitle = document.getElementById("siteSubtitleInput").value.trim();
+          }
+          if (canTerms) {
+            state.siteCfg.customSiteTerms = document.getElementById("siteCustomTermsInput").value.trim();
+            state.siteCfg.customUploadTerms = document.getElementById("uploadCustomTermsInput").value.trim();
+          }
+          safeLocalSet(STORAGE_SITE_CFG_KEY, state.siteCfg);
+          await idbMetaSet(STORAGE_SITE_CFG_KEY, state.siteCfg);
+          applySiteSettingsToUI();
+          showToast("تم حفظ إعدادات الموقع بنجاح!", "ok");
+        });
+
+        // Return to Creator after impersonating
+        document.getElementById("returnToCreatorBtn").addEventListener("click", () => {
+          const cr = getAccounts().find((a) => a.username === CREATOR_USERNAME);
+          if (!cr) return;
+          state.currentUser = { username: cr.username, displayName: cr.displayName, role: "creator" };
+          state.impersonatingFromCreator = false;
+          persistSessionForever(state.currentUser);
+          updateAuthUI();
+          renderAll();
+          closeModal("authModal");
+          showToast("تمت العودة إلى حساب الصانع.", "ok");
+        });
+
+        // Clear Upload-As mode
+        document.getElementById("clearUploadAsBtn").addEventListener("click", () => {
+          state.uploadAsUser = null;
+          updateUploadAsBanner();
+          if (state.currentUser) document.getElementById("uploaderInput").value = state.currentUser.displayName;
+        });
+
+        // Change Password (requires verifying current password)
+        document.getElementById("changePasswordForm").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (!state.currentUser) return;
+          if (isCreatorUser()) {
+            showToast("بيانات حساب الصانع غير قابلة للتعديل نهائياً.", "err");
+            return;
+          }
+          const oldP = document.getElementById("oldPassInput").value;
+          const newP = document.getElementById("newPassInput").value;
+          const confP = document.getElementById("newPassConfirmInput").value;
+          if (newP.length < 4) {
+            showToast("كلمة المرور الجديدة يجب أن تكون 4 أحرف على الأقل.", "warn");
+            return;
+          }
+          if (newP !== confP) {
+            showToast("كلمتا المرور الجديدتان غير متطابقتين.", "err");
+            return;
+          }
+          const accounts = getAccounts();
+          const acc = accounts.find((a) => a.username === state.currentUser.username);
+          if (!acc) return;
+          const oldHash = await hashSecret(oldP);
+          if (oldHash !== acc.passHash) {
+            showToast("كلمة المرور الحالية غير صحيحة.", "err");
+            return;
+          }
+          acc.passHash = await hashSecret(newP);
+          await saveAccountsForever(accounts);
+          document.getElementById("changePasswordForm").reset();
+          showToast("تم تغيير كلمة المرور بنجاح!", "ok");
+        });
+
+        // Delete Own Account (requires verifying current password)
+        document.getElementById("deleteSelfAccountForm").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (!state.currentUser) return;
+          if (isCreatorUser()) {
+            showToast("لا يمكن حذف حساب الصانع.", "err");
+            return;
+          }
+          const pass = document.getElementById("deleteSelfPassInput").value;
+          const accounts = getAccounts();
+          const acc = accounts.find((a) => a.username === state.currentUser.username);
+          if (!acc) return;
+          const passHash = await hashSecret(pass);
+          if (passHash !== acc.passHash) {
+            showToast("كلمة المرور غير صحيحة — تعذر حذف الحساب.", "err");
+            return;
+          }
+          const next = accounts.filter((a) => a.username !== state.currentUser.username);
+          await saveAccountsForever(next);
+          state.currentUser = null;
+          state.impersonatingFromCreator = false;
+          await persistSessionForever(null);
+          document.getElementById("deleteSelfAccountForm").reset();
+          updateAuthUI();
+          renderAll();
+          closeModal("authModal");
+          showToast("تم حذف حسابك نهائياً.", "ok");
+        });
+
         // Logout
         document.getElementById("logoutBtn").addEventListener("click", () => {
           state.currentUser = null;
+          state.impersonatingFromCreator = false;
+          state.uploadAsUser = null;
           persistSessionForever(null);
           updateAuthUI();
+          renderAll();
           closeModal("authModal");
           showToast("تم تسجيل الخروج.", "ok");
         });
