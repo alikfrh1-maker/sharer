@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>خزينة الصيغ والملفات — Vault Explorer</title>
+  <title>Format & Files Vault — Vault Explorer</title>
   <style>
     :root {
       --bg: #0b0a09;
@@ -1616,6 +1616,25 @@
         <!-- VIEW 5: SETTINGS / CLOUD & SECURITY -->
         <section class="view" id="view-settings" aria-label="إعدادات السحابة والأمان">
           <div class="settings-grid">
+            <!-- Language Selector (5 Languages — Default English) -->
+            <div class="panel-card" style="margin-bottom:0;">
+              <div class="panel-title">
+                <span id="langCardTitle">Language / اللغة</span>
+                <span class="hint-code" id="langCodeBadge">EN</span>
+              </div>
+              <div class="field" style="margin-bottom:8px;">
+                <label for="langSelect" id="langSelectLabel">Display Language</label>
+                <select id="langSelect" class="select">
+                  <option value="en" selected>English (English)</option>
+                  <option value="ja">日本語 (Japanese)</option>
+                  <option value="zh">中文 (Chinese)</option>
+                  <option value="ko">한국어 (Korean)</option>
+                  <option value="ar">العربية (Arabic)</option>
+                </select>
+              </div>
+              <div class="field-hint" id="langHint">Saved automatically across restarts. Arabic switches layout to RTL.</div>
+            </div>
+
             <!-- Supabase Cloud Config -->
             <div class="panel-card" style="margin-bottom:0;">
               <div class="panel-title">
@@ -1917,6 +1936,443 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
       /* ---------------------------------------------------------------
          Constants & Site Default Image (SVG Data URI — zero network)
       --------------------------------------------------------------- */
+      /* ---------------------------------------------------------------
+         i18n — 5 Languages (English default, Japanese, Chinese, Korean, Arabic)
+      --------------------------------------------------------------- */
+      const STORAGE_LANG_KEY = "vault_lang_v1";
+      const I18N = {
+        en: {
+          dir: "ltr",
+          brandTitle: "Format & Files Vault",
+          brandSub: "Cloud & Security Edition v2",
+          navDiscover: "Discover",
+          navSearch: "Unified Search",
+          navVault: "Formats & Sections",
+          navUpload: "Upload File",
+          navProfile: "Edit Profile",
+          navUsers: "Users",
+          navSettings: "Cloud & Security",
+          rangePrefix: "Range:",
+          quickUpload: "+ Upload",
+          loginBtn: "Sign In",
+          sidebarLogin: "Sign In / Account",
+          searchPlaceholder: "Type filename, ext, or ext:filename...",
+          searchBtn: "Search",
+          clearSearch: "Clear",
+          sortDateDesc: "Newest first",
+          sortDateAsc: "Oldest first",
+          sortSizeDesc: "Largest first",
+          sortSizeAsc: "Smallest first",
+          sortNameAsc: "Name (A–Z)",
+          heroTitle: 'Welcome to <span>Format & Files Vault</span>',
+          heroDesc: "Browse uploaded files, filter formats dynamically, inspect .exe icons (including UPX+BinMod), attach custom cover images, and share via optional Supabase cloud storage.",
+          heroBtnUpload: "Upload New File",
+          heroBtnSearch: "Open Search",
+          heroBtnVault: "All Sections",
+          langCardTitle: "Language",
+          langLabel: "Display Language",
+          langHint: "Saved automatically across restarts. Arabic switches layout to RTL.",
+          termsSiteTitle: "Terms & Conditions",
+          termsUploadTitle: "File Upload & Publishing Terms",
+          termsAgreeDefault: "I have read and agree to the Terms & Conditions",
+          termsAccept: "Accept & Continue",
+          termsCancel: "Cancel",
+          titles: {
+            discover: "Discover — Explore Files",
+            search: "Unified Smart Search",
+            vault: "Dynamic Format Sections",
+            upload: "Upload New File",
+            profile: "Edit My Profile",
+            users: "Users Directory",
+            settings: "Cloud, Security & Language"
+          },
+          siteTermsHtml: `
+            <p style="margin-bottom:8px;"><strong>Effective Date:</strong> December 25, 2026 &nbsp;|&nbsp; <strong>Platform:</strong> Format & Files Vault (Static Web App hosted on GitHub Pages).</p>
+            <ol style="padding-inline-start:18px;display:flex;flex-direction:column;gap:6px;">
+              <li><strong>Acceptance of Terms:</strong> By accessing, browsing, or uploading files to this site, you agree to comply with these Terms & Conditions.</li>
+              <li><strong>User Responsibility & Prohibited Content:</strong> You are solely responsible for any content you upload. Uploading malware, illegal material, stolen data, or copyrighted files without authorization is strictly prohibited.</li>
+              <li><strong>Executable & Script Risk Disclaimer:</strong> Because this is a static client-side application, uploaded files (including <code>.exe</code>, scripts, and archives) are not automatically scanned by an antivirus server. You download and execute any file strictly at your own risk.</li>
+              <li><strong>Storage & Privacy Notice:</strong> By default, files and account data are stored locally inside your browser (IndexedDB &amp; localStorage) unless an administrator connects an external Supabase project. Do not store sensitive secrets or critical backups solely in browser storage.</li>
+              <li><strong>Accounts, Deletion Policies &amp; Creator Authority:</strong> Each file enforces its own delete policy (PIN, Owner, Owner or PIN, or Public). The immutable <strong>Creator</strong> account retains administrative authority to manage users, files, delegated permissions, and site configuration, including removing violating content or impersonating non-creator accounts for moderation.</li>
+              <li><strong>Limitation of Liability:</strong> The site is provided &ldquo;as is&rdquo; without warranties of any kind. The site owner and GitHub Pages hosting are not liable for data loss, browser clearing, third-party content, or damages resulting from downloaded files.</li>
+              <li><strong>Updates:</strong> These terms may be updated at any time by the site administrator without prior notice. Continued use constitutes acceptance of the revised terms.</li>
+            </ol>
+          `,
+          uploadTermsHtml: `
+            <p style="margin-bottom:8px;"><strong>First-Time Upload &amp; Publishing Agreement:</strong></p>
+            <ol style="padding-inline-start:18px;display:flex;flex-direction:column;gap:6px;">
+              <li>I confirm I have the legal right to publish and share this file.</li>
+              <li>I confirm the file does not contain malware, phishing payloads, or illegal content.</li>
+              <li>I accept full responsibility for the file metadata, description, and any custom terms attached to it.</li>
+              <li>I have configured the appropriate per-file delete permission (PIN, Owner, Owner/PIN, or Public).</li>
+            </ol>
+          `
+        },
+        ja: {
+          dir: "ltr",
+          brandTitle: "形式・ファイル保管庫",
+          brandSub: "クラウド＆セキュリティ版 v2",
+          navDiscover: "ディスカバー",
+          navSearch: "統合検索",
+          navVault: "形式・セクション",
+          navUpload: "ファイルアップロード",
+          navProfile: "プロフィール編集",
+          navUsers: "ユーザー一覧",
+          navSettings: "クラウド・設定",
+          rangePrefix: "範囲:",
+          quickUpload: "+ アップロード",
+          loginBtn: "ログイン",
+          sidebarLogin: "ログイン / アカウント",
+          searchPlaceholder: "ファイル名・拡張子・ext:ファイル名...",
+          searchBtn: "検索",
+          clearSearch: "クリア",
+          sortDateDesc: "新しい順",
+          sortDateAsc: "古い順",
+          sortSizeDesc: "大きい順",
+          sortSizeAsc: "小さい順",
+          sortNameAsc: "名前順",
+          heroTitle: '<span>形式・ファイル保管庫</span>へようこそ',
+          heroDesc: "ファイルの閲覧、拡張子ごとの動的分類、UPX+BinMod対応EXEアイコン抽出、カスタムサムネイル設定、Supabaseクラウド連携に対応。",
+          heroBtnUpload: "ファイルをアップロード",
+          heroBtnSearch: "検索を開く",
+          heroBtnVault: "全セクション",
+          langCardTitle: "言語 (Language)",
+          langLabel: "表示言語",
+          langHint: "選択は自動保存されます。アラビア語はRTL表示になります。",
+          termsSiteTitle: "利用規約",
+          termsUploadTitle: "アップロード規約",
+          termsAgreeDefault: "利用規約を読み、同意します",
+          termsAccept: "同意して続行",
+          termsCancel: "キャンセル",
+          titles: {
+            discover: "ディスカバー",
+            search: "統合スマート検索",
+            vault: "動的セクション",
+            upload: "新規ファイルアップロード",
+            profile: "プロフィール編集",
+            users: "ユーザー一覧",
+            settings: "クラウド・セキュリティ・言語"
+          },
+          siteTermsHtml: `
+            <p style="margin-bottom:8px;"><strong>発効日:</strong> 2026年12月25日 &nbsp;|&nbsp; <strong>プラットフォーム:</strong> GitHub Pages 静的Webアプリ</p>
+            <ol style="padding-inline-start:18px;display:flex;flex-direction:column;gap:6px;">
+              <li><strong>規約への同意:</strong> 本サイトの利用・閲覧・アップロードにより、本利用規約に同意したものとみなされます。</li>
+              <li><strong>禁止事項:</strong> マルウェア、違法コンテンツ、無断転載・著作権侵害ファイルのアップロードは厳禁です。</li>
+              <li><strong>実行ファイルの免責:</strong> 本サイトは静的アプリのため、<code>.exe</code>やスクリプト等のウイルススキャンは自動で行われません。実行は自己責任で行ってください。</li>
+              <li><strong>保存とプライバシー:</strong> Supabase未設定時はブラウザ内（IndexedDB / localStorage）に保存されます。</li>
+              <li><strong>管理者権限:</strong> 作成者（Creator）アカウントは不変であり、ファイル・ユーザー・権限・規約の管理権限を保持します。</li>
+              <li><strong>免責事項:</strong> 本サービスは「現状有姿」で提供され、データ損失やダウンロードによる損害について責任を負いません。</li>
+            </ol>
+          `,
+          uploadTermsHtml: `
+            <p style="margin-bottom:8px;"><strong>初回アップロード規約:</strong></p>
+            <ol style="padding-inline-start:18px;display:flex;flex-direction:column;gap:6px;">
+              <li>本ファイルを公開・共有する正当な権利を有することを確認します。</li>
+              <li>マルウェアや違法コンテンツを含まないことを確認します。</li>
+              <li>ファイルの説明・削除権限・個別利用規約について全責任を負います。</li>
+            </ol>
+          `
+        },
+        zh: {
+          dir: "ltr",
+          brandTitle: "格式与文件保险库",
+          brandSub: "云端与安全版 v2",
+          navDiscover: "发现",
+          navSearch: "统一搜索",
+          navVault: "格式分区",
+          navUpload: "上传文件",
+          navProfile: "编辑资料",
+          navUsers: "用户列表",
+          navSettings: "云端与安全",
+          rangePrefix: "范围:",
+          quickUpload: "+ 上传",
+          loginBtn: "登录",
+          sidebarLogin: "登录 / 账号",
+          searchPlaceholder: "输入文件名、格式或 ext:文件名...",
+          searchBtn: "搜索",
+          clearSearch: "清除",
+          sortDateDesc: "最新优先",
+          sortDateAsc: "最早优先",
+          sortSizeDesc: "体积从大到小",
+          sortSizeAsc: "体积从小到大",
+          sortNameAsc: "名称排序",
+          heroTitle: '欢迎使用 <span>格式与文件保险库</span>',
+          heroDesc: "按扩展名动态分组浏览文件，支持解析 UPX+BinMod 压缩 EXE 图标、自定义封面图及可选 Supabase 云存储。",
+          heroBtnUpload: "上传新文件",
+          heroBtnSearch: "打开搜索",
+          heroBtnVault: "查看全部分区",
+          langCardTitle: "语言 (Language)",
+          langLabel: "显示语言",
+          langHint: "自动保存语言设置，切换阿拉伯语时自动启用 RTL 布局。",
+          termsSiteTitle: "服务条款与使用协议",
+          termsUploadTitle: "首次上传协议",
+          termsAgreeDefault: "我已阅读并同意服务条款",
+          termsAccept: "同意并继续",
+          termsCancel: "取消",
+          titles: {
+            discover: "发现 — 浏览文件",
+            search: "统一智能搜索",
+            vault: "动态格式分区",
+            upload: "上传新文件",
+            profile: "编辑个人资料",
+            users: "用户列表",
+            settings: "云端、安全与语言"
+          },
+          siteTermsHtml: `
+            <p style="margin-bottom:8px;"><strong>生效日期:</strong> 2026年12月25日 &nbsp;|&nbsp; <strong>平台:</strong> 部署于 GitHub Pages 的静态网页应用</p>
+            <ol style="padding-inline-start:18px;display:flex;flex-direction:column;gap:6px;">
+              <li><strong>接受条款:</strong> 访问、浏览或上传文件即表示您同意遵守本条款。</li>
+              <li><strong>禁止内容:</strong> 严禁上传恶意软件、违法内容或未经授权的版权文件。</li>
+              <li><strong>风险提示:</strong> 本站为纯前端静态应用，不对 <code>.exe</code> 等文件进行服务器查杀，下载与运行风险由用户自行承担。</li>
+              <li><strong>存储与隐私:</strong> 未配置 Supabase 时，数据保存在浏览器本地（IndexedDB / localStorage）。</li>
+              <li><strong>管理员权限:</strong> 创建者（Creator）账号不可修改或删除，拥有文件、用户与权限的最高管理权。</li>
+              <li><strong>责任限制:</strong> 本网站按“现状”提供，不对数据丢失或使用第三方文件造成的损失承担责任。</li>
+            </ol>
+          `,
+          uploadTermsHtml: `
+            <p style="margin-bottom:8px;"><strong>首次上传文件确认:</strong></p>
+            <ol style="padding-inline-start:18px;display:flex;flex-direction:column;gap:6px;">
+              <li>确认拥有该文件的合法发布与分享权限。</li>
+              <li>确认文件不含木马、病毒或违法内容。</li>
+              <li>已为本文件设置合适的删除权限与自定义条款。</li>
+            </ol>
+          `
+        },
+        ko: {
+          dir: "ltr",
+          brandTitle: "포맷 & 파일 보관함",
+          brandSub: "클라우드 & 보안 에디션 v2",
+          navDiscover: "탐색",
+          navSearch: "통합 검색",
+          navVault: "형식별 섹션",
+          navUpload: "파일 업로드",
+          navProfile: "프로필 수정",
+          navUsers: "사용자 목록",
+          navSettings: "클라우드 & 보안",
+          rangePrefix: "범위:",
+          quickUpload: "+ 업로드",
+          loginBtn: "로그인",
+          sidebarLogin: "로그인 / 계정",
+          searchPlaceholder: "파일명, 확장자 또는 ext:파일명 입력...",
+          searchBtn: "검색",
+          clearSearch: "초기화",
+          sortDateDesc: "최신순",
+          sortDateAsc: "오래된순",
+          sortSizeDesc: "크기 큰순",
+          sortSizeAsc: "크기 작은순",
+          sortNameAsc: "이름순",
+          heroTitle: '<span>포맷 & 파일 보관함</span>에 오신 것을 환영합니다',
+          heroDesc: "확장자별 동적 그룹화, UPX+BinMod EXE 아이콘 추출, 사용자 지정 썸네일, 선택형 Supabase 클라우드 저장소를 지원합니다.",
+          heroBtnUpload: "새 파일 업로드",
+          heroBtnSearch: "검색 열기",
+          heroBtnVault: "전체 섹션",
+          langCardTitle: "언어 (Language)",
+          langLabel: "표시 언어",
+          langHint: "자동 저장되며 아랍어 선택 시 RTL 레이아웃으로 전환됩니다.",
+          termsSiteTitle: "이용약관",
+          termsUploadTitle: "최초 업로드 약관",
+          termsAgreeDefault: "이용약관을 읽었으며 이에 동의합니다",
+          termsAccept: "동의하고 계속",
+          termsCancel: "취소",
+          titles: {
+            discover: "탐색 — 파일 둘러보기",
+            search: "통합 스마트 검색",
+            vault: "동적 형식 섹션",
+            upload: "새 파일 업로드",
+            profile: "프로필 수정",
+            users: "사용자 목록",
+            settings: "클라우드, 보안 및 언어"
+          },
+          siteTermsHtml: `
+            <p style="margin-bottom:8px;"><strong>시행일:</strong> 2026년 12월 25일 &nbsp;|&nbsp; <strong>플랫폼:</strong> GitHub Pages 정적 웹 앱</p>
+            <ol style="padding-inline-start:18px;display:flex;flex-direction:column;gap:6px;">
+              <li><strong>약관 동의:</strong> 본 사이트 이용 및 파일 업로드 시 본 이용약관에 동의한 것으로 간주됩니다.</li>
+              <li><strong>금지 콘텐츠:</strong> 악성코드, 불법 자료, 저작권 침해 파일 업로드는 엄격히 금지됩니다.</li>
+              <li><strong>실행 파일 주의:</strong> 정적 웹 앱 특성상 <code>.exe</code> 등의 서버 바이러스 검사는 수행되지 않으며 실행 책임은 사용자에게 있습니다.</li>
+              <li><strong>저장 및 개인정보:</strong> Supabase 미연동 시 브라우저(IndexedDB / localStorage)에 로컬 저장됩니다.</li>
+              <li><strong>관리자 권한:</strong> 제작자(Creator) 계정은 수정·삭제가 불가능하며 모든 사용자·파일·권한을 관리할 수 있습니다.</li>
+              <li><strong>책임 제한:</strong> 본 서비스는 있는 그대로 제공되며 데이터 손실 및 다운로드 파일로 인한 피해에 책임을 지지 않습니다.</li>
+            </ol>
+          `,
+          uploadTermsHtml: `
+            <p style="margin-bottom:8px;"><strong>최초 파일 업로드 동의:</strong></p>
+            <ol style="padding-inline-start:18px;display:flex;flex-direction:column;gap:6px;">
+              <li>이 파일을 게시하고 공유할 정당한 권한이 있음을 확인합니다.</li>
+              <li>악성코드 및 불법 콘텐츠가 포함되지 않았음을 확인합니다.</li>
+              <li>파일별 삭제 권한 및 개별 약관 설정에 동의합니다.</li>
+            </ol>
+          `
+        },
+        ar: {
+          dir: "rtl",
+          brandTitle: "خزينة الصيغ والملفات",
+          brandSub: "إصدار السحابة والأمان v2",
+          navDiscover: "ديسكوفر (استكشاف)",
+          navSearch: "بحث موحّد",
+          navVault: "الصيغ والأقسام",
+          navUpload: "رفع ملف جديد",
+          navProfile: "تعديل البيانات",
+          navUsers: "المستخدمون",
+          navSettings: "السحابة والأمان",
+          rangePrefix: "النطاق:",
+          quickUpload: "+ رفع ملف",
+          loginBtn: "تسجيل الدخول",
+          sidebarLogin: "تسجيل الدخول / حساب خاص",
+          searchPlaceholder: "اكتب اسم الملف أو الصيغة أو صيغة:اسم_الملف...",
+          searchBtn: "بحث",
+          clearSearch: "مسح البحث",
+          sortDateDesc: "الأحدث أولاً",
+          sortDateAsc: "الأقدم أولاً",
+          sortSizeDesc: "الأكبر حجماً",
+          sortSizeAsc: "الأصغر حجماً",
+          sortNameAsc: "الاسم (أ – ي)",
+          heroTitle: 'مرحباً بك في <span>خزينة الصيغ والملفات</span>',
+          heroDesc: "استعرض أحدث الملفات، وتصفّح الصيغ ديناميكياً، واستخرج أيقونات .exe المضغوطة بـ UPX+BinMod، واربط التخزين السحابي عبر Supabase.",
+          heroBtnUpload: "رفع ملف جديد",
+          heroBtnSearch: "الانتقال للبحث الموحّد",
+          heroBtnVault: "عرض كل الأقسام",
+          langCardTitle: "اللغة (Language)",
+          langLabel: "لغة العرض",
+          langHint: "تُحفظ تلقائياً عند إعادة التشغيل. العربية تفعّل اتجاه RTL.",
+          termsSiteTitle: "الشروط والأحكام",
+          termsUploadTitle: "شروط رفع ونشر الملفات (أول مرة)",
+          termsAgreeDefault: "أقر بقراءة الشروط والأحكام والموافقة عليها",
+          termsAccept: "موافق ومتابعة",
+          termsCancel: "إلغاء",
+          titles: {
+            discover: "ديسكوفر — استكشف الملفات",
+            search: "البحث الموحّد الذكي",
+            vault: "الصيغ والأقسام الديناميكية",
+            upload: "رفع ملف جديد إلى الخزينة",
+            profile: "تعديل البيانات الشخصية",
+            users: "قائمة المستخدمين",
+            settings: "إعدادات السحابة والأمان واللغة"
+          },
+          siteTermsHtml: `
+            <p style="margin-bottom:8px;"><strong>تاريخ السريان:</strong> 25 ديسمبر 2026 &nbsp;|&nbsp; <strong>الاستضافة:</strong> تطبيق ويب ثابت مستضاف على GitHub Pages.</p>
+            <ol style="padding-inline-start:18px;display:flex;flex-direction:column;gap:6px;">
+              <li><strong>القبول بالشروط:</strong> دخولك أو استخدامك أو رفعك لأي ملف على هذا الموقع يُعد موافقة كاملة على هذه الشروط والأحكام.</li>
+              <li><strong>مسؤولية المحتوى والمحظورات:</strong> يتحمل المستخدم كامل المسؤولية عن أي ملف يرفعه، ويُحظر تماماً رفع البرمجيات الضارة أو المواد المخالفة أو الملفات المحمية بحقوق نشر دون إذن.</li>
+              <li><strong>إخلاء المسؤولية عن الملفات التنفيذية:</strong> نظراً لكون الموقع تطبيقاً ثابتاً (Static)، لا يتم فحص الملفات (مثل <code>.exe</code> أو السكربتات) عبر خادم مكافحة فيروسات؛ تحميل وتشغيل أي ملف يقع على مسؤولية المستخدم وحده.</li>
+              <li><strong>التخزين والخصوصية:</strong> افتراضياً تُحفظ الملفات والحسابات محلياً داخل متصفحك (IndexedDB و localStorage) ما لم يتم ربط مشروع Supabase خارجي.</li>
+              <li><strong>الحسابات وصلاحيات الصانع:</strong> يلتزم الجميع بسياسة الحذف المحددة لكل ملف (PIN / المالك / عام). يحتفظ حساب <strong>الصانع</strong> (غير القابل للتعديل أو الحذف) بالصلاحيات الإدارية الكاملة لإدارة المستخدمين والملفات والصلاحيات والإعدادات.</li>
+              <li><strong>حدود المسؤولية والتحديثات:</strong> يُقدَّم الموقع «كما هو» دون ضمانات، ولا يتحمل المالك أو GitHub Pages أي مسؤولية عن فقدان البيانات أو الأضرار الناتجة عن الملفات المحمّلة. يحق لإدارة الموقع تحديث هذه الشروط في أي وقت.</li>
+            </ol>
+          `,
+          uploadTermsHtml: `
+            <p style="margin-bottom:8px;"><strong>إقرار رفع ونشر الملفات (للمرة الأولى):</strong></p>
+            <ol style="padding-inline-start:18px;display:flex;flex-direction:column;gap:6px;">
+              <li>أقر بأنني أملك الحق النظامي لنشر ومشاركة هذا الملف.</li>
+              <li>أتعهد بخلو الملف من البرمجيات الخبيثة أو المحتوى المخالف.</li>
+              <li>أتحمل المسؤولية الكاملة عن الوصف وصلاحية الحذف وشروط الاستخدام المرفقة بالملف.</li>
+            </ol>
+          `
+        }
+      };
+
+      function getLangPack() {
+        return I18N[state.lang] || I18N.en;
+      }
+
+      function applyLanguage(langCode, persist = true) {
+        if (!I18N[langCode]) langCode = "en";
+        state.lang = langCode;
+        const t = I18N[langCode];
+        document.documentElement.lang = langCode;
+        document.documentElement.dir = t.dir;
+
+        const langSel = document.getElementById("langSelect");
+        if (langSel) langSel.value = langCode;
+        const langBadge = document.getElementById("langCodeBadge");
+        if (langBadge) langBadge.textContent = langCode.toUpperCase();
+
+        // Update nav button text labels (keep SVG + badges intact)
+        const setNavLabel = (viewKey, text) => {
+          const btn = document.querySelector(`.nav-btn[data-view="${viewKey}"] .nav-btn-left`);
+          if (!btn) return;
+          const svg = btn.querySelector("svg");
+          btn.textContent = "";
+          if (svg) btn.appendChild(svg);
+          btn.appendChild(document.createTextNode(" " + text));
+        };
+        setNavLabel("discover", t.navDiscover);
+        setNavLabel("search", t.navSearch);
+        setNavLabel("vault", t.navVault);
+        setNavLabel("upload", t.navUpload);
+        setNavLabel("profile", t.navProfile);
+        setNavLabel("users", t.navUsers);
+        setNavLabel("settings", t.navSettings);
+
+        const cfgTitle = (state.siteCfg && state.siteCfg.title && state.siteCfg.title.trim()) || t.brandTitle;
+        const cfgSub = (state.siteCfg && state.siteCfg.subtitle && state.siteCfg.subtitle.trim()) || t.brandSub;
+        const bt = document.querySelector(".brand-title");
+        const bs = document.querySelector(".brand-sub");
+        if (bt) bt.textContent = cfgTitle;
+        if (bs) bs.textContent = cfgSub;
+        document.title = `${cfgTitle} — Vault Explorer`;
+
+        const rb = document.querySelector(".range-badge .ar-label");
+        if (rb) rb.textContent = t.rangePrefix;
+        const qu = document.getElementById("quickUploadNavBtn");
+        if (qu) qu.textContent = t.quickUpload;
+        const si = document.getElementById("searchInput");
+        if (si) si.placeholder = t.searchPlaceholder;
+        const cs = document.getElementById("clearSearchBtn");
+        if (cs) cs.textContent = t.clearSearch;
+        const sb = document.getElementById("searchSubmitBtn");
+        if (sb) {
+          const svg = sb.querySelector("svg");
+          sb.textContent = "";
+          if (svg) sb.appendChild(svg);
+          sb.appendChild(document.createTextNode(" " + t.searchBtn));
+        }
+
+        const sortSel = document.getElementById("globalSortSelect");
+        if (sortSel) {
+          sortSel.options[0].textContent = t.sortDateDesc;
+          sortSel.options[1].textContent = t.sortDateAsc;
+          sortSel.options[2].textContent = t.sortSizeDesc;
+          sortSel.options[3].textContent = t.sortSizeAsc;
+          sortSel.options[4].textContent = t.sortNameAsc;
+        }
+
+        const heroH2 = document.querySelector(".hero-card h2");
+        if (heroH2) heroH2.innerHTML = t.heroTitle;
+        const heroP = document.querySelector(".hero-card p");
+        if (heroP) heroP.textContent = t.heroDesc;
+        const hBtns = document.querySelectorAll(".hero-actions .btn");
+        if (hBtns[0]) hBtns[0].textContent = t.heroBtnUpload;
+        if (hBtns[1]) hBtns[1].textContent = t.heroBtnSearch;
+        if (hBtns[2]) hBtns[2].textContent = t.heroBtnVault;
+
+        const lt = document.getElementById("langCardTitle");
+        if (lt) lt.textContent = t.langCardTitle;
+        const ll = document.getElementById("langSelectLabel");
+        if (ll) ll.textContent = t.langLabel;
+        const lh = document.getElementById("langHint");
+        if (lh) lh.textContent = t.langHint;
+
+        const tbTitle = document.getElementById("topbarTitle");
+        if (tbTitle && t.titles[state.view]) tbTitle.textContent = t.titles[state.view];
+
+        const tAccept = document.getElementById("termsAcceptBtn");
+        if (tAccept) tAccept.textContent = t.termsAccept;
+        const tDecline = document.getElementById("termsDeclineBtn");
+        if (tDecline) tDecline.textContent = t.termsCancel;
+
+        if (!state.currentUser) {
+          const authTop = document.getElementById("authTopBtn");
+          if (authTop) authTop.textContent = t.loginBtn;
+          const sideLbl = document.getElementById("sidebarAuthLabel");
+          if (sideLbl) sideLbl.textContent = t.sidebarLogin;
+        }
+
+        if (persist) {
+          safeLocalSet(STORAGE_LANG_KEY, langCode);
+          idbMetaSet(STORAGE_LANG_KEY, langCode);
+        }
+      }
+
       const MAX_NUMERIC_EXT = 999999999999999999999999999n;
       const STORAGE_CFG_KEY = "vault_cfg_v2";
       const STORAGE_SEC_KEY = "vault_sec_v2";
@@ -1976,6 +2432,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
       --------------------------------------------------------------- */
       const state = {
         files: [],
+        lang: "en",
         view: "discover",
         activeExtDiscover: "all",
         activeExtVault: "all",
@@ -3030,30 +3487,14 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         if (state.siteCfg && state.siteCfg.customSiteTerms && state.siteCfg.customSiteTerms.trim()) {
           return `<p style="white-space:pre-wrap;margin:0;">${escapeHtml(state.siteCfg.customSiteTerms.trim())}</p>`;
         }
-        return `
-          <p style="margin-bottom:8px;"><strong>مرحباً بك في خزينة الصيغ والملفات.</strong> باستخدامك هذا الموقع فإنك توافق على ما يلي:</p>
-          <ul style="padding-right:18px;display:flex;flex-direction:column;gap:6px;">
-            <li>عدم رفع أي ملفات ضارة أو مخالفة أو تحتوي على برمجيات خبيثة.</li>
-            <li>المسؤولية الكاملة عن تشغيل أي ملفات تنفيذية (مثل <code>.exe</code> أو السكربتات) تقع على المستخدم.</li>
-            <li>احترام حقوق الملكية وشروط الاستخدام الخاصة بكل ملف يضعه صاحبه.</li>
-            <li>تُحفظ بيانات جلستك المحلية لسهولة الاستخدام وتبقى دائمة حتى تسجّل الخروج.</li>
-            <li>يمتلك حساب <strong>الصانع</strong> (إدارة الموقع) صلاحيات مطلقة تشمل حذف أي ملف أو أي مستخدم، الدخول لأي حساب، والرفع باسم أي مستخدم عند الحاجة الإدارية.</li>
-          </ul>
-        `;
+        return getLangPack().siteTermsHtml;
       }
 
       function getUploadTermsHtml() {
         if (state.siteCfg && state.siteCfg.customUploadTerms && state.siteCfg.customUploadTerms.trim()) {
           return `<p style="white-space:pre-wrap;margin:0;">${escapeHtml(state.siteCfg.customUploadTerms.trim())}</p>`;
         }
-        return `
-          <p style="margin-bottom:8px;"><strong>شروط رفع ونشر الملفات (للمرة الأولى):</strong></p>
-          <ul style="padding-right:18px;display:flex;flex-direction:column;gap:6px;">
-            <li>أقر بأنني أملك حق نشر ومشاركة هذا الملف.</li>
-            <li>أتحمل كامل المسؤولية عن محتوى الملف ووصفه وشروط الاستخدام المرفقة به.</li>
-            <li>أتعهد باختيار صلاحية الحذف المناسبة للملف (PIN / المالك / عام).</li>
-          </ul>
-        `;
+        return getLangPack().uploadTermsHtml;
       }
 
       function showSiteTermsIfNeeded() {
@@ -3061,9 +3502,9 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           const acceptedMap = safeLocalGet(STORAGE_TERMS_USERS_KEY, {});
           if (acceptedMap && acceptedMap[state.currentUser.username]) return;
           openTermsModal({
-            title: "شروط الاستخدام (مرة واحدة لحسابك)",
+            title: getLangPack().termsSiteTitle,
             htmlBody: getSiteTermsHtml(),
-            agreeText: `أوافق على شروط الاستخدام لحساب @${state.currentUser.username}`,
+            agreeText: `${getLangPack().termsAgreeDefault} (@${state.currentUser.username})`,
             mandatory: true,
             onAccept: () => {
               const map = safeLocalGet(STORAGE_TERMS_USERS_KEY, {});
@@ -3076,9 +3517,9 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         } else {
           // Guest (no account): show EVERY time they enter
           openTermsModal({
-            title: "شروط الاستخدام (دخول بدون حساب)",
+            title: getLangPack().termsSiteTitle,
             htmlBody: getSiteTermsHtml(),
-            agreeText: "أوافق على شروط الاستخدام للدخول كزائر",
+            agreeText: getLangPack().termsAgreeDefault,
             mandatory: true,
             onAccept: () => {
               showToast("تمت الموافقة على شروط الاستخدام.", "ok");
@@ -3095,9 +3536,9 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           return;
         }
         openTermsModal({
-          title: "شروط رفع ونشر الملفات (أول مرة)",
+          title: getLangPack().termsUploadTitle,
           htmlBody: getUploadTermsHtml(),
-          agreeText: "أقر بقراءة شروط رفع الملفات والموافقة عليها",
+          agreeText: getLangPack().termsAgreeDefault,
           mandatory: false,
           onAccept: () => {
             const next = safeLocalGet(STORAGE_UPLOAD_TERMS_KEY, {});
@@ -3144,6 +3585,8 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
 
         const savedSiteCfg = safeLocalGet(STORAGE_SITE_CFG_KEY, null) || await idbMetaGet(STORAGE_SITE_CFG_KEY, null);
         if (savedSiteCfg) state.siteCfg = { ...state.siteCfg, ...savedSiteCfg };
+        const savedLang = safeLocalGet(STORAGE_LANG_KEY, null) || await idbMetaGet(STORAGE_LANG_KEY, null) || "en";
+        applyLanguage(savedLang, false);
         applySiteSettingsToUI();
 
         // Restore accounts & session permanently (localStorage + IndexedDB fallback)
@@ -3850,7 +4293,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           btn.setAttribute("aria-selected", active ? "true" : "false");
         });
 
-        document.getElementById("topbarTitle").textContent = VIEW_TITLES[viewName];
+        document.getElementById("topbarTitle").textContent = (getLangPack().titles && getLangPack().titles[viewName]) || VIEW_TITLES[viewName];
 
         // Close mobile drawer
         document.getElementById("sidebar").classList.remove("open");
@@ -4294,6 +4737,11 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         document.getElementById("brandLogoImg").src = SITE_DEFAULT_IMAGE;
         document.getElementById("heroEmblemImg").src = SITE_DEFAULT_IMAGE;
         document.getElementById("uploadPreviewImg").src = SITE_DEFAULT_IMAGE;
+
+        // Language selector (en, ja, zh, ko, ar)
+        document.getElementById("langSelect").addEventListener("change", (e) => {
+          applyLanguage(e.target.value, true);
+        });
 
         // Nav buttons
         document.querySelectorAll(".nav-btn").forEach((btn) => {
