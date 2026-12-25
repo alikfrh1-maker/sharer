@@ -1713,6 +1713,11 @@
             <p style="font-size:0.8rem;color:var(--muted);margin-bottom:14px;">
               حدّث بيانات حسابك الظاهرة للجميع وتحكّم في إظهار صفحتك داخل قائمة المستخدمين. يتطلب الحفظ توثيق كلمة السر الحالية.
             </p>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+              <div id="myAvatarPreview" style="width:72px;height:72px;border-radius:14px;border:1px solid var(--border-strong);overflow:hidden;"></div>
+              <label class="btn btn-sm btn-primary" style="cursor:pointer;">اختر صورة<input type="file" id="avatarInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden /></label>
+              <button type="button" class="btn btn-sm" id="avatarRemoveBtn">إزالة الصورة</button>
+            </div>
             <form id="myProfileEditForm" style="display:flex;flex-direction:column;gap:12px;">
               <div class="form-grid" style="margin-bottom:0;">
                 <div class="field">
@@ -3779,7 +3784,8 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
         { key: "editUsers", label: "تعديل المستخدمين وكلمات مرورهم" },
         { key: "impersonateUsers", label: "الدخول لحسابات الآخرين" },
         { key: "uploadAsUsers", label: "الرفع باسم مستخدمين آخرين" },
-        { key: "grantPerms", label: "إعطاء الصلاحيات للآخرين" },
+        { key: "addPerms", label: "إضافة صلاحيات للآخرين" },
+        { key: "removePerms", label: "إزالة صلاحيات الآخرين" },
         { key: "hideAnyProfile", label: "إظهار / إخفاء صفحات المستخدمين" },
         { key: "manageCloud", label: "إدارة التخزين السحابي (Supabase)" },
         { key: "manageUploadLimits", label: "تعديل حدود الرفع والامتدادات المحظورة" },
@@ -3787,7 +3793,12 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
         { key: "manageSiteTerms", label: "تعديل نصوص شروط الاستخدام" },
         { key: "viewAllReports", label: "رؤية جميع الإبلاغات (الإبلاغات العامة)" },
         { key: "deleteAllReports", label: "حذف الإبلاغات لدى الكل" },
-        { key: "managePenalties", label: "فرض / رفع العقوبات على المستخدمين" }
+        { key: "addPenalties", label: "إضافة عقوبات على المستخدمين" },
+        { key: "liftPenalties", label: "رفع العقوبات عن المستخدمين" },
+        { key: "changeAvatars", label: "تغيير صور المستخدمين الآخرين" },
+        { key: "resolveReports", label: "الموافقة على الإبلاغات أو رفضها" },
+        { key: "removeAvatars", label: "إزالة صور المستخدمين" },
+        { key: "bypassUploadLimits", label: "تجاوز حد حجم الرفع" }
       ];
 
       const STORAGE_REPORTS_KEY = "vault_reports_v1";
@@ -3806,6 +3817,12 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
         { key: "noPreview", label: "منع معاينة الملفات" },
         { key: "noUsersDir", label: "منع تصفح قائمة المستخدمين" },
         { key: "noReplyReports", label: "منع الرد على الإبلاغات" },
+        { key: "noAvatar", label: "منع وضع صورة للحساب" },
+        { key: "noReportUsers", label: "منع الإبلاغ عن المستخدمين" },
+        { key: "noExeUpload", label: "منع رفع الملفات التنفيذية" },
+        { key: "smallUploadOnly", label: "تحديد الرفع بـ 1MB للملف" },
+        { key: "noSearch", label: "منع استخدام البحث" },
+        { key: "hiddenProfile", label: "إخفاء صفحته من قائمة المستخدمين" },
         { key: "muted", label: "تجميد كامل (قراءة فقط)" }
       ];
 
@@ -3818,7 +3835,7 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
       function hasPenalty(key, user = state.currentUser) {
         if (!user || isCreatorUser(user)) return false;
         const pen = getUserPenalties(user);
-        return Boolean(pen[key] || (key !== "noViewReports" && key !== "noUsersDir" && key !== "noPreview" && pen.muted));
+        return Boolean(pen[key] || (key !== "noViewReports" && key !== "noUsersDir" && key !== "noPreview" && key !== "noSearch" && key !== "hiddenProfile" && pen.muted));
       }
 
       function getReports() {
@@ -4009,7 +4026,7 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
         listEl.innerHTML = html;
       }
 
-      // Cascading revocation: if grantor loses permKey (or loses grantPerms), revoke it from everyone they granted it to recursively.
+      // Cascading revocation: if grantor loses permKey (or loses addPerms), revoke it from everyone they granted it to recursively.
       function cascadeRevokePermissions(accounts, revokedPairs) {
         const queue = [...revokedPairs]; // { username, permKey }
         const seen = new Set();
@@ -4025,8 +4042,8 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
             if (isTargetCreator(other)) continue;
             if (!other.perms || !other.permGrants) continue;
 
-            if (permKey === "grantPerms") {
-              // Losing grantPerms revokes EVERY permission this user granted to others
+            if (permKey === "addPerms") {
+              // Losing addPerms revokes EVERY permission this user granted to others
               for (const k of Object.keys(other.permGrants)) {
                 if (other.permGrants[k] === username && other.perms[k]) {
                   other.perms[k] = false;
@@ -4055,6 +4072,27 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
         if (!accOrUsername) return false;
         if (typeof accOrUsername === "string") return accOrUsername === CREATOR_USERNAME;
         return accOrUsername.role === "creator" || accOrUsername.username === CREATOR_USERNAME;
+      }
+
+      // Old combined permissions become their two halves
+      async function migratePermKeys() {
+        const list = getAccounts();
+        const split = { grantPerms: ["addPerms", "removePerms"], managePenalties: ["addPenalties", "liftPenalties"] };
+        let changed = false;
+        for (const a of list) {
+          for (const [oldKey, newKeys] of Object.entries(split)) {
+            if (!a.perms || !(oldKey in a.perms)) continue;
+            for (const k of newKeys) {
+              if (!a.perms[oldKey]) continue;
+              a.perms[k] = true;
+              if (a.permGrants?.[oldKey]) a.permGrants[k] = a.permGrants[oldKey];
+            }
+            delete a.perms[oldKey];
+            if (a.permGrants) delete a.permGrants[oldKey];
+            changed = true;
+          }
+        }
+        if (changed) await saveAccountsForever(list);
       }
 
       async function ensureCreatorAccount() {
@@ -4099,6 +4137,7 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
           document.getElementById("authCurrentDisplay").textContent = state.currentUser.displayName;
           document.getElementById("authCurrentUser").textContent = `@${state.currentUser.username}`;
           if (avatarEl) avatarEl.textContent = icon;
+          renderMyAvatar();
           if (roleBadge) {
             roleBadge.textContent = creator ? "الصانع — صلاحيات مطلقة" : "مستخدم";
           }
@@ -4709,6 +4748,7 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
           safeLocalSet(STORAGE_ACCOUNTS_KEY, idbAccounts);
         }
         await ensureCreatorAccount();
+        await migratePermKeys();
 
         let savedSessions = safeLocalGet(STORAGE_SESSIONS_LIST_KEY, null);
         if (!Array.isArray(savedSessions)) {
@@ -5137,6 +5177,45 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
         }
       }
 
+      function avatarImg(src) {
+        return `<img src="${escapeHtml(src)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:12px;" />`;
+      }
+
+      function renderMyAvatar() {
+        const acc = state.currentUser && getAccounts().find((a) => a.username === state.currentUser.username);
+        const src = acc?.avatar || "";
+        const preview = document.getElementById("myAvatarPreview");
+        if (preview) preview.innerHTML = src ? avatarImg(src) : "";
+        const big = document.getElementById("authCurrentAvatar");
+        if (big && src) big.innerHTML = `<div style="width:72px;height:72px;margin:auto;">${avatarImg(src)}</div>`;
+      }
+
+      async function setAvatar(username, dataUrl) {
+        const list = getAccounts();
+        const acc = list.find((a) => a.username === username);
+        if (!acc) return;
+        acc.avatar = dataUrl;
+        await saveAccountsForever(list);
+        updateAuthUI();
+        renderAll();
+      }
+
+      // Crop to a centered square and shrink so it fits in browser storage
+      async function fileToAvatar(file) {
+        const bmp = await createImageBitmap(file);
+        const side = Math.min(bmp.width, bmp.height);
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = 160;
+        canvas.getContext("2d").drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, 160, 160);
+        return canvas.toDataURL("image/jpeg", 0.85);
+      }
+
+      function canChangeAvatar() {
+        if (!state.currentUser) { showToast("سجّل الدخول أولاً.", "warn"); return false; }
+        if (hasPenalty("noAvatar") || hasPenalty("noEditSelf")) { showToast("حسابك معاقَب: ممنوع تغيير الصورة.", "err"); return false; }
+        return true;
+      }
+
       function renderUsers() {
         const accounts = getAccounts();
         const navCnt = document.getElementById("navCountUsers");
@@ -5157,7 +5236,7 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
           if (isTargetCreator(acc)) return true;
           if (state.currentUser && acc.username === state.currentUser.username) return true;
           if (canSeeHidden) return true;
-          return acc.isPublic !== false;
+          return acc.isPublic !== false && !acc.penalties?.hiddenProfile;
         }).filter((acc) => {
           if (!state.usersQuery || !state.usersQuery.trim()) return true;
           const uq = state.usersQuery.trim().toLowerCase().replace(/^@/, "");
@@ -5175,7 +5254,7 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
             <article class="panel-card" style="margin-bottom:0;cursor:pointer;display:flex;flex-direction:column;gap:8px;border-color:${isCr ? "var(--border-strong)" : "var(--border)"};" data-action="view-user" data-username="${escapeHtml(acc.username)}">
               <div style="display:flex;align-items:center;gap:10px;">
                 <div style="width:42px;height:42px;border-radius:12px;background:var(--grad-soft);border:1px solid var(--border-strong);display:flex;align-items:center;justify-content:center;font-size:1.25rem;flex-shrink:0;">
-                  ${isCr ? '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18l2-11 5 4 3-6 3 6 5-4 2 11H2z"/><path d="M4 21h16"/></svg>' : '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'}
+                  ${acc.avatar ? avatarImg(acc.avatar) : isCr ? '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18l2-11 5 4 3-6 3 6 5-4 2 11H2z"/><path d="M4 21h16"/></svg>' : '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'}
                 </div>
                 <div style="min-width:0;">
                   <div data-no-i18n style="font-weight:800;font-size:0.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(acc.displayName)}</div>
@@ -5201,7 +5280,8 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
                 if (p.impersonateUsers) tags.push("دخول لحسابات");
                 if (p.uploadAsUsers) tags.push("رفع بالنيابة");
                 if (p.editUsers) tags.push("تعديل مستخدمين");
-                if (p.grantPerms) tags.push("إعطاء صلاحيات");
+                if (p.addPerms) tags.push("إضافة صلاحيات");
+                if (p.removePerms) tags.push("إزالة صلاحيات");
                 return `${penHtml}` + (tags.length
                   ? `<div style="font-size:0.68rem;color:#86efac;margin-top:auto;">صلاحيات: ${escapeHtml(tags.join(" • "))}</div>`
                   : (amCreator ? `<div style="font-size:0.7rem;color:var(--amber-light);margin-top:auto;">اضغط للتعديل / منح الصلاحيات</div>` : ""))
@@ -5219,7 +5299,7 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
         if (!acc) return;
         const isCr = isTargetCreator(acc);
         const amCreator = isCreatorUser();
-        const canGrant = amCreator || (!isCr && hasPerm("grantPerms") && acc.username !== state.currentUser?.username);
+        const canGrant = amCreator || (!isCr && (hasPerm("addPerms") || hasPerm("removePerms")) && acc.username !== state.currentUser?.username);
         const canEdit = amCreator || (!isCr && (hasPerm("editUsers") || canGrant));
         const myPerms = getUserPerms();
         const canDelete = !isCr && hasPerm("deleteUsers");
@@ -5261,11 +5341,11 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
                   </div>
                   <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(190px, 1fr));gap:8px;font-size:0.8rem;">
                     ${PERM_DEFS.map((d) => {
-                      const canToggleThis = amCreator || Boolean(myPerms[d.key]);
+                      const canToggleThis = amCreator || (Boolean(myPerms[d.key]) && hasPerm(p[d.key] ? "removePerms" : "addPerms"));
                       const grantedBy = (acc.permGrants && acc.permGrants[d.key]) || "";
                       const byNote = grantedBy && p[d.key] ? ` <span style="font-size:0.68rem;color:var(--dim);">(من @${escapeHtml(grantedBy)})</span>` : "";
                       if (!canToggleThis) {
-                        return `<label style="display:flex;align-items:center;gap:7px;opacity:0.42;cursor:not-allowed;" title="لا تملك هذه الصلاحية لمنحها">
+                        return `<label style="display:flex;align-items:center;gap:7px;opacity:0.42;cursor:not-allowed;" title="لا تملك صلاحية تغيير هذا الخيار">
                           <input type="checkbox" disabled ${p[d.key] ? "checked" : ""} />
                           <span>${escapeHtml(d.label)}${byNote}</span>
                         </label>`;
@@ -5286,6 +5366,9 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
         ` : "";
 
         body.innerHTML = `
+          ${acc.avatar ? `<div style="width:96px;height:96px;margin:0 auto 12px;">${avatarImg(acc.avatar)}</div>` : ""}
+          ${acc.avatar && !isCr && (isCreatorUser() || hasPerm("removeAvatars")) ? `<button type="button" class="btn btn-danger btn-sm" id="removeAvatarAdminBtn" style="margin-bottom:12px;">إزالة صورة المستخدم</button>` : ""}
+          ${!isCr && acc.username !== state.currentUser?.username && (isCreatorUser() || hasPerm("changeAvatars")) ? `<label class="btn btn-sm" style="cursor:pointer;margin-bottom:12px;">تغيير صورة المستخدم<input type="file" id="changeAvatarAdminInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden /></label>` : ""}
           <table class="meta-table" style="margin-bottom:16px;">
             <tbody>
               <tr><td>الاسم الظاهر</td><td>${escapeHtml(acc.displayName)}</td></tr>
@@ -5375,7 +5458,7 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
             }
 
             let totalCascaded = 0;
-            const actorCanGrant = isCreatorUser() || (hasPerm("grantPerms") && target.username !== state.currentUser?.username);
+            const actorCanGrant = isCreatorUser() || ((hasPerm("addPerms") || hasPerm("removePerms")) && target.username !== state.currentUser?.username);
             if (actorCanGrant && !isTargetCreator(target)) {
               const actorPerms = getUserPerms();
               target.perms = target.perms || {};
@@ -5389,10 +5472,10 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
                 if (!isCreatorUser() && !actorPerms[d.key]) continue;
                 const had = Boolean(target.perms[d.key]);
                 const nowHas = Boolean(chk.checked);
-                if (nowHas && !had) {
+                if (nowHas && !had && hasPerm("addPerms")) {
                   target.perms[d.key] = true;
                   target.permGrants[d.key] = state.currentUser.username;
-                } else if (!nowHas && had) {
+                } else if (!nowHas && had && hasPerm("removePerms")) {
                   target.perms[d.key] = false;
                   delete target.permGrants[d.key];
                   revokedPairs.push({ username: target.username, permKey: d.key });
@@ -5469,7 +5552,9 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
           }
           profBodyEl.appendChild(repWrap);
 
-          const canManagePen = (isCreatorUser() || hasPerm("managePenalties")) && !isTargetCreator(acc);
+          const canImposePen = isCreatorUser() || hasPerm("addPenalties");
+        const canLiftPen = isCreatorUser() || hasPerm("liftPenalties");
+        const canManagePen = (canImposePen || canLiftPen) && !isTargetCreator(acc) && (isCreatorUser() || acc.username !== state.currentUser?.username);
           if (canManagePen) {
             const penBox = document.createElement("div");
             penBox.style.cssText = "margin-top:14px;padding:12px;border:1px solid rgba(239,68,68,0.4);border-radius:12px;background:rgba(239,68,68,0.06);";
@@ -5480,6 +5565,7 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
               `</div>` +
               `<button type="button" class="btn btn-danger btn-sm" id="savePenaltiesBtn" style="margin-top:10px;">حفظ العقوبات</button>`;
             profBodyEl.appendChild(penBox);
+          penBox.querySelectorAll(".pen-check").forEach((c) => { c.disabled = c.checked ? !canLiftPen : !canImposePen; });
             penBox.querySelector("#savePenaltiesBtn").addEventListener("click", async () => {
               const list = getAccounts();
               const target = list.find((a) => a.username === acc.username);
@@ -5495,6 +5581,23 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
             });
           }
         }
+
+        document.getElementById("changeAvatarAdminInput")?.addEventListener("change", async (e) => {
+          const file = e.target.files[0];
+          if (!file || isTargetCreator(acc) || !(isCreatorUser() || hasPerm("changeAvatars"))) return;
+          try {
+            await setAvatar(acc.username, await fileToAvatar(file));
+            openUserProfileModal(acc.username);
+            showToast("تم تغيير صورة المستخدم.", "ok");
+          } catch (_) {
+            showToast("تعذر قراءة الصورة.", "err");
+          }
+        });
+        document.getElementById("removeAvatarAdminBtn")?.addEventListener("click", async () => {
+          if (!(isCreatorUser() || hasPerm("removeAvatars"))) return;
+          await setAvatar(acc.username, "");
+          openUserProfileModal(acc.username);
+        });
 
         const qLoginForm = document.getElementById("quickProfileLoginForm");
         if (qLoginForm) {
@@ -5568,7 +5671,7 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
       function getVisibleReportsForTab(tab) {
         const me = state.currentUser ? state.currentUser.username : "guest";
         const all = getReports().filter((r) => !(Array.isArray(r.deletedFor) && r.deletedFor.includes(me)));
-        const canAll = isCreatorUser() || hasPerm("viewAllReports");
+        const canAll = isCreatorUser() || hasPerm("viewAllReports") || hasPerm("resolveReports");
         let list = [];
         if (tab === "all" && canAll) list = all;
         else if (tab === "against") list = all.filter((r) => state.currentUser && r.targetUser === state.currentUser.username);
@@ -5589,7 +5692,7 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
       function renderReports() {
         const badge = document.getElementById("navCountReports");
         const allBtn = document.getElementById("reportTabAllBtn");
-        const canAll = isCreatorUser() || hasPerm("viewAllReports");
+        const canAll = isCreatorUser() || hasPerm("viewAllReports") || hasPerm("resolveReports");
         if (allBtn) allBtn.style.display = canAll ? "inline-flex" : "none";
         if (state.reportsTab === "all" && !canAll) state.reportsTab = "mine";
 
@@ -5616,7 +5719,7 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
         }
 
         const canDeleteAll = isCreatorUser() || hasPerm("deleteAllReports");
-        const canModerate = state.reportsTab === "against" || state.reportsTab === "all";
+        const canModerate = state.reportsTab === "against" || (state.reportsTab === "all" && (isCreatorUser() || hasPerm("resolveReports")));
         const statusLabel = (s) => s === "approved" ? "تم الإصلاح (موافقة)" : (s === "rejected" ? "لم يتم الإصلاح (رفض)" : "قيد المراجعة");
 
         container.innerHTML = list.map((r) => {
@@ -5663,7 +5766,7 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
             return;
           }
           const isTarget = Boolean(state.currentUser) && r.targetUser === state.currentUser.username;
-          if (!isTarget && !(isCreatorUser() || hasPerm("viewAllReports"))) {
+          if (!isTarget && !(isCreatorUser() || hasPerm("resolveReports"))) {
             showToast("لا تملك صلاحية البت في هذا الإبلاغ.", "err");
             return;
           }
@@ -5728,6 +5831,10 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
         if (!VIEW_TITLES[viewName]) return;
         if (viewName === "reports" && hasPenalty("noViewReports")) {
           showToast("حسابك معاقَب: ممنوع رؤية الإبلاغات.", "err");
+          return;
+        }
+        if (viewName === "search" && hasPenalty("noSearch")) {
+          showToast("حسابك معاقَب: ممنوع استخدام البحث.", "err");
           return;
         }
         if (viewName === "users" && hasPenalty("noUsersDir")) {
@@ -6031,7 +6138,7 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
       function handleSelectedUploadFile(file) {
         if (!file) return;
         const maxBytes = (Number(state.security.maxSizeMb) || 25) * 1024 * 1024;
-        if (file.size > maxBytes) {
+        if (file.size > maxBytes && !hasPerm("bypassUploadLimits")) {
           showToast(`حجم الملف يتجاوز الحد المسموح (${state.security.maxSizeMb} MB).`, "err");
           return;
         }
@@ -6110,7 +6217,15 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
         }
 
         const maxBytes = (Number(state.security.maxSizeMb) || 25) * 1024 * 1024;
-        if (file.size > maxBytes) {
+        if (hasPenalty("noExeUpload") && /\.(exe|msi|bat|cmd|com|scr|ps1|vbs|ahk|jar|apk)$/i.test(file.name)) {
+            showToast("حسابك معاقَب: ممنوع رفع الملفات التنفيذية.", "err");
+            return;
+          }
+          if (hasPenalty("smallUploadOnly") && file.size > 1024 * 1024) {
+            showToast("حسابك معاقَب: الحد الأقصى للملف 1MB.", "err");
+            return;
+          }
+          if (file.size > maxBytes && !hasPerm("bypassUploadLimits")) {
           showToast(`حجم الملف يتجاوز الحد الأقصى (${state.security.maxSizeMb} MB).`, "err");
           return;
         }
@@ -6640,6 +6755,20 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
           if (!btn) return;
           handleReportAction(btn.dataset.raction, btn.dataset.rid);
         });
+        document.getElementById("avatarInput")?.addEventListener("change", async (e) => {
+          const file = e.target.files[0];
+          e.target.value = "";
+          if (!file || !canChangeAvatar()) return;
+          try {
+            await setAvatar(state.currentUser.username, await fileToAvatar(file));
+            showToast("تم تحديث صورتك.", "ok");
+          } catch (_) {
+            showToast("تعذر قراءة الصورة.", "err");
+          }
+        });
+        document.getElementById("avatarRemoveBtn")?.addEventListener("click", async () => {
+          if (canChangeAvatar()) await setAvatar(state.currentUser.username, "");
+        });
         bindSectionSearch("reportsSearchInput", "reportsQuery", () => renderReports());
         setInterval(() => { if (!document.hidden) syncReports(); }, 20000);
         window.addEventListener("online", () => syncReports());
@@ -6657,6 +6786,7 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
           if (tType === "user") {
             tUser = document.getElementById("reportTargetUserSelect").value || "";
             if (!tUser) { showToast("اختر مستخدماً للإبلاغ عنه.", "warn"); return; }
+            if (hasPenalty("noReportUsers")) { showToast("حسابك معاقَب: ممنوع الإبلاغ عن المستخدمين.", "err"); return; }
             if (tUser === state.currentUser?.username) { showToast("لا يمكنك الإبلاغ عن نفسك.", "warn"); return; }
           } else if (tType === "file") {
             tFileId = document.getElementById("reportTargetFileSelect").value || "";
