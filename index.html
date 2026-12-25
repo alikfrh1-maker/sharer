@@ -1247,7 +1247,7 @@
       margin-bottom: 14px;
     }
     .report-card {
-      background: var(--bg-panel);
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px 16px;
@@ -1304,6 +1304,44 @@
       margin-top: 2px;
     }
 
+
+    .ico {
+      width: 14px;
+      height: 14px;
+      display: inline-block;
+      vertical-align: -2px;
+      flex-shrink: 0;
+    }
+    .ico-lg {
+      width: 18px;
+      height: 18px;
+      display: inline-block;
+      vertical-align: -3px;
+      flex-shrink: 0;
+    }
+
+
+    #reportModal .select, #reportModal .input, #reportModal .textarea,
+    #reportAskModal .textarea, #reportForm .field, #reportAskForm .field {
+      width: 100%;
+    }
+    #reportModal .modal-head, #reportAskModal .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    #reportModal .modal-foot, #reportAskModal .modal-foot {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+    }
+    .report-card {
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
+    }
   </style>
 </head>
 <body>
@@ -1388,14 +1426,14 @@
       <div class="sidebar-footer">
         <button type="button" class="btn btn-sm" id="sidebarAuthBtn" style="width:100%;justify-content:space-between;">
           <span id="sidebarAuthLabel">تسجيل الدخول / حساب خاص</span>
-          <span id="sidebarAuthIcon">👤</span>
+          <span id="sidebarAuthIcon"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> </span>
         </button>
         <div class="status-pill" id="storageStatusPill">
           <span class="status-dot" id="storageStatusDot"></span>
           <span id="storageStatusText">محلي: IndexedDB</span>
         </div>
         <div class="status-pill">
-          <span id="deleteLockIndicator">🛡️ صلاحيات الحذف لكل ملف</span>
+          <span id="deleteLockIndicator"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>  صلاحيات الحذف لكل ملف</span>
         </div>
       </div>
     </aside>
@@ -1421,7 +1459,7 @@
             <option value="size_asc">الأصغر حجماً</option>
             <option value="name_asc">الاسم (أ – ي)</option>
           </select>
-          <button class="btn btn-sm" id="topReportBtn" title="إرسال إبلاغ">🚩 إبلاغ</button>
+          <button class="btn btn-sm" id="topReportBtn" title="إرسال إبلاغ"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>  إبلاغ</button>
           <button class="btn btn-sm" id="authTopBtn">تسجيل الدخول</button>
           <button class="btn btn-primary btn-sm" id="quickUploadNavBtn">
             + رفع ملف
@@ -1541,7 +1579,7 @@
                 <span style="font-size:0.76rem;color:var(--amber-light);" id="uploadTargetBadge">الوجهة: IndexedDB</span>
               </div>
               <div id="uploadAsBanner" style="display:none;background:rgba(245,158,11,0.12);border:1px solid var(--border-strong);border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:0.8rem;align-items:center;justify-content:space-between;gap:8px;">
-                <span id="uploadAsText">👑 الرفع باسم مستخدم آخر</span>
+                <span id="uploadAsText"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18l2-11 5 4 3-6 3 6 5-4 2 11H2z"/><path d="M4 21h16"/></svg>  الرفع باسم مستخدم آخر</span>
                 <button type="button" class="btn btn-sm" id="clearUploadAsBtn">إلغاء</button>
               </div>
 
@@ -1555,7 +1593,7 @@
               <div class="form-grid">
                 <div class="field">
                   <label for="customExtInput">صيغة مخصصة (اختياري)</label>
-                  <input type="text" id="customExtInput" class="input" placeholder="مثال: ahk أو 日本語 أو 🔥 أو ∞ أو 999999999999999999999999999999" dir="ltr" />
+                  <input type="text" id="customExtInput" class="input" placeholder="مثال: ahk أو 日本語 أو ★ أو ∞ أو 999999999999999999999999999999" dir="ltr" />
                   <div class="field-hint">يدعم كل اللغات والأرقام والرموز والإيموجي بلا استثناء</div>
                 </div>
                 <div class="field">
@@ -1753,7 +1791,7 @@
           <div class="panel-card">
             <div class="panel-title">
               <span>قائمة الإبلاغات</span>
-              <button type="button" class="btn btn-primary btn-sm" id="reportsViewNewBtn">🚩 إرسال إبلاغ جديد</button>
+              <button type="button" class="btn btn-primary btn-sm" id="reportsViewNewBtn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>  إرسال إبلاغ جديد</button>
             </div>
             <div class="report-tabs" id="reportTabs">
               <button type="button" class="btn btn-sm btn-primary" data-rtab="mine">الردود على إبلاغاتي</button>
@@ -1855,7 +1893,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
             <!-- Site Control Panel (Creator / Delegated) -->
             <div class="panel-card" id="siteControlCard" style="margin-bottom:0;display:none;">
               <div class="panel-title">
-                <span>👑 تحكم الصانع في الموقع</span>
+                <span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18l2-11 5 4 3-6 3 6 5-4 2 11H2z"/><path d="M4 21h16"/></svg>  تحكم الصانع في الموقع</span>
                 <span class="hint-code">إدارة شاملة</span>
               </div>
               <div class="field" style="margin-bottom:10px;">
@@ -1906,7 +1944,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
     <div class="modal">
       <div class="modal-head">
         <div class="modal-title" id="previewModalTitle">معاينة الملف</div>
-        <button class="btn btn-sm btn-icon" data-close-modal="previewModal" aria-label="إغلاق">✕</button>
+        <button class="btn btn-sm btn-icon" data-close-modal="previewModal" aria-label="إغلاق"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> </button>
       </div>
       <div class="modal-body" id="previewModalBody"></div>
       <div class="modal-foot">
@@ -1922,7 +1960,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
     <div class="modal modal-sm" style="width:min(580px, 100%);">
       <div class="modal-head">
         <div class="modal-title" id="exeModalTitle">تفاصيل وصورة الملف التنفيذي (EXE)</div>
-        <button class="btn btn-sm btn-icon" data-close-modal="exeModal" aria-label="إغلاق">✕</button>
+        <button class="btn btn-sm btn-icon" data-close-modal="exeModal" aria-label="إغلاق"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> </button>
       </div>
       <div class="modal-body" id="exeModalBody"></div>
       <div class="modal-foot">
@@ -1939,7 +1977,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
     <div class="modal modal-sm">
       <div class="modal-head">
         <div class="modal-title" id="deleteModalTitle">تأكيد حذف الملف</div>
-        <button class="btn btn-sm btn-icon" data-close-modal="deleteModal" aria-label="إغلاق">✕</button>
+        <button class="btn btn-sm btn-icon" data-close-modal="deleteModal" aria-label="إغلاق"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> </button>
       </div>
       <div class="modal-body">
         <p id="deleteModalText" style="font-size:0.88rem;color:var(--muted);margin-bottom:12px;"></p>
@@ -1959,8 +1997,8 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
   <div class="modal-backdrop" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
     <div class="modal modal-sm" style="max-width:540px;width:min(540px,calc(100% - 24px));">
       <div class="modal-head">
-        <div class="modal-title" id="reportModalTitle">🚩 إرسال إبلاغ جديد</div>
-        <button type="button" class="modal-close" data-close="reportModal" aria-label="إغلاق">✕</button>
+        <div class="modal-title" id="reportModalTitle"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>  إرسال إبلاغ جديد</div>
+        <button type="button" class="btn btn-sm btn-icon" data-close-modal="reportModal" aria-label="إغلاق"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> </button>
       </div>
       <form id="reportForm">
         <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
@@ -1990,7 +2028,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           </div>
         </div>
         <div class="modal-foot" style="display:flex;gap:8px;justify-content:flex-end;">
-          <button type="button" class="btn btn-sm" data-close="reportModal">إلغاء</button>
+          <button type="button" class="btn btn-sm" data-close-modal="reportModal">إلغاء</button>
           <button type="submit" class="btn btn-primary btn-sm">إرسال الإبلاغ</button>
         </div>
       </form>
@@ -1998,10 +2036,10 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
   </div>
 
   <div class="modal-backdrop" id="reportAskModal" role="dialog" aria-modal="true" aria-labelledby="reportAskTitle">
-    <div class="modal" style="max-width:460px;">
+    <div class="modal modal-sm">
       <div class="modal-head">
-        <div class="modal-title" id="reportAskTitle">💬 السؤال / الرد على الإبلاغ</div>
-        <button class="modal-close" data-close="reportAskModal">✕</button>
+        <div class="modal-title" id="reportAskTitle"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>  السؤال / الرد على الإبلاغ</div>
+        <button type="button" class="btn btn-sm btn-icon" data-close-modal="reportAskModal" aria-label="إغلاق"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> </button>
       </div>
       <form id="reportAskForm">
         <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
@@ -2011,7 +2049,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           </div>
         </div>
         <div class="modal-foot" style="display:flex;gap:8px;justify-content:flex-end;">
-          <button type="button" class="btn btn-sm" data-close="reportAskModal">إلغاء</button>
+          <button type="button" class="btn btn-sm" data-close-modal="reportAskModal">إلغاء</button>
           <button type="submit" class="btn btn-primary btn-sm">إرسال الرسالة</button>
         </div>
       </form>
@@ -2022,12 +2060,12 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
     <div class="modal modal-sm">
       <div class="modal-head">
         <div class="modal-title" id="authModalTitle">حسابات خزينة الصيغ الخاصة</div>
-        <button class="btn btn-sm btn-icon" data-close-modal="authModal" aria-label="إغلاق">✕</button>
+        <button class="btn btn-sm btn-icon" data-close-modal="authModal" aria-label="إغلاق"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> </button>
       </div>
       <div class="modal-body">
         <div id="authLoggedInBox" style="display:none;padding:4px 0;">
           <div style="text-align:center;margin-bottom:12px;">
-            <div style="font-size:2rem;margin-bottom:4px;" id="authCurrentAvatar">👤</div>
+            <div style="font-size:2rem;margin-bottom:4px;" id="authCurrentAvatar"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> </div>
             <div style="font-weight:800;font-size:1.08rem;" id="authCurrentDisplay">—</div>
             <div style="font-size:0.8rem;color:var(--amber-light);font-family:var(--mono);" id="authCurrentUser">@user</div>
             <div id="authRoleBadge" style="display:inline-block;margin-top:6px;font-size:0.72rem;font-weight:800;padding:2px 10px;border-radius:99px;background:rgba(245,158,11,0.14);color:var(--amber-light);border:1px solid var(--border-strong);">مستخدم</div>
@@ -2046,7 +2084,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
             <div id="myPermsList" style="display:flex;flex-wrap:wrap;gap:5px;font-size:0.72rem;"></div>
           </div>
 
-          <button type="button" class="btn btn-primary btn-sm" id="returnToCreatorBtn" style="display:none;width:100%;margin-bottom:10px;">👑 العودة إلى حساب الصانع</button>
+          <button type="button" class="btn btn-primary btn-sm" id="returnToCreatorBtn" style="display:none;width:100%;margin-bottom:10px;"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18l2-11 5 4 3-6 3 6 5-4 2 11H2z"/><path d="M4 21h16"/></svg>  العودة إلى حساب الصانع</button>
 
           <details id="changePasswordDetails" style="border:1px solid var(--border);border-radius:11px;padding:10px;margin-bottom:10px;background:var(--bg);">
             <summary style="cursor:pointer;font-size:0.84rem;font-weight:800;color:var(--amber-light);">تغيير كلمة المرور</summary>
@@ -2127,7 +2165,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
     <div class="modal modal-sm" style="width:min(560px, 100%);">
       <div class="modal-head">
         <div class="modal-title" id="termsModalTitle">شروط الاستخدام</div>
-        <button class="btn btn-sm btn-icon" id="termsCloseBtn" aria-label="إغلاق" style="display:none;">✕</button>
+        <button class="btn btn-sm btn-icon" id="termsCloseBtn" aria-label="إغلاق" style="display:none;"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> </button>
       </div>
       <div class="modal-body">
         <div id="termsModalBody" style="font-size:0.86rem;color:var(--muted);line-height:1.7;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;max-height:290px;overflow-y:auto;margin-bottom:12px;"></div>
@@ -2148,7 +2186,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
     <div class="modal">
       <div class="modal-head">
         <div class="modal-title" id="userProfileTitle">ملف المستخدم</div>
-        <button class="btn btn-sm btn-icon" data-close-modal="userProfileModal" aria-label="إغلاق">✕</button>
+        <button class="btn btn-sm btn-icon" data-close-modal="userProfileModal" aria-label="إغلاق"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> </button>
       </div>
       <div class="modal-body" id="userProfileBody"></div>
       <div class="modal-foot" id="userProfileFoot">
@@ -2530,7 +2568,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         "محلي: IndexedDB": ["Local: IndexedDB", "ローカル: IndexedDB", "本地: IndexedDB", "로컬: IndexedDB"],
         "سحابي: Supabase متصل": ["Cloud: Supabase connected", "クラウド: Supabase接続済", "云端: Supabase已连接", "클라우드: Supabase 연결됨"],
         "ذاكرة مؤقتة (In-Memory)": ["Temporary (In-Memory)", "一時保存 (メモリ)", "临时存储 (内存)", "임시 (메모리)"],
-        "🛡️ صلاحيات الحذف لكل ملف": ["🛡️ Per-file delete policy", "🛡️ ファイル別削除権限", "🛡️ 按文件删除权限", "🛡️ 파일별 삭제 권한"],
+        "صلاحيات الحذف لكل ملف": ["Per-file delete policy", "ファイル別削除権限", "按文件删除权限", "파일별 삭제 권한"],
         "تسجيل الدخول": ["Sign In", "ログイン", "登录", "로그인"],
         "تسجيل الخروج": ["Sign Out", "ログアウト", "退出登录", "로그아웃"],
         "+ رفع ملف": ["+ Upload", "+ アップロード", "+ 上传", "+ 업로드"],
@@ -2571,15 +2609,15 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         "التصفية السريعة حسب الصيغة": ["Quick Filter by Format", "形式で絞り込み", "按格式快速筛选", "형식별 빠른 필터"],
 
         // File Cards
-        "⚠ تنفيذي": ["⚠ Executable", "⚠ 実行形式", "⚠ 可执行", "⚠ 실행파일"],
-        "✓ آمن": ["✓ Safe", "✓ 安全", "✓ 安全", "✓ 안전"],
+        "تنفيذي": ["Executable", "実行形式", "可执行", "실행파일"],
+        "آمن": ["Safe", "安全", "安全", "안전"],
         "رفع صورة": ["Upload Image", "画像を登録", "上传封面", "이미지 업로드"],
         "معاينة": ["Preview", "プレビュー", "预览", "미리보기"],
         "تحميل": ["Download", "ダウンロード", "下载", "다운로드"],
-        "📜 يتضمن شروط استخدام": ["📜 Has usage terms", "📜 利用規約あり", "📜 含使用条款", "📜 이용약관 포함"],
-        "🔑 PIN": ["🔑 PIN", "🔑 PIN", "🔑 PIN", "🔑 PIN"],
-        "👤 مالك": ["👤 Owner", "👤 所有者", "👤 所有者", "👤 소유자"],
-        "🔓 عام": ["🔓 Public", "🔓 公開", "🔓 公开", "🔓 공개"],
+        "يتضمن شروط استخدام": ["Has usage terms", "利用規約あり", "含使用条款", "이용약관 포함"],
+        "PIN": ["PIN", "PIN", "PIN", "PIN"],
+        "مالك": ["Owner", "所有者", "所有者", "소유자"],
+        "عام": ["Public", "公開", "公开", "공개"],
 
         // Upload View
         "رفع ملف إلى الخزينة": ["Upload File to Vault", "保管庫へアップロード", "上传文件到保险库", "보관함에 파일 업로드"],
@@ -2587,7 +2625,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         "الوجهة: IndexedDB المحلي": ["Target: Local IndexedDB", "保存先: ローカル IndexedDB", "目标: 本地 IndexedDB", "대상: 로컬 IndexedDB"],
         "الوجهة: Supabase Storage": ["Target: Supabase Storage", "保存先: Supabase Storage", "目标: Supabase Storage", "대상: Supabase Storage"],
         "الوجهة: ذاكرة الجلسة": ["Target: Session Memory", "保存先: セッションメモリ", "目标: 会话内存", "대상: 세션 메모리"],
-        "👑 الرفع باسم مستخدم آخر": ["👑 Uploading on behalf of another user", "👑 他ユーザー名義でアップロード", "👑 代其他用户上传", "👑 다른 사용자로 업로드"],
+        "الرفع باسم مستخدم آخر": ["Uploading on behalf of another user", "他ユーザー名義でアップロード", "代其他用户上传", "다른 사용자로 업로드"],
         "إلغاء": ["Cancel", "キャンセル", "取消", "취소"],
         "اضغط لاختيار أي ملف أو اسحبه وأفلته هنا": ["Click to choose any file or drag & drop here", "クリックまたはドラッグ＆ドロップでファイル選択", "点击选择任意文件或拖拽至此处", "클릭하거나 파일을 여기로 드래그하세요"],
         "لم يتم اختيار ملف بعد — يدعم جميع الصيغ": ["No file selected yet — all formats supported", "未選択 — すべての形式に対応", "尚未选择文件 — 支持所有格式", "선택된 파일 없음 — 모든 형식 지원"],
@@ -2653,8 +2691,8 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         "النبذة": ["Bio", "自己紹介", "简介", "소개"],
         "التواصل": ["Contact", "連絡先", "联系方式", "연락처"],
         "ظهور الصفحة": ["Visibility", "公開設定", "主页可见性", "공개 여부"],
-        "🔒 مخفية عن العامة": ["🔒 Hidden from public", "🔒 非公開", "🔒 对公众隐藏", "🔒 비공개"],
-        "🌍 ظاهرة للجميع": ["🌍 Public", "🌍 公開中", "🌍 对所有人可见", "🌍 공개"],
+        "مخفية عن العامة": ["Hidden from public", "非公開", "对公众隐藏", "비공개"],
+        "ظاهرة للجميع": ["Public", "公開中", "对所有人可见", "공개"],
         "لم يرفع هذا المستخدم أي ملفات بعد.": ["This user has not uploaded any files yet.", "まだアップロードされたファイルはありません。", "该用户尚未上传任何文件。", "아직 업로드한 파일이 없습니다."],
         "حذف المستخدم": ["Delete User", "ユーザーを削除", "删除用户", "사용자 삭제"],
         "رفع ملف باسمه": ["Upload as User", "このユーザー名義で投稿", "代此用户上传", "이 사용자로 업로드"],
@@ -2673,7 +2711,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         "العودة للمحلي": ["Switch to Local", "ローカルへ戻す", "切回本地", "로컬로 전환"],
         "عرض SQL إنشاء الجدول والسياسات": ["View Table & Policy SQL", "SQLスキーマを表示", "查看建表与策略 SQL", "테이블 및 정책 SQL 보기"],
         "نسخ كود SQL": ["Copy SQL", "SQLをコピー", "复制 SQL", "SQL 복사"],
-        "👑 تحكم الصانع في الموقع": ["👑 Creator Site Control", "👑 作成者サイト管理", "👑 创建者站点控制", "👑 제작자 사이트 관리"],
+        "تحكم الصانع في الموقع": ["Creator Site Control", "作成者サイト管理", "创建者站点控制", "제작자 사이트 관리"],
         "إدارة شاملة": ["Full Admin", "全体管理", "全局管理", "전체 관리"],
         "اسم الموقع": ["Site Name", "サイト名", "站点名称", "사이트 이름"],
         "الوصف الفرعي / الترحيب": ["Subtitle / Tagline", "サブタイトル", "副标题 / 欢迎语", "부제목 / 환영 문구"],
@@ -2703,8 +2741,8 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         "حسابات خزينة الصيغ الخاصة": ["Vault Private Accounts", "保管庫プライベートアカウント", "保险库专属账号", "보관함 전용 계정"],
         "صلاحياتي الحالية": ["My Current Permissions", "現在の権限", "我当前的权限", "내 현재 권한"],
         "مستخدم عادي (بدون صلاحيات إدارية إضافية)": ["Standard user (no extra admin permissions)", "一般ユーザー (追加権限なし)", "普通用户 (无额外管理权限)", "일반 사용자 (추가 권한 없음)"],
-        "👑 جميع الصلاحيات المطلقة": ["👑 All Full Admin Permissions", "👑 全管理者権限", "👑 全部最高权限", "👑 모든 최고 권한"],
-        "👑 العودة إلى حساب الصانع": ["👑 Return to Creator Account", "👑 作成者アカウントへ戻る", "👑 返回创建者账号", "👑 제작자 계정으로 복귀"],
+        "جميع الصلاحيات المطلقة": ["All Full Admin Permissions", "全管理者権限", "全部最高权限", "모든 최고 권한"],
+        "العودة إلى حساب الصانع": ["Return to Creator Account", "作成者アカウントへ戻る", "返回创建者账号", "제작자 계정으로 복귀"],
         "تغيير كلمة المرور": ["Change Password", "パスワード変更", "修改密码", "비밀번호 변경"],
         "كلمة المرور الحالية (للتوثيق)": ["Current Password (verify)", "現在のパスワード (確認)", "当前密码 (验证)", "현재 비밀번호 (확인)"],
         "كلمة المرور الجديدة": ["New Password", "新しいパスワード", "新密码", "새 비밀번호"],
@@ -2777,17 +2815,17 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
 
       PHRASE_MAP["اضغط على أي مستخدم لعرض معلوماته وجميع الملفات التي رفعها. إذا كنت مسجلاً بحساب الصانع يمكنك الدخول لحسابه، الرفع باسمه، أو حذفه."] = ["Click any user to inspect their profile and uploaded files. If signed in as Creator, you can switch into their account, upload on their behalf, or delete them.", "ユーザーをクリックして詳細と投稿ファイルを表示します。作成者でログイン中はアカウント切替・代理投稿・削除が可能です。", "点击任意用户查看其资料和上传文件。若以创建者身份登录，可切换账号、代传文件或删除用户。", "사용자를 클릭하여 정보와 업로드 파일을 확인하세요. 제작자 계정이면 전환, 대리 업로드, 삭제가 가능합니다."];
       PHRASE_MAP["الصانع (صلاحيات مطلقة)"] = ["Creator (Full Admin)", "作成者 (全権限)", "创建者 (最高权限)", "제작자 (최고 권한)"];
-      PHRASE_MAP["👑 الصانع (صلاحيات مطلقة — محمي من الحذف)"] = ["👑 Creator (Full Admin — Protected)", "👑 作成者 (全権限・削除不可)", "👑 创建者 (最高权限・不可删除)", "👑 제작자 (최고 권한・삭제 불가)"];
-      PHRASE_MAP["👑 الصانع — صلاحيات مطلقة"] = ["👑 Creator — Full Admin", "👑 作成者 — 全権限", "👑 创建者 — 最高权限", "👑 제작자 — 최고 권한"];
+      PHRASE_MAP["الصانع (صلاحيات مطلقة — محمي من الحذف)"] = ["Creator (Full Admin — Protected)", "作成者 (全権限・削除不可)", "创建者 (最高权限・不可删除)", "제작자 (최고 권한・삭제 불가)"];
+      PHRASE_MAP["الصانع — صلاحيات مطلقة"] = ["Creator — Full Admin", "作成者 — 全権限", "创建者 — 最高权限", "제작자 — 최고 권한"];
       PHRASE_MAP["اضغط للتعديل / منح الصلاحيات"] = ["Click to edit / grant permissions", "クリックして編集・権限付与", "点击编辑 / 授权", "클릭하여 수정 / 권한 부여"];
       PHRASE_MAP["تعيين كلمة مرور جديدة (اتركه فارغاً للإبقاء على الحالية)"] = ["Set new password (leave blank to keep current)", "新しいパスワード設定 (空欄で維持)", "设置新密码 (留空则保持不变)", "새 비밀번호 설정 (비워두면 유지)"];
       PHRASE_MAP["منح / سحب الصلاحيات لهذا المستخدم:"] = ["Grant / revoke permissions for this user:", "このユーザーの権限を付与・解除:", "授予 / 撤销此用户权限:", "이 사용자의 권한 부여/회수:"];
       PHRASE_MAP["منح الصلاحيات التي تملكها فقط (تُسحَب تلقائياً إذا سُحبت منك):"] = ["Grant only permissions you hold (auto-revoked if revoked from you):", "所持権限のみ付与可能（解除時は連動解除）:", "仅可授予您拥有的权限（被撤销时自动联动收回）:", "보유한 권한만 부여 가능 (회수 시 자동 연쇄 회수):"];
-      PHRASE_MAP["⚙️ تعديل المستخدم بالكامل وصلاحياته"] = ["⚙️ Edit User & Permissions", "⚙️ ユーザー・権限を編集", "⚙️ 编辑用户与权限", "⚙️ 사용자 및 권한 수정"];
+      PHRASE_MAP["تعديل المستخدم بالكامل وصلاحياته"] = ["Edit User & Permissions", "ユーザー・権限を編集", "编辑用户与权限", "사용자 및 권한 수정"];
       PHRASE_MAP["حفظ التعديلات"] = ["Save Changes", "変更を保存", "保存更改", "변경 사항 저장"];
       PHRASE_MAP["لا يوجد مستخدمون مسجلون حالياً."] = ["No registered users yet.", "登録ユーザーはいません。", "暂无注册用户。", "등록된 사용자가 없습니다."];
       PHRASE_MAP["يدعم كل اللغات والأرقام والرموز والإيموجي بلا استثناء"] = ["Supports all languages, numbers, symbols & emojis without limit", "全言語・数値・記号・絵文字を制限なくサポート", "无限制支持所有语言、数字、符号和表情符号", "모든 언어, 숫자, 기호, 이모지 무제한 지원"];
-      PHRASE_MAP["مثال: ahk أو 日本語 أو 🔥 أو ∞ أو 999999999999999999999999999999"] = ["e.g. ahk, 日本語, 🔥, ∞, or any-length number", "例: ahk, 日本語, 🔥, ∞, 任意の桁数の数字", "例如: ahk、日本語、🔥、∞ 或任意长度数字", "예: ahk, 日本語, 🔥, ∞ 또는 임의 길이 숫자"];
+      PHRASE_MAP["مثال: ahk أو 日本語 أو ★ أو ∞ أو 999999999999999999999999999999"] = ["e.g. ahk, 日本語, ★, ∞, or any-length number", "例: ahk, 日本語, ★, ∞, 任意の桁数の数字", "例如: ahk、日本語、★、∞ 或任意长度数字", "예: ahk, 日本語, ★, ∞ 또는 임의 길이 숫자"];
       PHRASE_MAP["تطبيع تلقائي عبر normalizeExt (الحد الرقمي: 27 تسعة)"] = ["Auto-normalized via normalizeExt (max numeric: 27 nines)", "normalizeExtで自動正規化（最大数値: 9が27桁）", "通过 normalizeExt 自动规范化（最大数字: 27 个 9）", "normalizeExt로 자동 정규화 (최대 숫자: 9가 27개)"];
       PHRASE_MAP["الملفات التنفيذية مثل exe, bat, ps1, msi, vbs تحصل على تحذير أمان تلقائي."] = ["Executable files such as exe, bat, ps1, msi, vbs show an automatic security warning.", "exe, bat, ps1, msi, vbs 等の実行ファイルには自動で警告が表示されます。", "exe、bat、ps1、msi、vbs 等可执行文件会自动显示安全警告。", "exe, bat, ps1, msi, vbs 등의 실행 파일은 자동 보안 경고가 표시됩니다."];
       PHRASE_MAP["جميع الملفات التي ترفعها الآن تُسجّل باسم حسابك، ويمكنك حذف الملفات المحمية بخيار المالك أو المالك أو PIN مباشرة."] = ["All files you upload are linked to your account. You can delete files set to Owner or Owner/PIN directly.", "投稿したファイルはあなたのアカウントに紐付きます。", "您上传的文件将关联至当前账号，可直接删除所有者保护的文件。", "업로드한 파일은 현재 계정에 연결됩니다."];
@@ -2813,7 +2851,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
       PHRASE_MAP["غير محدد"] = ["Unspecified", "未設定", "未指定", "미지정"];
       PHRASE_MAP["زائر"] = ["Guest", "ゲスト", "访客", "게스트"];
       PHRASE_MAP["مستورد"] = ["Imported", "インポート済", "已导入", "가져옴"];
-      PHRASE_MAP["⚠ تنبيه أمني: الملفات التنفيذية (.exe) قد تحتوي على برامج ضارة؛ تحقّق من المصدر قبل التشغيل."] = ["⚠ Security warning: Executable files (.exe) may contain malware. Verify the source before running.", "⚠ セキュリティ警告: 実行ファイル(.exe)には悪意のあるプログラムが含まれる可能性があります。", "⚠ 安全警告：可执行文件 (.exe) 可能包含恶意程序，运行前请核实来源。", "⚠ 보안 경고: 실행 파일(.exe)에는 악성코드가 포함될 수 있습니다. 실행 전 출처를 확인하세요."];
+      PHRASE_MAP["تنبيه أمني: الملفات التنفيذية (.exe) قد تحتوي على برامج ضارة؛ تحقّق من المصدر قبل التشغيل."] = ["Security warning: Executable files (.exe) may contain malware. Verify the source before running.", "セキュリティ警告: 実行ファイル(.exe)には悪意のあるプログラムが含まれる可能性があります。", "安全警告：可执行文件 (.exe) 可能包含恶意程序，运行前请核实来源。", "보안 경고: 실행 파일(.exe)에는 악성코드가 포함될 수 있습니다. 실행 전 출처를 확인하세요."];
       PHRASE_MAP["صورة / أيقونة ملف EXE (اختيارية)"] = ["EXE Icon / Image (optional)", "EXEアイコン / 画像 (任意)", "EXE 图标 / 封面 (可选)", "EXE 아이콘 / 이미지 (선택)"];
       PHRASE_MAP["زر رفع صورة للملف (اختيارية)"] = ["Upload File Image (optional)", "ファイル画像をアップロード (任意)", "上传文件封面图 (可选)", "파일 이미지 업로드 (선택)"];
       PHRASE_MAP["عند عرض البطاقة، يمكن للمستخدم الضغط على صورة ملف EXE لتكبيرها وعرض التفاصيل."] = ["Users can click the EXE image on the card to enlarge it and view PE details.", "カード上のEXE画像をクリックすると拡大と詳細が表示されます。", "点击卡片上的 EXE 图片即可放大并查看详情。", "카드에서 EXE 이미지를 클릭하면 확대 및 상세 정보를 볼 수 있습니다."];
@@ -2844,11 +2882,11 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
       PHRASE_MAP["اختر مستخدماً للإبلاغ عنه."] = ["Please select a user to report.", "通報するユーザーを選択してください。", "请选择要举报的用户。", "신고할 사용자를 선택하세요."];
       PHRASE_MAP["اختر ملفاً للإبلاغ عنه."] = ["Please select a file to report.", "通報するファイルを選択してください。", "请选择要举报的文件。", "신고할 파일을 선택하세요."];
       PHRASE_MAP["الإبلاغات"] = ["Reports", "通報", "举报", "신고"];
-      PHRASE_MAP["🚩 إبلاغ"] = ["🚩 Report", "🚩 通報", "🚩 举报", "🚩 신고"];
+      PHRASE_MAP["إبلاغ"] = ["Report", "通報", "举报", "신고"];
       PHRASE_MAP["إرسال إبلاغ"] = ["Send Report", "通報を送信", "发送举报", "신고 보내기"];
       PHRASE_MAP["قائمة الإبلاغات"] = ["Reports List", "通報一覧", "举报列表", "신고 목록"];
       PHRASE_MAP["ابحث في الإبلاغات..."] = ["Search reports...", "通報を検索...", "搜索举报...", "신고 검색..."];
-      PHRASE_MAP["🚩 إرسال إبلاغ جديد"] = ["🚩 New Report", "🚩 新規通報", "🚩 新建举报", "🚩 새 신고"];
+      PHRASE_MAP["إرسال إبلاغ جديد"] = ["New Report", "新規通報", "新建举报", "새 신고"];
       PHRASE_MAP["الردود على إبلاغاتي"] = ["Replies to My Reports", "自分の通報への返信", "我举报的回复", "내 신고 답변"];
       PHRASE_MAP["الإبلاغات عليّ"] = ["Reports Against Me", "自分への通報", "针对我的举报", "나에 대한 신고"];
       PHRASE_MAP["الإبلاغات العامة"] = ["All Reports", "全体の通報", "全局举报", "전체 신고"];
@@ -2861,19 +2899,19 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
       PHRASE_MAP["عنوان الإبلاغ"] = ["Report Subject", "件名", "举报标题", "신고 제목"];
       PHRASE_MAP["تفاصيل الإبلاغ"] = ["Report Details", "詳細", "举报详情", "신고 상세"];
       PHRASE_MAP["إرسال الإبلاغ"] = ["Submit Report", "通報を送信", "提交举报", "신고 제출"];
-      PHRASE_MAP["💬 السؤال / الرد على الإبلاغ"] = ["💬 Ask / Reply to Report", "💬 通報への質問・返信", "💬 询问 / 回复举报", "💬 신고 문의 / 답변"];
+      PHRASE_MAP["السؤال / الرد على الإبلاغ"] = ["Ask / Reply to Report", "通報への質問・返信", "询问 / 回复举报", "신고 문의 / 답변"];
       PHRASE_MAP["رسالتك أو سؤالك عن الإبلاغ"] = ["Your question or reply", "質問または返信", "您的问题或回复", "질문 또는 답변"];
       PHRASE_MAP["إرسال الرسالة"] = ["Send Message", "メッセージを送信", "发送消息", "메시지 보내기"];
-      PHRASE_MAP["✓ موافقة (تم الإصلاح)"] = ["✓ Approve (Fixed)", "✓ 承認 (修正済)", "✓ 同意 (已修复)", "✓ 승인 (수정됨)"];
-      PHRASE_MAP["💬 السؤال عن الإبلاغ"] = ["💬 Ask About Report", "💬 質問する", "💬 询问此举报", "💬 신고 문의"];
-      PHRASE_MAP["✕ رفض (لم يُصلَح)"] = ["✕ Reject (Not Fixed)", "✕ 却下 (未修正)", "✕ 拒绝 (未修复)", "✕ 거절 (미수정)"];
-      PHRASE_MAP["🗑 حذف الإبلاغ لدي"] = ["🗑 Delete for Me", "🗑 自分のみ削除", "🗑 仅自己删除", "🗑 나에게만 삭제"];
-      PHRASE_MAP["⚠ حذف لدى الكل"] = ["⚠ Delete for All", "⚠ 全員から削除", "⚠ 为所有人删除", "⚠ 모두에게 삭제"];
+      PHRASE_MAP["موافقة (تم الإصلاح)"] = ["Approve (Fixed)", "承認 (修正済)", "同意 (已修复)", "승인 (수정됨)"];
+      PHRASE_MAP["السؤال عن الإبلاغ"] = ["Ask About Report", "質問する", "询问此举报", "신고 문의"];
+      PHRASE_MAP["رفض (لم يُصلَح)"] = ["Reject (Not Fixed)", "却下 (未修正)", "拒绝 (未修复)", "거절 (미수정)"];
+      PHRASE_MAP["حذف الإبلاغ لدي"] = ["Delete for Me", "自分のみ削除", "仅自己删除", "나에게만 삭제"];
+      PHRASE_MAP["حذف لدى الكل"] = ["Delete for All", "全員から削除", "为所有人删除", "모두에게 삭제"];
       PHRASE_MAP["لا توجد إبلاغات في هذا القسم حالياً."] = ["No reports in this section yet.", "このセクションに通報はありません。", "此分区暂无举报。", "이 섹션에 신고가 없습니다."];
-      PHRASE_MAP["🚩 إبلاغ عن المستخدم"] = ["🚩 Report User", "🚩 ユーザーを通報", "🚩 举报用户", "🚩 사용자 신고"];
+      PHRASE_MAP["إبلاغ عن المستخدم"] = ["Report User", "ユーザーを通報", "举报用户", "사용자 신고"];
       PHRASE_MAP["إبلاغ عن هذا الملف"] = ["Report this file", "このファイルを通報", "举报此文件", "이 파일 신고"];
-      PHRASE_MAP["👑 ميزة ذهبية: لا يُعدّل ولا يُحذف ولا يُعاقَب"] = ["👑 Golden Feature: Cannot be edited, deleted, or penalized", "👑 ゴールド特典: 編集・削除・処罰不可", "👑 黄金特权：不可编辑、删除或处罚", "👑 골드 특전: 수정·삭제·처벌 불가"];
-      PHRASE_MAP["👑 ميزة ذهبية: عدم قدرة أي شخص على تعديله أو حذفه أو معاقبته"] = ["👑 Golden Feature: Immune to editing, deletion, or penalties by anyone", "👑 ゴールド特典: 誰からも編集・削除・処罰されない", "👑 黄金特权：任何人都无法编辑、删除或处罚", "👑 골드 특전: 누구도 수정·삭제·처벌 불가"];
+      PHRASE_MAP["ميزة ذهبية: لا يُعدّل ولا يُحذف ولا يُعاقَب"] = ["Golden Feature: Cannot be edited, deleted, or penalized", "ゴールド特典: 編集・削除・処罰不可", "黄金特权：不可编辑、删除或处罚", "골드 특전: 수정·삭제·처벌 불가"];
+      PHRASE_MAP["ميزة ذهبية: عدم قدرة أي شخص على تعديله أو حذفه أو معاقبته"] = ["Golden Feature: Immune to editing, deletion, or penalties by anyone", "ゴールド特典: 誰からも編集・削除・処罰されない", "黄金特权：任何人都无法编辑、删除或处罚", "골드 특전: 누구도 수정·삭제·처벌 불가"];
       PHRASE_MAP["رؤية جميع الإبلاغات (الإبلاغات العامة)"] = ["View all reports (All Reports)", "全通報の閲覧", "查看所有举报", "모든 신고 보기"];
       PHRASE_MAP["حذف الإبلاغات لدى الكل"] = ["Delete reports for everyone", "全員から通報を削除", "为所有人删除举报", "모두에게 신고 삭제"];
       PHRASE_MAP["فرض / رفع العقوبات على المستخدمين"] = ["Apply / remove user penalties", "ユーザー処罰の管理", "管理用户处罚", "사용자 제재 관리"];
@@ -2888,7 +2926,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
       PHRASE_MAP["منع الرد على الإبلاغات"] = ["Block Replying to Reports", "通報への返信禁止", "禁止回复举报", "신고 답변 금지"];
       PHRASE_MAP["تجميد كامل (قراءة فقط)"] = ["Full Freeze (Read-Only)", "完全凍結 (読取専用)", "完全冻结 (只读)", "완전 동결 (읽기 전용)"];
       PHRASE_MAP["حفظ العقوبات"] = ["Save Penalties", "処罰を保存", "保存处罚", "제재 저장"];
-      PHRASE_MAP["⚠ العقوبات المفروضة عليك:"] = ["⚠ Active Penalties:", "⚠ 適用中の処罰:", "⚠ 当前生效的处罚:", "⚠ 적용된 제재:"];
+      PHRASE_MAP["العقوبات المفروضة عليك:"] = ["Active Penalties:", "適用中の処罰:", "当前生效的处罚:", "적용된 제재:"];
       PHRASE_MAP["تم إرسال الإبلاغ بنجاح."] = ["Report submitted successfully.", "通報を送信しました。", "举报已提交。", "신고가 접수되었습니다."];
       PHRASE_MAP["تم حذف الإبلاغ من عندك فقط."] = ["Report removed for you.", "自分のみから削除しました。", "已仅为您删除。", "나에게만 삭제되었습니다."];
       PHRASE_MAP["تم حذف الإبلاغ لدى الجميع."] = ["Report deleted for everyone.", "全員から削除しました。", "已为所有人删除。", "모두에게 삭제되었습니다."];
@@ -3084,8 +3122,8 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
             } else if ((m = core.match(/^يمكن لحسابك\s*\((@[^)]+)\).*$/))) {
               const tpl = [`Your account (${m[1]}) can delete directly, or anyone with this file's PIN.`, `${m[1]}は直接削除可能、他者はPINが必要です。`, `您的账号 (${m[1]}) 可直接删除，其他人需输入 PIN。`, `${m[1]} 계정은 바로 삭제 가능하며 타인은 PIN이 필요합니다.`];
               node.nodeValue = `${lead}${tpl[idx]}${trail}`;
-            } else if ((m = core.match(/^👑\s*ترفع هذا الملف الآن باسم:\s*(.+)$/))) {
-              const pfx = ["👑 Uploading as:", "👑 代理投稿:", "👑 代传身份:", "👑 대리 업로드:"][idx];
+            } else if ((m = core.match(/^\s*ترفع هذا الملف الآن باسم:\s*(.+)$/))) {
+              const pfx = ["Uploading as:", "代理投稿:", "代传身份:", "대리 업로드:"][idx];
               node.nodeValue = `${lead}${pfx} ${m[1]}${trail}`;
             } else if ((m = core.match(/^الحذف للمالك فقط(.*)$/))) {
               const pfx = ["Owner only", "所有者のみ", "仅所有者可删", "소유자만 삭제 가능"][idx];
@@ -3745,7 +3783,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
       const STORAGE_REPORTS_KEY = "vault_reports_v1";
 
       const GOLDEN_CREATOR_PERMS = [
-        { key: "immutableIdentity", label: "👑 ميزة ذهبية: عدم قدرة أي شخص على تعديله أو حذفه أو معاقبته" }
+        { key: "immutableIdentity", label: "ميزة ذهبية: عدم قدرة أي شخص على تعديله أو حذفه أو معاقبته" }
       ];
 
       const PENALTY_DEFS = [
@@ -3838,7 +3876,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         if (!listEl || !state.currentUser) return;
         if (isCreatorUser()) {
           listEl.innerHTML = GOLDEN_CREATOR_PERMS.map((g) => `<span class="gold-badge">${escapeHtml(g.label)}</span>`).join("") +
-            `<span class="hint-code">👑 جميع الصلاحيات المطلقة</span>` +
+            `<span class="hint-code"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18l2-11 5 4 3-6 3 6 5-4 2 11H2z"/><path d="M4 21h16"/></svg> جميع الصلاحيات المطلقة</span>` +
             PERM_DEFS.map((d) => `<span style="padding:2px 7px;border-radius:99px;background:var(--ok-soft);color:#86efac;border:1px solid rgba(34,197,94,0.35);">${escapeHtml(d.label)}</span>`).join("");
           return;
         }
@@ -3847,11 +3885,11 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         const pen = getUserPenalties();
         const activePen = PENALTY_DEFS.filter((d) => Boolean(pen[d.key]));
         let html = active.length
-          ? active.map((d) => `<span style="padding:2px 7px;border-radius:99px;background:var(--ok-soft);color:#86efac;border:1px solid rgba(34,197,94,0.35);"><span>✓ </span><span>${escapeHtml(d.label)}</span></span>`).join("")
+          ? active.map((d) => `<span style="padding:2px 7px;border-radius:99px;background:var(--ok-soft);color:#86efac;border:1px solid rgba(34,197,94,0.35);"><span></span><span>${escapeHtml(d.label)}</span></span>`).join("")
           : `<span style="color:var(--dim);">مستخدم عادي (بدون صلاحيات إدارية إضافية)</span>`;
         if (activePen.length) {
-          html += `<div style="width:100%;margin-top:6px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;"><span style="color:#fca5a5;font-weight:700;font-size:0.72rem;">⚠ العقوبات المفروضة عليك:</span>` +
-            activePen.map((d) => `<span class="penalty-pill">⛔ ${escapeHtml(d.label)}</span>`).join("") +
+          html += `<div style="width:100%;margin-top:6px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;"><span style="color:#fca5a5;font-weight:700;font-size:0.72rem;"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> العقوبات المفروضة عليك:</span>` +
+            activePen.map((d) => `<span class="penalty-pill"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg> ${escapeHtml(d.label)}</span>`).join("") +
             `</div>`;
         }
         listEl.innerHTML = html;
@@ -3939,7 +3977,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         const avatarEl = document.getElementById("authCurrentAvatar");
 
         if (state.currentUser) {
-          const icon = creator ? "👑" : "👤";
+          const icon = creator ? "" : "";
           topBtn.textContent = `${icon} ${state.currentUser.displayName}`;
           sideLabel.textContent = `${state.currentUser.displayName} (@${state.currentUser.username})`;
           loggedBox.style.display = "block";
@@ -3948,7 +3986,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           document.getElementById("authCurrentUser").textContent = `@${state.currentUser.username}`;
           if (avatarEl) avatarEl.textContent = icon;
           if (roleBadge) {
-            roleBadge.textContent = creator ? "👑 الصانع — صلاحيات مطلقة" : "مستخدم";
+            roleBadge.textContent = creator ? "الصانع — صلاحيات مطلقة" : "مستخدم";
           }
           if (delDet) delDet.style.display = creator ? "none" : "block";
           const cpDet = document.getElementById("changePasswordDetails");
@@ -4034,10 +4072,10 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
 
       function fileDeletePolicyLabel(file) {
         const m = file.deleteMode || "pin";
-        if (m === "owner") return { short: "👤 مالك", title: `الحذف للمالك فقط${file.owner ? ` (@${file.owner})` : ""}` };
-        if (m === "owner_pin") return { short: "👤+🔑", title: `الحذف للمالك${file.owner ? ` (@${file.owner})` : ""} أو برمز PIN` };
-        if (m === "open") return { short: "🔓 عام", title: "الحذف متاح للجميع" };
-        return { short: "🔑 PIN", title: "الحذف يتطلب رمز PIN الخاص بهذا الملف" };
+        if (m === "owner") return { short: "مالك", title: `الحذف للمالك فقط${file.owner ? ` (@${file.owner})` : ""}` };
+        if (m === "owner_pin") return { short: "+", title: `الحذف للمالك${file.owner ? ` (@${file.owner})` : ""} أو برمز PIN` };
+        if (m === "open") return { short: "عام", title: "الحذف متاح للجميع" };
+        return { short: "PIN", title: "الحذف يتطلب رمز PIN الخاص بهذا الملف" };
       }
 
       function safeLocalGet(key, fallback) {
@@ -4226,12 +4264,12 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           return `
             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px;border-radius:8px;border:1px solid ${active ? "var(--border-strong)" : "var(--border)"};background:${active ? "rgba(245,158,11,0.12)" : "var(--card)"};">
               <button type="button" data-action="switch-session" data-username="${escapeHtml(s.username)}" style="flex:1;background:none;border:none;color:var(--text);text-align:start;cursor:pointer;display:flex;align-items:center;gap:6px;font-size:0.8rem;font-weight:${active ? "800" : "600"};">
-                <span>${isCr ? "👑" : "👤"}</span>
+                <span>${isCr ? '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18l2-11 5 4 3-6 3 6 5-4 2 11H2z"/><path d="M4 21h16"/></svg>' : '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'}</span>
                 <span data-no-i18n>${escapeHtml(s.displayName)}</span>
                 <span data-no-i18n style="font-size:0.7rem;color:var(--amber-light);font-family:var(--mono);">@${escapeHtml(s.username)}</span>
                 ${active ? `<span style="margin-inline-start:auto;font-size:0.65rem;color:#86efac;">●</span>` : ""}
               </button>
-              <button type="button" class="btn btn-sm" data-action="remove-session" data-username="${escapeHtml(s.username)}" style="padding:2px 6px;font-size:0.68rem;" title="Sign out this account">✕</button>
+              <button type="button" class="btn btn-sm" data-action="remove-session" data-username="${escapeHtml(s.username)}" style="padding:2px 6px;font-size:0.68rem;" title="Sign out this account"></button>
             </div>
           `;
         }).join("");
@@ -4404,7 +4442,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         }
 
         const delInd = document.getElementById("deleteLockIndicator");
-        if (delInd) delInd.textContent = "🛡️ صلاحيات الحذف لكل ملف";
+        if (delInd) delInd.textContent = "صلاحيات الحذف لكل ملف";
         translateDomTree(document.getElementById('sidebar'), state.lang);
         translateDomTree(document.getElementById('view-upload'), state.lang);
       }
@@ -4767,7 +4805,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
               <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(file.name)}" loading="lazy" />
               <div class="cover-top-badges">
                 <span class="cover-ext-tag">.${escapeHtml(ext)}</span>
-                <span class="cover-sec-tag ${isRisky ? "risk" : "safe"}">${isRisky ? "⚠ تنفيذي" : "✓ آمن"}</span>
+                <span class="cover-sec-tag ${isRisky ? "risk" : "safe"}">${isRisky ? "تنفيذي" : "آمن"}</span>
               </div>
               ${!isExe ? `
                 <button type="button" class="cover-upload-btn" data-action="upload-cover" data-id="${escapeHtml(file.id)}" title="رفع أو تغيير صورة هذا الملف">
@@ -4786,13 +4824,13 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
                 <span title="${escapeHtml(fileDeletePolicyLabel(file).title)}">${escapeHtml(fileDeletePolicyLabel(file).short)}</span>
               </div>
               ${file.description ? `<div class="file-desc">${escapeHtml(file.description)}</div>` : ""}
-              ${file.terms && file.terms.trim() ? `<div class="file-info-row" style="color:var(--amber-light);">📜 يتضمن شروط استخدام</div>` : ""}
+              ${file.terms && file.terms.trim() ? `<div class="file-info-row" style="color:var(--amber-light);"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> يتضمن شروط استخدام</div>` : ""}
               <div class="file-actions">
                 ${canPreview ? `<button type="button" class="btn btn-sm" data-action="preview" data-id="${escapeHtml(file.id)}">معاينة</button>` : ""}
                 ${file.terms && file.terms.trim()
                   ? `<button type="button" class="btn btn-primary btn-sm" data-action="download-terms" data-id="${escapeHtml(file.id)}" title="يتطلب الموافقة على شروط الملف">تحميل</button>`
                   : `<a class="btn btn-primary btn-sm" href="${escapeHtml(file.dataUrl || "#")}" download="${escapeHtml(sanitizeFileName(file.name))}">تحميل</a>`}
-                <button type="button" class="btn btn-sm" data-action="report-file" data-id="${escapeHtml(file.id)}" title="إبلاغ عن هذا الملف" style="padding:5px 7px;">🚩</button>
+                <button type="button" class="btn btn-sm" data-action="report-file" data-id="${escapeHtml(file.id)}" title="إبلاغ عن هذا الملف" style="padding:5px 7px;"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></button>
                 ${showDelete ? `
                   <button type="button" class="btn btn-danger btn-sm btn-icon-del" data-action="delete" data-id="${escapeHtml(file.id)}" title="حذف الملف">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
@@ -4977,7 +5015,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         if (!banner || !txt) return;
         if (state.uploadAsUser && hasPerm("uploadAsUsers")) {
           banner.style.display = "flex";
-          txt.textContent = `👑 ترفع هذا الملف الآن باسم: ${state.uploadAsUser.displayName} (@${state.uploadAsUser.username})`;
+          txt.textContent = `ترفع هذا الملف الآن باسم: ${state.uploadAsUser.displayName} (@${state.uploadAsUser.username})`;
         } else {
           banner.style.display = "none";
         }
@@ -5021,7 +5059,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
             <article class="panel-card" style="margin-bottom:0;cursor:pointer;display:flex;flex-direction:column;gap:8px;border-color:${isCr ? "var(--border-strong)" : "var(--border)"};" data-action="view-user" data-username="${escapeHtml(acc.username)}">
               <div style="display:flex;align-items:center;gap:10px;">
                 <div style="width:42px;height:42px;border-radius:12px;background:var(--grad-soft);border:1px solid var(--border-strong);display:flex;align-items:center;justify-content:center;font-size:1.25rem;flex-shrink:0;">
-                  ${isCr ? "👑" : "👤"}
+                  ${isCr ? '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18l2-11 5 4 3-6 3 6 5-4 2 11H2z"/><path d="M4 21h16"/></svg>' : '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'}
                 </div>
                 <div style="min-width:0;">
                   <div data-no-i18n style="font-weight:800;font-size:0.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(acc.displayName)}</div>
@@ -5036,10 +5074,10 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
                 <span>${escapeHtml(formatSize(totalSize))}</span>
               </div>
               ${(() => {
-                if (isCr) return `<div class="gold-badge" style="margin-top:auto;align-self:flex-start;">👑 ميزة ذهبية: لا يُعدّل ولا يُحذف ولا يُعاقَب</div>`;
+                if (isCr) return `<div class="gold-badge" style="margin-top:auto;align-self:flex-start;"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18l2-11 5 4 3-6 3 6 5-4 2 11H2z"/><path d="M4 21h16"/></svg> <span>ميزة ذهبية: لا يُعدّل ولا يُحذف ولا يُعاقَب</div>`;
                 const pen = acc.penalties || {};
                 const penCount = Object.values(pen).filter(Boolean).length;
-                const penHtml = penCount ? `<div class="penalty-pill" style="align-self:flex-start;">⛔ ${penCount} عقوبة نشطة</div>` : "";
+                const penHtml = penCount ? `<div class="penalty-pill" style="align-self:flex-start;"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg> ${penCount} عقوبة نشطة</div>` : "";
                 const p = acc.perms || {};
                 const tags = [];
                 if (p.deleteAnyFile) tags.push("حذف ملفات");
@@ -5051,7 +5089,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
                 return `${penHtml}` + (tags.length
                   ? `<div style="font-size:0.68rem;color:#86efac;margin-top:auto;">صلاحيات: ${escapeHtml(tags.join(" • "))}</div>`
                   : (amCreator ? `<div style="font-size:0.7rem;color:var(--amber-light);margin-top:auto;">اضغط للتعديل / منح الصلاحيات</div>` : ""))
-                  + `<button type="button" class="btn btn-sm" data-action="report-user" data-username="${escapeHtml(acc.username)}" style="align-self:flex-start;margin-top:4px;">🚩 إبلاغ عن المستخدم</button>`;
+                  + `<button type="button" class="btn btn-sm" data-action="report-user" data-username="${escapeHtml(acc.username)}" style="align-self:flex-start;margin-top:4px;"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> <span>إبلاغ عن المستخدم</span></button>`;
               })()}
             </article>
           `;
@@ -5076,14 +5114,14 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         const userFiles = state.files.filter((f) => f.owner === acc.username || (!f.owner && f.uploader === acc.displayName));
         const totalSize = userFiles.reduce((s, f) => s + (Number(f.size) || 0), 0);
 
-        document.getElementById("userProfileTitle").textContent = `${isCr ? "👑 " : "👤 "}${acc.displayName} (@${acc.username})`;
+        document.getElementById("userProfileTitle").textContent = `${isCr ? "" : ""}${acc.displayName} (@${acc.username})`;
         const body = document.getElementById("userProfileBody");
         const foot = document.getElementById("userProfileFoot");
 
         const editorHtml = (canEdit && !isCr) ? `
           <details open style="border:1px solid var(--border-strong);border-radius:12px;padding:12px;margin-bottom:16px;background:var(--bg);">
             <summary style="cursor:pointer;font-weight:800;font-size:0.88rem;color:var(--amber-light);margin-bottom:10px;">
-              ${isCr ? "👑 تعديل بيانات حساب الصانع" : "⚙️ تعديل المستخدم بالكامل وصلاحياته"}
+              ${isCr ? "تعديل بيانات حساب الصانع" : "تعديل المستخدم بالكامل وصلاحياته"}
             </summary>
             <form id="adminEditUserForm" data-target-username="${escapeHtml(acc.username)}" style="display:flex;flex-direction:column;gap:10px;">
               <div class="form-grid" style="margin-bottom:0;">
@@ -5136,12 +5174,12 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
             <tbody>
               <tr><td>الاسم الظاهر</td><td>${escapeHtml(acc.displayName)}</td></tr>
               <tr><td>اسم المستخدم</td><td dir="ltr" style="font-family:var(--mono);">@${escapeHtml(acc.username)}</td></tr>
-              <tr><td>الدور</td><td>${isCr ? '<span class="hint-code">👑 الصانع (صلاحيات مطلقة — محمي من الحذف)</span>' : "مستخدم"}</td></tr>
+              <tr><td>الدور</td><td>${isCr ? '<span class="hint-code">الصانع (صلاحيات مطلقة — محمي من الحذف)</span>' : "مستخدم"}</td></tr>
               <tr><td>تاريخ الإنشاء</td><td>${escapeHtml(formatDateAr(acc.createdAt))}</td></tr>
               <tr><td>عدد الملفات المرفوعة</td><td>${userFiles.length} ملف (${escapeHtml(formatSize(totalSize))})</td></tr>
               ${acc.bio ? `<tr><td>النبذة</td><td>${escapeHtml(acc.bio)}</td></tr>` : ""}
               ${acc.contact ? `<tr><td>التواصل</td><td>${escapeHtml(acc.contact)}</td></tr>` : ""}
-              ${!isCr ? `<tr><td>ظهور الصفحة</td><td>${acc.isPublic === false ? "🔒 مخفية عن العامة" : "🌍 ظاهرة للجميع"}</td></tr>` : ""}
+              ${!isCr ? `<tr><td>ظهور الصفحة</td><td>${acc.isPublic === false ? "مخفية عن العامة" : "ظاهرة للجميع"}</td></tr>` : ""}
             </tbody>
           </table>
           ${(!state.currentUser || state.currentUser.username !== acc.username) ? `
@@ -5288,7 +5326,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           const repBtn = document.createElement("button");
           repBtn.type = "button";
           repBtn.className = "btn btn-sm";
-          repBtn.textContent = "🚩 إبلاغ عن المستخدم";
+          repBtn.innerHTML = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> <span>إبلاغ عن المستخدم</span>';
           repBtn.addEventListener("click", () => {
             closeModal("userProfileModal");
             openReportModal({ targetType: "user", targetUser: acc.username });
@@ -5297,7 +5335,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           if (isTargetCreator(acc)) {
             const gBadge = document.createElement("span");
             gBadge.className = "gold-badge";
-            gBadge.textContent = "👑 ميزة ذهبية: لا يُعدّل ولا يُحذف ولا يُعاقَب";
+            gBadge.innerHTML = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18l2-11 5 4 3-6 3 6 5-4 2 11H2z"/><path d="M4 21h16"/></svg> <span>ميزة ذهبية: لا يُعدّل ولا يُحذف ولا يُعاقَب</span>';
             repWrap.appendChild(gBadge);
           }
           profBodyEl.appendChild(repWrap);
@@ -5307,7 +5345,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
             const penBox = document.createElement("div");
             penBox.style.cssText = "margin-top:14px;padding:12px;border:1px solid rgba(239,68,68,0.4);border-radius:12px;background:rgba(239,68,68,0.06);";
             const curPen = acc.penalties || {};
-            penBox.innerHTML = `<div style="font-weight:800;font-size:0.86rem;color:#fca5a5;margin-bottom:8px;">⛔ إدارة العقوبات على @${escapeHtml(acc.username)}</div>` +
+            penBox.innerHTML = `<div style="font-weight:800;font-size:0.86rem;color:#fca5a5;margin-bottom:8px;"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg> إدارة العقوبات على @${escapeHtml(acc.username)}</div>` +
               `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;">` +
               PENALTY_DEFS.map((pd) => `<label style="display:flex;align-items:center;gap:6px;font-size:0.8rem;cursor:pointer;"><input type="checkbox" class="pen-check" data-pen="${escapeHtml(pd.key)}" ${curPen[pd.key] ? "checked" : ""} /> <span>${escapeHtml(pd.label)}</span></label>`).join("") +
               `</div>` +
@@ -5438,7 +5476,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         if (!container) return;
 
         if (hasPenalty("noViewReports")) {
-          container.innerHTML = `<div class="empty-state">⛔ حسابك معاقَب: لا يمكنك رؤية قائمة الإبلاغات.</div>`;
+          container.innerHTML = `<div class="empty-state"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg> حسابك معاقَب: لا يمكنك رؤية قائمة الإبلاغات.</div>`;
           return;
         }
 
@@ -5472,12 +5510,12 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
               ${replies.length ? `<div class="report-replies">${replies.map((rep) => `<div class="report-reply-item"><strong data-no-i18n>${escapeHtml(rep.byDisplay || rep.by)}:</strong> ${escapeHtml(rep.text)}</div>`).join("")}</div>` : ""}
               <div class="report-actions">
                 ${canModerate ? `
-                  <button type="button" class="btn btn-sm" style="background:var(--ok-soft);border-color:rgba(34,197,94,0.45);color:#86efac;" data-raction="approve" data-rid="${escapeHtml(r.id)}">✓ موافقة (تم الإصلاح)</button>
-                  <button type="button" class="btn btn-sm" data-raction="ask" data-rid="${escapeHtml(r.id)}">💬 السؤال عن الإبلاغ</button>
-                  <button type="button" class="btn btn-danger btn-sm" data-raction="reject" data-rid="${escapeHtml(r.id)}">✕ رفض (لم يُصلَح)</button>
-                ` : `<button type="button" class="btn btn-sm" data-raction="ask" data-rid="${escapeHtml(r.id)}">💬 السؤال عن الإبلاغ</button>`}
-                <button type="button" class="btn btn-sm" data-raction="delete-me" data-rid="${escapeHtml(r.id)}">🗑 حذف الإبلاغ لدي</button>
-                ${canDeleteAll ? `<button type="button" class="btn btn-danger btn-sm" data-raction="delete-all" data-rid="${escapeHtml(r.id)}">⚠ حذف لدى الكل</button>` : ""}
+                  <button type="button" class="btn btn-sm" style="background:var(--ok-soft);border-color:rgba(34,197,94,0.45);color:#86efac;" data-raction="approve" data-rid="${escapeHtml(r.id)}"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> <span>موافقة (تم الإصلاح)</span></button>
+                  <button type="button" class="btn btn-sm" data-raction="ask" data-rid="${escapeHtml(r.id)}"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> <span>السؤال عن الإبلاغ</span></button>
+                  <button type="button" class="btn btn-danger btn-sm" data-raction="reject" data-rid="${escapeHtml(r.id)}"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> <span>رفض (لم يُصلَح)</span></button>
+                ` : `<button type="button" class="btn btn-sm" data-raction="ask" data-rid="${escapeHtml(r.id)}"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> <span>السؤال عن الإبلاغ</span></button>`}
+                <button type="button" class="btn btn-sm" data-raction="delete-me" data-rid="${escapeHtml(r.id)}"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg> <span>حذف الإبلاغ لدي</span></button>
+                ${canDeleteAll ? `<button type="button" class="btn btn-danger btn-sm" data-raction="delete-all" data-rid="${escapeHtml(r.id)}"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> <span>حذف لدى الكل</span></button>` : ""}
               </div>
             </article>
           `;
@@ -5686,7 +5724,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         document.getElementById("exeModalBody").innerHTML = `
           <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(file.name)}" class="exe-hero-img" />
           <div style="background:var(--warn-soft);border:1px solid rgba(234,179,8,0.45);color:#fde047;padding:9px 12px;border-radius:10px;font-size:0.8rem;font-weight:700;margin-bottom:12px;">
-            ⚠ تنبيه أمني: الملفات التنفيذية (.exe) قد تحتوي على برامج ضارة؛ تحقّق من المصدر قبل التشغيل.
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> تنبيه أمني: الملفات التنفيذية (.exe) قد تحتوي على برامج ضارة؛ تحقّق من المصدر قبل التشغيل.
           </div>
           <table class="meta-table">
             <tbody>
