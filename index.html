@@ -1342,7 +1342,17 @@
     .report-card {
       box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
     }
-  </style>
+      .file-card .file-actions { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 4px; }
+    .file-card .file-actions > * { width: 100%; min-width: 0; margin: 0; padding: 6px 2px; justify-content: center; text-align: center; }
+    [data-action="report-file"], [data-action="report-user"], #topReportBtn, #reportsViewNewBtn,
+    #reportForm button[type="submit"], .btn-report, .nav-btn[data-view="reports"] {
+      background: #dc2626 !important; border-color: #ef4444 !important; color: #fff !important;
+    }
+    .msg-thread { display: flex; flex-direction: column; gap: 6px; height: 320px; overflow-y: auto; padding: 8px; border: 1px solid var(--border); border-radius: 10px; margin: 10px 0; }
+    .msg { max-width: 80%; padding: 7px 10px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); white-space: pre-wrap; overflow-wrap: anywhere; align-self: flex-start; }
+    .msg.mine { align-self: flex-end; border-color: var(--border-strong); }
+    .msg small { display: block; color: var(--muted); font-size: 0.68rem; }
+</style>
 </head>
 <body>
   <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
@@ -1413,6 +1423,11 @@
             الإبلاغات
           </span>
           <span class="nav-badge" id="navCountReports">0</span>
+        </button>
+
+        <button class="nav-btn" data-view="messages" role="tab" aria-selected="false">
+          <span class="nav-btn-left">المراسلة</span>
+          <span class="nav-badge" id="navCountMessages">0</span>
         </button>
 
         <button class="nav-btn" data-view="settings" role="tab" aria-selected="false">
@@ -1783,6 +1798,21 @@
           </div>
         </section>
 
+        <!-- VIEW: MESSAGES -->
+        <section class="view" id="view-messages" aria-label="المراسلة">
+          <div class="panel-card" style="max-width:680px;">
+            <div class="panel-title"><span>المراسلة</span></div>
+            <input id="msgPeer" class="input" dir="ltr" list="msgPeerList" placeholder="اسم المستخدم" autocomplete="off" style="width:100%;" />
+            <datalist id="msgPeerList"></datalist>
+            <div id="msgChats" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;"></div>
+            <div class="msg-thread" id="msgThread"></div>
+            <form id="msgForm" style="display:flex;gap:8px;">
+              <input id="msgText" class="input" placeholder="اكتب رسالتك..." maxlength="2000" autocomplete="off" style="flex:1;" />
+              <button type="submit" class="btn btn-primary btn-sm">إرسال</button>
+            </form>
+          </div>
+        </section>
+
         <!-- VIEW: REPORTS -->
         <section class="view" id="view-reports" aria-label="قائمة الإبلاغات">
           <form class="panel-card section-search-bar" data-section-search="reportsSearchInput" style="padding:10px 12px;margin-bottom:14px;display:flex;gap:8px;align-items:center;">
@@ -1900,7 +1930,18 @@ alter table public.vault_reports enable row level security;
 create policy "reports read" on public.vault_reports for select using (true);
 create policy "reports insert" on public.vault_reports for insert with check (true);
 create policy "reports update" on public.vault_reports for update using (true) with check (true);
-create policy "reports delete" on public.vault_reports for delete using (true);</pre>
+create policy "reports delete" on public.vault_reports for delete using (true);
+
+create table if not exists public.vault_messages (
+  id text primary key,
+  sender text not null,
+  recipient text not null,
+  data jsonb not null
+);
+alter table public.vault_messages enable row level security;
+create policy "messages read" on public.vault_messages for select using (true);
+create policy "messages insert" on public.vault_messages for insert with check (true);
+create policy "messages update" on public.vault_messages for update using (true) with check (true);</pre>
                 <button class="btn btn-sm" id="copySqlBtn" style="margin-top:6px;">نسخ كود SQL</button>
               </details>
             </div>
@@ -3822,6 +3863,7 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
         { key: "noExeUpload", label: "منع رفع الملفات التنفيذية" },
         { key: "smallUploadOnly", label: "تحديد الرفع بـ 1MB للملف" },
         { key: "noSearch", label: "منع استخدام البحث" },
+        { key: "noMessage", label: "منع المراسلة" },
         { key: "hiddenProfile", label: "إخفاء صفحته من قائمة المستخدمين" },
         { key: "muted", label: "تجميد كامل (قراءة فقط)" }
       ];
@@ -4178,6 +4220,7 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
         translateDomTree(document.body, state.lang);
         syncDeleteModeOptions();
         updateDeleteModeHint();
+        renderMessages();
         renderReports();
       }
 
@@ -4957,7 +5000,7 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
 
         return `
           <article class="file-card" data-id="${escapeHtml(file.id)}">
-            <div class="file-cover ${isExe ? "exe-clickable" : ""}" ${isExe ? `data-action="exe-inspect" data-id="${escapeHtml(file.id)}" title="اضغط على صورة الملف لعرض التفاصيل"` : ""}>
+            <div class="file-cover ${isExe || canPreview ? "exe-clickable" : ""}" ${isExe ? `data-action="exe-inspect" data-id="${escapeHtml(file.id)}" title="اضغط على صورة الملف لعرض التفاصيل"` : canPreview ? `data-action="preview" data-id="${escapeHtml(file.id)}" title="اضغط على صورة الملف لمعاينته"` : ""}>
               <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(file.name)}" loading="lazy" />
               <div class="cover-top-badges">
                 <span class="cover-ext-tag">.${escapeHtml(ext)}</span>
@@ -4982,11 +5025,10 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
               ${file.description ? `<div class="file-desc">${escapeHtml(file.description)}</div>` : ""}
               ${file.terms && file.terms.trim() ? `<div class="file-info-row" style="color:var(--amber-light);"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> يتضمن شروط استخدام</div>` : ""}
               <div class="file-actions">
-                ${canPreview ? `<button type="button" class="btn btn-sm" data-action="preview" data-id="${escapeHtml(file.id)}">معاينة</button>` : ""}
                 ${file.terms && file.terms.trim()
                   ? `<button type="button" class="btn btn-primary btn-sm" data-action="download-terms" data-id="${escapeHtml(file.id)}" title="يتطلب الموافقة على شروط الملف">تحميل</button>`
                   : `<a class="btn btn-primary btn-sm" href="${escapeHtml(file.dataUrl || "#")}" download="${escapeHtml(sanitizeFileName(file.name))}">تحميل</a>`}
-                <button type="button" class="btn btn-sm" data-action="report-file" data-id="${escapeHtml(file.id)}" title="إبلاغ عن هذا الملف" style="padding:5px 7px;"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></button>
+                <button type="button" class="btn btn-sm" data-action="report-file" data-id="${escapeHtml(file.id)}" title="إبلاغ عن هذا الملف"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></button>
                 ${showDelete ? `
                   <button type="button" class="btn btn-danger btn-sm btn-icon-del" data-action="delete" data-id="${escapeHtml(file.id)}" title="حذف الملف">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
@@ -5214,6 +5256,68 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
         if (!state.currentUser) { showToast("سجّل الدخول أولاً.", "warn"); return false; }
         if (hasPenalty("noAvatar") || hasPenalty("noEditSelf")) { showToast("حسابك معاقَب: ممنوع تغيير الصورة.", "err"); return false; }
         return true;
+      }
+
+      /* Direct messages */
+      const STORAGE_MESSAGES_KEY = "vault_messages_v1";
+      const STORAGE_READ_KEY = "vault_messages_read";
+      let messagesBusy = false;
+
+      function getMessages() { return safeLocalGet(STORAGE_MESSAGES_KEY, []) || []; }
+
+      function renderMessages() {
+        const me = state.currentUser?.username;
+        const mine = me ? getMessages().filter((m) => m.from === me || m.to === me).sort((a, b) => String(a.at).localeCompare(String(b.at))) : [];
+        const peerOf = (m) => (m.from === me ? m.to : m.from);
+        const peer = normalizeUsername(document.getElementById("msgPeer").value);
+        const read = safeLocalGet(STORAGE_READ_KEY, {}) || {};
+        if (state.view === "messages" && peer) {
+          const last = mine.filter((m) => peerOf(m) === peer).pop();
+          if (last) { read[`${me}|${peer}`] = last.at; safeLocalSet(STORAGE_READ_KEY, read); }
+        }
+        const unread = mine.filter((m) => m.to === me && m.at > (read[`${me}|${m.from}`] || ""));
+        document.getElementById("navCountMessages").textContent = unread.length;
+        document.getElementById("msgPeerList").innerHTML = getAccounts().filter((a) => a.username !== me)
+          .map((a) => `<option value="${escapeHtml(a.username)}">${escapeHtml(a.displayName)}</option>`).join("");
+        document.getElementById("msgChats").innerHTML = [...new Set(mine.map(peerOf))].map((u) => {
+          const n = unread.filter((m) => m.from === u).length;
+          return `<button type="button" class="btn btn-sm ${u === peer ? "btn-primary" : ""}" data-peer="${escapeHtml(u)}" data-no-i18n>@${escapeHtml(u)}${n ? ` (${n})` : ""}</button>`;
+        }).join("");
+        const thread = document.getElementById("msgThread");
+        const shown = mine.filter((m) => peerOf(m) === peer);
+        const html = !me ? "سجّل الدخول لاستخدام المراسلة." : !peer ? "اختر مستخدماً لبدء المحادثة." :
+          shown.map((m) => `<div class="msg ${m.from === me ? "mine" : ""}" data-no-i18n>${escapeHtml(m.text)}<small>${escapeHtml(formatDateAr(m.at))}${m.sent || !reportsCloudOn() ? "" : " (لم تُرسل بعد)"}</small></div>`).join("");
+        if (thread.innerHTML !== html) { thread.innerHTML = html; thread.scrollTop = thread.scrollHeight; }
+      }
+
+      async function syncMessages() {
+        if (!reportsCloudOn() || messagesBusy || !state.currentUser) return;
+        messagesBusy = true;
+        try {
+          const url = `${sbCleanUrl()}/rest/v1/vault_messages`;
+          const me = encodeURIComponent(state.currentUser.username);
+          const pending = getMessages().filter((m) => !m.sent);
+          if (pending.length) {
+            const up = await fetch(`${url}?on_conflict=id`, {
+              method: "POST",
+              headers: sbHeaders({ "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" }),
+              body: JSON.stringify(pending.map((m) => ({ id: m.id, sender: m.from, recipient: m.to, data: { ...m, sent: true } })))
+            });
+            if (!up.ok) throw new Error(String(up.status));
+          }
+          const res = await fetch(`${url}?select=data&or=(sender.eq.${me},recipient.eq.${me})&order=id.desc&limit=500`, { headers: sbHeaders(), cache: "no-store" });
+          if (!res.ok) throw new Error(String(res.status));
+          const rows = await res.json();
+          const all = new Map(getMessages().map((m) => [m.id, m]));
+          for (const m of pending) if (all.has(m.id)) all.get(m.id).sent = true;
+          for (const x of rows) all.set(x.data.id, x.data);
+          safeLocalSet(STORAGE_MESSAGES_KEY, [...all.values()]);
+          renderMessages();
+        } catch (err) {
+          console.warn("messages sync failed", err);
+        } finally {
+          messagesBusy = false;
+        }
       }
 
       function renderUsers() {
@@ -5511,6 +5615,9 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
               }
             }
             await saveReports(reports);
+            safeLocalSet(STORAGE_MESSAGES_KEY, getMessages().map((m) => (m.from === oldUname || m.to === oldUname)
+              ? { ...m, from: m.from === oldUname ? newUsername : m.from, to: m.to === oldUname ? newUsername : m.to, sent: false }
+              : m));
 
             // Update active session if editing self
             if (state.currentUser && state.currentUser.username === oldUname) {
@@ -5537,7 +5644,7 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
           repWrap.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;";
           const repBtn = document.createElement("button");
           repBtn.type = "button";
-          repBtn.className = "btn btn-sm";
+          repBtn.className = "btn btn-sm btn-report";
           repBtn.innerHTML = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> <span>إبلاغ عن المستخدم</span>';
           repBtn.addEventListener("click", () => {
             closeModal("userProfileModal");
@@ -5850,6 +5957,7 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
         profile: "تعديل البيانات الشخصية",
         users: "قائمة المستخدمين",
         reports: "قائمة الإبلاغات",
+        messages: "المراسلة",
         settings: "إعدادات السحابة والأمان"
       };
 
@@ -5868,7 +5976,9 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
           return;
         }
         state.view = viewName;
+        if (viewName === "messages") setTimeout(renderMessages, 0);
         if (viewName === "reports") { renderReports(); syncReports(); }
+        if (viewName === "messages") syncMessages();
 
         document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
         const targetView = document.getElementById(`view-${viewName}`);
@@ -6795,6 +6905,32 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
         document.getElementById("avatarRemoveBtn")?.addEventListener("click", async () => {
           if (canChangeAvatar()) await setAvatar(state.currentUser.username, "");
         });
+        document.getElementById("msgPeer").addEventListener("input", () => { renderMessages(); });
+        document.getElementById("msgChats").addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-peer]");
+          if (!btn) return;
+          document.getElementById("msgPeer").value = btn.dataset.peer;
+          renderMessages();
+        });
+        document.getElementById("msgForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          if (!state.currentUser) { showToast("سجّل الدخول أولاً.", "warn"); return; }
+          if (hasPenalty("noMessage")) { showToast("حسابك معاقَب: ممنوع المراسلة.", "err"); return; }
+          const to = normalizeUsername(document.getElementById("msgPeer").value);
+          const input = document.getElementById("msgText");
+          const text = input.value.trim();
+          if (!to || to === state.currentUser.username) { showToast("اختر مستخدماً آخر.", "warn"); return; }
+          if (!reportsCloudOn() && !getAccounts().some((a) => a.username === to)) { showToast("لا يوجد مستخدم بهذا الاسم.", "warn"); return; }
+          if (!text) return;
+          const list = getMessages();
+          list.push({ id: `msg_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, from: state.currentUser.username, to, text, at: new Date().toISOString(), sent: false });
+          if (!safeLocalSet(STORAGE_MESSAGES_KEY, list)) { showToast("تعذر حفظ الرسالة: مساحة المتصفح ممتلئة.", "err"); return; }
+          input.value = "";
+          renderMessages();
+          syncMessages();
+        });
+        setInterval(() => { if (!document.hidden) syncMessages(); }, 5000);
+        window.addEventListener("storage", (e) => { if (e.key === STORAGE_MESSAGES_KEY) renderMessages(); });
         bindSectionSearch("reportsSearchInput", "reportsQuery", () => renderReports());
         setInterval(() => { if (!document.hidden) syncReports(); }, 20000);
         window.addEventListener("online", () => syncReports());
