@@ -1885,7 +1885,17 @@
 alter table public.vault_items enable row level security;
 create policy "public read" on public.vault_items for select using (true);
 create policy "public insert" on public.vault_items for insert with check (true);
-create policy "public delete" on public.vault_items for delete using (true);</pre>
+create policy "public delete" on public.vault_items for delete using (true);
+
+create table if not exists public.vault_reports (
+  id text primary key,
+  data jsonb not null
+);
+alter table public.vault_reports enable row level security;
+create policy "reports read" on public.vault_reports for select using (true);
+create policy "reports insert" on public.vault_reports for insert with check (true);
+create policy "reports update" on public.vault_reports for update using (true) with check (true);
+create policy "reports delete" on public.vault_reports for delete using (true);</pre>
                 <button class="btn btn-sm" id="copySqlBtn" style="margin-top:6px;">نسخ كود SQL</button>
               </details>
             </div>
@@ -3816,10 +3826,114 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         return state.reports;
       }
 
+      /* Reports cloud sync: three-way merge (local / cloud / last synced copy) */
+      const REPORTS_TABLE = "vault_reports";
+      let reportsSyncQueue = Promise.resolve();
+      let reportsSyncWarned = false;
+
+      function reportsCloudOn() {
+        return Boolean(state.sbConfig.enabled && state.sbConfig.url && state.sbConfig.key);
+      }
+
+      function stableJson(v) {
+        if (Array.isArray(v)) return `[${v.map(stableJson).join(",")}]`;
+        if (v && typeof v === "object") return `{${Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + stableJson(v[k])).join(",")}}`;
+        return JSON.stringify(v);
+      }
+
+      function mergeReport(local, remote) {
+        const newer = String(local.resolvedAt || "") >= String(remote.resolvedAt || "") ? local : remote;
+        const replies = new Map();
+        for (const x of [...(remote.replies || []), ...(local.replies || [])]) replies.set(`${x.at}|${x.text}`, x);
+        const out = { ...remote, ...local, status: newer.status };
+        if (newer.resolvedAt) { out.resolvedAt = newer.resolvedAt; out.resolvedBy = newer.resolvedBy; }
+        out.replies = [...replies.values()].sort((a, b) => String(a.at).localeCompare(String(b.at)));
+        out.deletedFor = [...new Set([...(remote.deletedFor || []), ...(local.deletedFor || [])])];
+        return out;
+      }
+
+      async function runReportsSync() {
+        const url = `${sbCleanUrl()}/rest/v1/${REPORTS_TABLE}`;
+        const baseKey = `${STORAGE_REPORTS_KEY}_synced_${sbCleanUrl()}`;
+        const res = await fetch(`${url}?select=id,data&order=id.desc&limit=1000`, { headers: sbHeaders(), cache: "no-store" });
+        if (!res.ok) throw new Error(String(res.status));
+        const rows = await res.json();
+        const complete = rows.length < 1000;
+        const base = safeLocalGet(baseKey, {}) || {};
+        const remote = new Map(rows.map((x) => [x.id, x.data]));
+        const local = new Map(getReports().map((r) => [r.id, r]));
+        const result = [], push = [], drop = [];
+        for (const id of new Set([...local.keys(), ...remote.keys()])) {
+          const l = local.get(id), r = remote.get(id);
+          if (l && !r) {
+            if (base[id] && complete) { delete base[id]; continue; } // deleted elsewhere
+            result.push(l);
+            if (!base[id]) push.push(l);
+          } else if (r && !l) {
+            if (base[id]) drop.push(id); // deleted here
+            else { result.push(r); base[id] = stableJson(r); }
+          } else {
+            const lj = stableJson(l), rj = stableJson(r);
+            if (lj === rj) { result.push(l); base[id] = lj; }
+            else if (lj === base[id]) { result.push(r); base[id] = rj; }
+            else {
+              const m = rj === base[id] ? l : mergeReport(l, r);
+              result.push(m); push.push(m);
+            }
+          }
+        }
+        const changed = stableJson(result) !== stableJson(getReports());
+        state.reports = result;
+        const sent = push.map((r) => [r.id, stableJson(r), JSON.parse(JSON.stringify(r))]);
+        if (changed) { await storeReportsLocally(); renderReports(); }
+        if (sent.length) {
+          const up = await fetch(`${url}?on_conflict=id`, {
+            method: "POST",
+            headers: sbHeaders({ "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" }),
+            body: JSON.stringify(sent.map(([id, , data]) => ({ id, data })))
+          });
+          if (!up.ok) throw new Error(String(up.status));
+          for (const [id, json] of sent) base[id] = json;
+        }
+        for (const id of drop) {
+          const del = await fetch(`${url}?id=eq.${encodeURIComponent(id)}`, { method: "DELETE", headers: sbHeaders() });
+          if (!del.ok) throw new Error(String(del.status));
+          delete base[id];
+        }
+        safeLocalSet(baseKey, base);
+      }
+
+      function syncReports() {
+        if (!reportsCloudOn()) return Promise.resolve(true);
+        const job = reportsSyncQueue.then(runReportsSync).then(() => { reportsSyncWarned = false; return true; }).catch((err) => {
+          if (!reportsSyncWarned) showToast("تعذرت مزامنة الإبلاغات (" + err.message + "). ستُعاد المحاولة تلقائياً.", "warn");
+          reportsSyncWarned = true;
+          return false;
+        });
+        reportsSyncQueue = job;
+        return job;
+      }
+
+      function getDeviceId() {
+        let id = safeLocalGet("vault_device_id", null);
+        if (!id) { id = "dev_" + Math.random().toString(36).slice(2, 10); safeLocalSet("vault_device_id", id); }
+        return id;
+      }
+
+      async function storeReportsLocally() {
+        const savedLocal = safeLocalSet(STORAGE_REPORTS_KEY, state.reports);
+        // Drop a stale copy so the next load reads the newer one from IndexedDB
+        if (!savedLocal) { try { localStorage.removeItem(STORAGE_REPORTS_KEY); } catch (_) {} }
+        const savedIdb = await idbMetaSet(STORAGE_REPORTS_KEY, state.reports);
+        if (!savedLocal && !savedIdb) showToast("تعذر حفظ الإبلاغ: لن يبقى بعد إغلاق الصفحة.", "err");
+        return savedLocal || savedIdb;
+      }
+
       async function saveReports(list) {
         state.reports = Array.isArray(list) ? list : [];
-        safeLocalSet(STORAGE_REPORTS_KEY, state.reports);
-        await idbMetaSet(STORAGE_REPORTS_KEY, state.reports);
+        const stored = await storeReportsLocally();
+        const synced = await syncReports();
+        return stored || (reportsCloudOn() && synced);
       }
 
       function getUserPerms(user = state.currentUser) {
@@ -4025,6 +4139,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         translateDomTree(document.body, state.lang);
         syncDeleteModeOptions();
         updateDeleteModeHint();
+        renderReports();
       }
 
       function syncDeleteModeOptions() {
@@ -4637,6 +4752,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           savedReports = await idbMetaGet(STORAGE_REPORTS_KEY, []);
         }
         state.reports = Array.isArray(savedReports) ? savedReports : [];
+        syncReports();
 
         syncSettingsInputs();
 
@@ -5300,6 +5416,19 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
               }
             }
 
+            // Keep reports linked to the renamed account
+            const reports = getReports();
+            for (const r of reports) {
+              if (r.reporterUsername === oldUname) { r.reporterUsername = newUsername; r.reporterDisplay = target.displayName; }
+              if (r.targetUser === oldUname) r.targetUser = newUsername;
+              if (r.resolvedBy === oldUname) r.resolvedBy = newUsername;
+              if (Array.isArray(r.deletedFor)) r.deletedFor = r.deletedFor.map((u) => u === oldUname ? newUsername : u);
+              for (const x of r.replies || []) {
+                if (x.by === oldUname) { x.by = newUsername; x.byDisplay = target.displayName; }
+              }
+            }
+            await saveReports(reports);
+
             // Update active session if editing self
             if (state.currentUser && state.currentUser.username === oldUname) {
               state.currentUser = {
@@ -5443,7 +5572,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         let list = [];
         if (tab === "all" && canAll) list = all;
         else if (tab === "against") list = all.filter((r) => state.currentUser && r.targetUser === state.currentUser.username);
-        else list = all.filter((r) => r.reporterUsername === me);
+        else list = all.filter((r) => r.reporterUsername === me && (state.currentUser || !r.deviceId || r.deviceId === getDeviceId()));
         const q = (state.reportsQuery || "").trim().toLowerCase();
         if (q) {
           list = list.filter((r) =>
@@ -5499,15 +5628,15 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
             <article class="report-card status-${escapeHtml(r.status || "pending")}">
               <div class="report-card-head">
                 <div>
-                  <strong style="font-size:0.95rem;">${escapeHtml(r.subject || "إبلاغ")}</strong>
+                  <strong data-no-i18n style="font-size:0.95rem;">${escapeHtml(r.subject || "إبلاغ")}</strong>
                   <div style="font-size:0.75rem;color:var(--muted);margin-top:2px;">
                     من: <span data-no-i18n>${escapeHtml(r.reporterDisplay || r.reporterUsername)}</span> • ${targetInfo} • ${escapeHtml(formatDateAr(r.createdAt))}
                   </div>
                 </div>
                 <span class="report-status-pill ${escapeHtml(r.status || "pending")}">${statusLabel(r.status)}</span>
               </div>
-              <div class="report-msg-box">${escapeHtml(r.message || "")}</div>
-              ${replies.length ? `<div class="report-replies">${replies.map((rep) => `<div class="report-reply-item"><strong data-no-i18n>${escapeHtml(rep.byDisplay || rep.by)}:</strong> ${escapeHtml(rep.text)}</div>`).join("")}</div>` : ""}
+              <div class="report-msg-box" data-no-i18n>${escapeHtml(r.message || "")}</div>
+              ${replies.length ? `<div class="report-replies">${replies.map((rep) => `<div class="report-reply-item"><strong data-no-i18n>${escapeHtml(rep.byDisplay || rep.by)}:</strong> <span data-no-i18n>${escapeHtml(rep.text)}</span></div>`).join("")}</div>` : ""}
               <div class="report-actions">
                 ${canModerate ? `
                   <button type="button" class="btn btn-sm" style="background:var(--ok-soft);border-color:rgba(34,197,94,0.45);color:#86efac;" data-raction="approve" data-rid="${escapeHtml(r.id)}"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> <span>موافقة (تم الإصلاح)</span></button>
@@ -5531,6 +5660,11 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         if (action === "approve" || action === "reject") {
           if (hasPenalty("noReplyReports")) {
             showToast("حسابك معاقَب: ممنوع الرد على الإبلاغات.", "err");
+            return;
+          }
+          const isTarget = Boolean(state.currentUser) && r.targetUser === state.currentUser.username;
+          if (!isTarget && !(isCreatorUser() || hasPerm("viewAllReports"))) {
+            showToast("لا تملك صلاحية البت في هذا الإبلاغ.", "err");
             return;
           }
           r.status = action === "approve" ? "approved" : "rejected";
@@ -5586,6 +5720,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         upload: "رفع ملف جديد إلى الخزينة",
         profile: "تعديل البيانات الشخصية",
         users: "قائمة المستخدمين",
+        reports: "قائمة الإبلاغات",
         settings: "إعدادات السحابة والأمان"
       };
 
@@ -5600,6 +5735,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           return;
         }
         state.view = viewName;
+        if (viewName === "reports") { renderReports(); syncReports(); }
 
         document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
         const targetView = document.getElementById(`view-${viewName}`);
@@ -6198,6 +6334,9 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
               const target = state.files.find((f) => f.id === id);
               triggerFileDownloadWithTerms(target);
             }
+            else if (action === "report-user") {
+              openReportModal({ targetType: "user", targetUser: actionEl.dataset.username });
+            }
             else if (action === "report-file") {
               const target = state.files.find((f) => f.id === id);
               if (target) openReportModal({ targetType: "file", targetUser: target.owner || "", targetFileId: target.id, targetFileName: target.name });
@@ -6502,6 +6641,12 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           handleReportAction(btn.dataset.raction, btn.dataset.rid);
         });
         bindSectionSearch("reportsSearchInput", "reportsQuery", () => renderReports());
+        setInterval(() => { if (!document.hidden) syncReports(); }, 20000);
+        window.addEventListener("online", () => syncReports());
+        window.addEventListener("storage", (e) => {
+          if (e.key !== STORAGE_REPORTS_KEY || !e.newValue) return;
+          try { state.reports = JSON.parse(e.newValue); renderReports(); } catch (_) {}
+        });
         document.getElementById("reportForm")?.addEventListener("submit", async (e) => {
           e.preventDefault();
           if (hasPenalty("noReport")) { showToast("حسابك معاقَب: ممنوع إرسال الإبلاغات.", "err"); return; }
@@ -6512,6 +6657,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           if (tType === "user") {
             tUser = document.getElementById("reportTargetUserSelect").value || "";
             if (!tUser) { showToast("اختر مستخدماً للإبلاغ عنه.", "warn"); return; }
+            if (tUser === state.currentUser?.username) { showToast("لا يمكنك الإبلاغ عن نفسك.", "warn"); return; }
           } else if (tType === "file") {
             tFileId = document.getElementById("reportTargetFileSelect").value || "";
             const targetFile = state.files.find((f) => f.id === tFileId);
@@ -6536,12 +6682,13 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
             status: "pending",
             replies: [],
             deletedFor: [],
+            deviceId: getDeviceId(),
             createdAt: new Date().toISOString()
           });
-          await saveReports(list);
+          const saved = await saveReports(list);
           closeModal("reportModal");
           renderReports();
-          showToast("تم إرسال الإبلاغ بنجاح.", "ok");
+          if (saved) showToast("تم إرسال الإبلاغ بنجاح.", "ok");
         });
         document.getElementById("reportAskForm")?.addEventListener("submit", async (e) => {
           e.preventDefault();
