@@ -1214,6 +1214,96 @@
     .hidden-input {
       display: none;
     }
+
+    .gold-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(251,191,36,0.28), rgba(217,119,6,0.24));
+      border: 1px solid rgba(251,191,36,0.75);
+      color: #fde68a;
+      font-size: 0.72rem;
+      font-weight: 800;
+      box-shadow: 0 0 10px rgba(251,191,36,0.2);
+    }
+    .penalty-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(239,68,68,0.16);
+      border: 1px solid rgba(239,68,68,0.45);
+      color: #fca5a5;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+    .report-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .report-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .report-card.status-approved { border-color: rgba(34,197,94,0.5); }
+    .report-card.status-rejected { border-color: rgba(239,68,68,0.5); }
+    .report-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .report-status-pill {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .report-status-pill.pending { background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid rgba(245,158,11,0.45); }
+    .report-status-pill.approved { background: rgba(34,197,94,0.18); color: #86efac; border: 1px solid rgba(34,197,94,0.45); }
+    .report-status-pill.rejected { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.45); }
+    .report-msg-box {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.84rem;
+      white-space: pre-wrap;
+    }
+    .report-replies {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-inline-start: 10px;
+      border-inline-start: 2px solid var(--border-strong);
+    }
+    .report-reply-item {
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: rgba(255,255,255,0.02);
+      padding: 6px 9px;
+      border-radius: 8px;
+    }
+    .report-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 2px;
+    }
+
   </style>
 </head>
 <body>
@@ -1279,6 +1369,14 @@
           <span class="nav-badge" id="navCountUsers">1</span>
         </button>
 
+        <button class="nav-btn" data-view="reports" role="tab" aria-selected="false">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+            الإبلاغات
+          </span>
+          <span class="nav-badge" id="navCountReports">0</span>
+        </button>
+
         <button class="nav-btn" data-view="settings" role="tab" aria-selected="false">
           <span class="nav-btn-left">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -1323,6 +1421,7 @@
             <option value="size_asc">الأصغر حجماً</option>
             <option value="name_asc">الاسم (أ – ي)</option>
           </select>
+          <button class="btn btn-sm" id="topReportBtn" title="إرسال إبلاغ">🚩 إبلاغ</button>
           <button class="btn btn-sm" id="authTopBtn">تسجيل الدخول</button>
           <button class="btn btn-primary btn-sm" id="quickUploadNavBtn">
             + رفع ملف
@@ -1641,6 +1740,30 @@
           </div>
         </section>
 
+        <!-- VIEW: REPORTS -->
+        <section class="view" id="view-reports" aria-label="قائمة الإبلاغات">
+          <form class="panel-card section-search-bar" data-section-search="reportsSearchInput" style="padding:10px 12px;margin-bottom:14px;display:flex;gap:8px;align-items:center;">
+            <input type="text" id="reportsSearchInput" class="input" style="flex:1;padding:8px 11px;font-size:0.84rem;" placeholder="ابحث في الإبلاغات..." autocomplete="off" />
+            <button type="submit" id="reportsSearchBtn" class="btn btn-primary btn-sm" style="padding:8px 14px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <span>بحث</span>
+            </button>
+          </form>
+
+          <div class="panel-card">
+            <div class="panel-title">
+              <span>قائمة الإبلاغات</span>
+              <button type="button" class="btn btn-primary btn-sm" id="reportsViewNewBtn">🚩 إرسال إبلاغ جديد</button>
+            </div>
+            <div class="report-tabs" id="reportTabs">
+              <button type="button" class="btn btn-sm btn-primary" data-rtab="mine">الردود على إبلاغاتي</button>
+              <button type="button" class="btn btn-sm" data-rtab="against">الإبلاغات عليّ</button>
+              <button type="button" class="btn btn-sm" data-rtab="all" id="reportTabAllBtn" style="display:none;">الإبلاغات العامة</button>
+            </div>
+            <div id="reportsListContainer"></div>
+          </div>
+        </section>
+
         <!-- VIEW 5: SETTINGS / CLOUD & SECURITY -->
         <section class="view" id="view-settings" aria-label="إعدادات السحابة والأمان">
           <form class="panel-card section-search-bar" data-section-search="settingsSearchInput" style="padding:10px 12px;margin-bottom:14px;display:flex;gap:8px;align-items:center;">
@@ -1833,6 +1956,64 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
   </div>
 
   <!-- Custom Accounts / Login Modal (No Google Auth) -->
+  <div class="modal-backdrop" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+    <div class="modal" style="max-width:520px;">
+      <div class="modal-head">
+        <div class="modal-title" id="reportModalTitle">🚩 إرسال إبلاغ جديد</div>
+        <button class="modal-close" data-close="reportModal">✕</button>
+      </div>
+      <form id="reportForm" class="modal-body" style="display:flex;flex-direction:column;gap:11px;">
+        <div class="field">
+          <label for="reportTargetType">نوع الإبلاغ</label>
+          <select id="reportTargetType" class="select">
+            <option value="general">إبلاغ عام</option>
+            <option value="user">إبلاغ عن مستخدم</option>
+            <option value="file">إبلاغ عن ملف</option>
+          </select>
+        </div>
+        <div class="field" id="reportTargetUserWrap" style="display:none;">
+          <label for="reportTargetUserInput">اسم المستخدم المبلّغ عنه</label>
+          <input type="text" id="reportTargetUserInput" class="input" placeholder="مثال: ahmed" dir="ltr" />
+        </div>
+        <div class="field" id="reportTargetFileWrap" style="display:none;">
+          <label for="reportTargetFileInput">اسم الملف المبلّغ عنه</label>
+          <input type="text" id="reportTargetFileInput" class="input" readonly />
+        </div>
+        <div class="field">
+          <label for="reportSubjectInput">عنوان الإبلاغ</label>
+          <input type="text" id="reportSubjectInput" class="input" placeholder="مثال: ملف تالف أو مخالفة أو مشكلة..." required />
+        </div>
+        <div class="field">
+          <label for="reportMessageInput">تفاصيل الإبلاغ</label>
+          <textarea id="reportMessageInput" class="textarea" rows="4" placeholder="اشرح المشكلة أو سبب الإبلاغ بوضوح..." required></textarea>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button type="button" class="btn btn-sm" data-close="reportModal">إلغاء</button>
+          <button type="submit" class="btn btn-primary btn-sm">إرسال الإبلاغ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="reportAskModal" role="dialog" aria-modal="true" aria-labelledby="reportAskTitle">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-head">
+        <div class="modal-title" id="reportAskTitle">💬 السؤال / الرد على الإبلاغ</div>
+        <button class="modal-close" data-close="reportAskModal">✕</button>
+      </div>
+      <form id="reportAskForm" class="modal-body" style="display:flex;flex-direction:column;gap:11px;">
+        <div class="field">
+          <label for="reportAskInput">رسالتك أو سؤالك عن الإبلاغ</label>
+          <textarea id="reportAskInput" class="textarea" rows="3" placeholder="اكتب سؤالك أو توضيحك حول هذا الإبلاغ..." required></textarea>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button type="button" class="btn btn-sm" data-close="reportAskModal">إلغاء</button>
+          <button type="submit" class="btn btn-primary btn-sm">إرسال الرسالة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
     <div class="modal modal-sm">
       <div class="modal-head">
@@ -1996,6 +2177,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           navUpload: "Upload File",
           navProfile: "Edit Profile",
           navUsers: "Users",
+          navReports: "Reports",
           navSettings: "Cloud & Security",
           rangePrefix: "Range:",
           quickUpload: "+ Upload",
@@ -2029,6 +2211,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
             upload: "Upload New File",
             profile: "Edit My Profile",
             users: "Users Directory",
+            reports: "Reports & Moderation",
             settings: "Cloud, Security & Language"
           },
           siteTermsHtml: `
@@ -2063,6 +2246,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           navUpload: "ファイルアップロード",
           navProfile: "プロフィール編集",
           navUsers: "ユーザー一覧",
+          navReports: "通報",
           navSettings: "クラウド・設定",
           rangePrefix: "範囲:",
           quickUpload: "+ アップロード",
@@ -2096,6 +2280,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
             upload: "新規ファイルアップロード",
             profile: "プロフィール編集",
             users: "ユーザー一覧",
+            reports: "通報・管理",
             settings: "クラウド・セキュリティ・言語"
           },
           siteTermsHtml: `
@@ -2128,6 +2313,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           navUpload: "上传文件",
           navProfile: "编辑资料",
           navUsers: "用户列表",
+          navReports: "举报",
           navSettings: "云端与安全",
           rangePrefix: "范围:",
           quickUpload: "+ 上传",
@@ -2161,6 +2347,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
             upload: "上传新文件",
             profile: "编辑个人资料",
             users: "用户列表",
+            reports: "举报与管理",
             settings: "云端、安全与语言"
           },
           siteTermsHtml: `
@@ -2193,6 +2380,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           navUpload: "파일 업로드",
           navProfile: "프로필 수정",
           navUsers: "사용자 목록",
+          navReports: "신고",
           navSettings: "클라우드 & 보안",
           rangePrefix: "범위:",
           quickUpload: "+ 업로드",
@@ -2226,6 +2414,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
             upload: "새 파일 업로드",
             profile: "프로필 수정",
             users: "사용자 목록",
+            reports: "신고 및 관리",
             settings: "클라우드, 보안 및 언어"
           },
           siteTermsHtml: `
@@ -2258,6 +2447,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           navUpload: "رفع ملف جديد",
           navProfile: "تعديل البيانات",
           navUsers: "المستخدمون",
+          navReports: "الإبلاغات",
           navSettings: "السحابة والأمان",
           rangePrefix: "النطاق:",
           quickUpload: "+ رفع ملف",
@@ -2291,6 +2481,8 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
             upload: "رفع ملف جديد إلى الخزينة",
             profile: "تعديل البيانات الشخصية",
             users: "قائمة المستخدمين",
+        reports: "قائمة الإبلاغات",
+            reports: "قائمة الإبلاغات",
             settings: "إعدادات السحابة والأمان واللغة"
           },
           siteTermsHtml: `
@@ -2639,6 +2831,61 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
       PHRASE_MAP["تعديل مستخدمين"] = ["Edit Users", "ユーザー編集", "编辑用户", "사용자 수정"];
       PHRASE_MAP["إعطاء صلاحيات"] = ["Grant Perms", "権限付与", "授予权限", "권한 부여"];
       PHRASE_MAP["صلاحية الحذف"] = ["Delete Policy", "削除権限", "删除权限", "삭제 권한"];
+      PHRASE_MAP["الإبلاغات"] = ["Reports", "通報", "举报", "신고"];
+      PHRASE_MAP["🚩 إبلاغ"] = ["🚩 Report", "🚩 通報", "🚩 举报", "🚩 신고"];
+      PHRASE_MAP["إرسال إبلاغ"] = ["Send Report", "通報を送信", "发送举报", "신고 보내기"];
+      PHRASE_MAP["قائمة الإبلاغات"] = ["Reports List", "通報一覧", "举报列表", "신고 목록"];
+      PHRASE_MAP["ابحث في الإبلاغات..."] = ["Search reports...", "通報を検索...", "搜索举报...", "신고 검색..."];
+      PHRASE_MAP["🚩 إرسال إبلاغ جديد"] = ["🚩 New Report", "🚩 新規通報", "🚩 新建举报", "🚩 새 신고"];
+      PHRASE_MAP["الردود على إبلاغاتي"] = ["Replies to My Reports", "自分の通報への返信", "我举报的回复", "내 신고 답변"];
+      PHRASE_MAP["الإبلاغات عليّ"] = ["Reports Against Me", "自分への通報", "针对我的举报", "나에 대한 신고"];
+      PHRASE_MAP["الإبلاغات العامة"] = ["All Reports", "全体の通報", "全局举报", "전체 신고"];
+      PHRASE_MAP["نوع الإبلاغ"] = ["Report Type", "通報の種類", "举报类型", "신고 유형"];
+      PHRASE_MAP["إبلاغ عام"] = ["General Report", "一般通報", "常规举报", "일반 신고"];
+      PHRASE_MAP["إبلاغ عن مستخدم"] = ["Report User", "ユーザー通報", "举报用户", "사용자 신고"];
+      PHRASE_MAP["إبلاغ عن ملف"] = ["Report File", "ファイル通報", "举报文件", "파일 신고"];
+      PHRASE_MAP["اسم المستخدم المبلّغ عنه"] = ["Reported Username", "対象ユーザー名", "被举报用户名", "신고 대상 사용자명"];
+      PHRASE_MAP["اسم الملف المبلّغ عنه"] = ["Reported File Name", "対象ファイル名", "被举报文件名", "신고 대상 파일명"];
+      PHRASE_MAP["عنوان الإبلاغ"] = ["Report Subject", "件名", "举报标题", "신고 제목"];
+      PHRASE_MAP["تفاصيل الإبلاغ"] = ["Report Details", "詳細", "举报详情", "신고 상세"];
+      PHRASE_MAP["إرسال الإبلاغ"] = ["Submit Report", "通報を送信", "提交举报", "신고 제출"];
+      PHRASE_MAP["💬 السؤال / الرد على الإبلاغ"] = ["💬 Ask / Reply to Report", "💬 通報への質問・返信", "💬 询问 / 回复举报", "💬 신고 문의 / 답변"];
+      PHRASE_MAP["رسالتك أو سؤالك عن الإبلاغ"] = ["Your question or reply", "質問または返信", "您的问题或回复", "질문 또는 답변"];
+      PHRASE_MAP["إرسال الرسالة"] = ["Send Message", "メッセージを送信", "发送消息", "메시지 보내기"];
+      PHRASE_MAP["✓ موافقة (تم الإصلاح)"] = ["✓ Approve (Fixed)", "✓ 承認 (修正済)", "✓ 同意 (已修复)", "✓ 승인 (수정됨)"];
+      PHRASE_MAP["💬 السؤال عن الإبلاغ"] = ["💬 Ask About Report", "💬 質問する", "💬 询问此举报", "💬 신고 문의"];
+      PHRASE_MAP["✕ رفض (لم يُصلَح)"] = ["✕ Reject (Not Fixed)", "✕ 却下 (未修正)", "✕ 拒绝 (未修复)", "✕ 거절 (미수정)"];
+      PHRASE_MAP["🗑 حذف الإبلاغ لدي"] = ["🗑 Delete for Me", "🗑 自分のみ削除", "🗑 仅自己删除", "🗑 나에게만 삭제"];
+      PHRASE_MAP["⚠ حذف لدى الكل"] = ["⚠ Delete for All", "⚠ 全員から削除", "⚠ 为所有人删除", "⚠ 모두에게 삭제"];
+      PHRASE_MAP["لا توجد إبلاغات في هذا القسم حالياً."] = ["No reports in this section yet.", "このセクションに通報はありません。", "此分区暂无举报。", "이 섹션에 신고가 없습니다."];
+      PHRASE_MAP["🚩 إبلاغ عن المستخدم"] = ["🚩 Report User", "🚩 ユーザーを通報", "🚩 举报用户", "🚩 사용자 신고"];
+      PHRASE_MAP["إبلاغ عن هذا الملف"] = ["Report this file", "このファイルを通報", "举报此文件", "이 파일 신고"];
+      PHRASE_MAP["👑 ميزة ذهبية: لا يُعدّل ولا يُحذف ولا يُعاقَب"] = ["👑 Golden Feature: Cannot be edited, deleted, or penalized", "👑 ゴールド特典: 編集・削除・処罰不可", "👑 黄金特权：不可编辑、删除或处罚", "👑 골드 특전: 수정·삭제·처벌 불가"];
+      PHRASE_MAP["👑 ميزة ذهبية: عدم قدرة أي شخص على تعديله أو حذفه أو معاقبته"] = ["👑 Golden Feature: Immune to editing, deletion, or penalties by anyone", "👑 ゴールド特典: 誰からも編集・削除・処罰されない", "👑 黄金特权：任何人都无法编辑、删除或处罚", "👑 골드 특전: 누구도 수정·삭제·처벌 불가"];
+      PHRASE_MAP["رؤية جميع الإبلاغات (الإبلاغات العامة)"] = ["View all reports (All Reports)", "全通報の閲覧", "查看所有举报", "모든 신고 보기"];
+      PHRASE_MAP["حذف الإبلاغات لدى الكل"] = ["Delete reports for everyone", "全員から通報を削除", "为所有人删除举报", "모두에게 신고 삭제"];
+      PHRASE_MAP["فرض / رفع العقوبات على المستخدمين"] = ["Apply / remove user penalties", "ユーザー処罰の管理", "管理用户处罚", "사용자 제재 관리"];
+      PHRASE_MAP["منع الإبلاغ"] = ["Block Reporting", "通報禁止", "禁止举报", "신고 금지"];
+      PHRASE_MAP["منع رؤية الإبلاغات"] = ["Hide Reports Menu", "通報閲覧禁止", "禁止查看举报", "신고 열람 금지"];
+      PHRASE_MAP["منع الرفع"] = ["Block Uploading", "アップロード禁止", "禁止上传", "업로드 금지"];
+      PHRASE_MAP["منع تعديل الحساب الشخصي"] = ["Block Profile Editing", "プロフィール編集禁止", "禁止修改个人资料", "프로필 수정 금지"];
+      PHRASE_MAP["منع تحميل الملفات"] = ["Block Downloading", "ダウンロード禁止", "禁止下载文件", "파일 다운로드 금지"];
+      PHRASE_MAP["منع حذف ملفاته"] = ["Block Deleting Own Files", "自分のファイル削除禁止", "禁止删除自己的文件", "본인 파일 삭제 금지"];
+      PHRASE_MAP["منع معاينة الملفات"] = ["Block File Preview", "プレビュー禁止", "禁止预览文件", "파일 미리보기 금지"];
+      PHRASE_MAP["منع تصفح قائمة المستخدمين"] = ["Block Users Directory", "ユーザー一覧閲覧禁止", "禁止浏览用户列表", "사용자 목록 열람 금지"];
+      PHRASE_MAP["منع الرد على الإبلاغات"] = ["Block Replying to Reports", "通報への返信禁止", "禁止回复举报", "신고 답변 금지"];
+      PHRASE_MAP["تجميد كامل (قراءة فقط)"] = ["Full Freeze (Read-Only)", "完全凍結 (読取専用)", "完全冻结 (只读)", "완전 동결 (읽기 전용)"];
+      PHRASE_MAP["حفظ العقوبات"] = ["Save Penalties", "処罰を保存", "保存处罚", "제재 저장"];
+      PHRASE_MAP["⚠ العقوبات المفروضة عليك:"] = ["⚠ Active Penalties:", "⚠ 適用中の処罰:", "⚠ 当前生效的处罚:", "⚠ 적용된 제재:"];
+      PHRASE_MAP["تم إرسال الإبلاغ بنجاح."] = ["Report submitted successfully.", "通報を送信しました。", "举报已提交。", "신고가 접수되었습니다."];
+      PHRASE_MAP["تم حذف الإبلاغ من عندك فقط."] = ["Report removed for you.", "自分のみから削除しました。", "已仅为您删除。", "나에게만 삭제되었습니다."];
+      PHRASE_MAP["تم حذف الإبلاغ لدى الجميع."] = ["Report deleted for everyone.", "全員から削除しました。", "已为所有人删除。", "모두에게 삭제되었습니다."];
+      PHRASE_MAP["تمت الموافقة: تم الإصلاح."] = ["Approved: marked as fixed.", "承認: 修正済にしました。", "已同意：标记为已修复。", "승인: 수정됨으로 표시됨."];
+      PHRASE_MAP["تم الرفض: لم يتم الإصلاح."] = ["Rejected: marked as not fixed.", "却下: 未修正にしました。", "已拒绝：标记为未修复。", "거절: 미수정으로 표시됨."];
+      PHRASE_MAP["تم إرسال سؤالك / ردك على الإبلاغ."] = ["Reply added to report.", "通報に返信しました。", "已添加回复。", "신고에 답변이 추가되었습니다."];
+      PHRASE_MAP["قيد المراجعة"] = ["Pending", "審査中", "待处理", "검토 중"];
+      PHRASE_MAP["تم الإصلاح (موافقة)"] = ["Fixed (Approved)", "修正済 (承認)", "已修复 (同意)", "수정됨 (승인)"];
+      PHRASE_MAP["لم يتم الإصلاح (رفض)"] = ["Not Fixed (Rejected)", "未修正 (却下)", "未修复 (拒绝)", "미수정 (거절)"];
       PHRASE_MAP["ابحث في ملفات ديسكوفر..."] = ["Search files in Discover...", "ディスカバー内のファイルを検索...", "搜索发现页文件...", "디스커버 파일 검색..."];
       PHRASE_MAP["ابحث في الصيغ أو الملفات..."] = ["Search formats or files...", "形式やファイルを検索...", "搜索格式或文件...", "형식 또는 파일 검색..."];
       PHRASE_MAP["ابحث في حقول البيانات الشخصية..."] = ["Search profile fields...", "プロフィール項目を検索...", "搜索个人资料字段...", "프로필 항목 검색..."];
@@ -2899,6 +3146,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         setNavLabel("upload", t.navUpload);
         setNavLabel("profile", t.navProfile);
         setNavLabel("users", t.navUsers);
+        setNavLabel("reports", t.navReports);
         setNavLabel("settings", t.navSettings);
 
         const cfgTitle = (state.siteCfg && state.siteCfg.title && state.siteCfg.title.trim()) || t.brandTitle;
@@ -3042,7 +3290,12 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         vaultQuery: "",
         usersQuery: "",
         settingsQuery: "",
-        profileQuery: "", 
+        profileQuery: "",
+        reportsQuery: "",
+        reportsTab: "mine",
+        pendingReportCtx: null,
+        pendingAskReportId: null,
+        reports: [], 
         searchMode: "all",
         searchPerformed: false,
         pendingUploadFile: null,
@@ -3471,8 +3724,53 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         { key: "manageCloud", label: "إدارة التخزين السحابي (Supabase)" },
         { key: "manageUploadLimits", label: "تعديل حدود الرفع والامتدادات المحظورة" },
         { key: "manageSiteInfo", label: "تعديل اسم ووصف الموقع" },
-        { key: "manageSiteTerms", label: "تعديل نصوص شروط الاستخدام" }
+        { key: "manageSiteTerms", label: "تعديل نصوص شروط الاستخدام" },
+        { key: "viewAllReports", label: "رؤية جميع الإبلاغات (الإبلاغات العامة)" },
+        { key: "deleteAllReports", label: "حذف الإبلاغات لدى الكل" },
+        { key: "managePenalties", label: "فرض / رفع العقوبات على المستخدمين" }
       ];
+
+      const STORAGE_REPORTS_KEY = "vault_reports_v1";
+
+      const GOLDEN_CREATOR_PERMS = [
+        { key: "immutableIdentity", label: "👑 ميزة ذهبية: عدم قدرة أي شخص على تعديله أو حذفه أو معاقبته" }
+      ];
+
+      const PENALTY_DEFS = [
+        { key: "noReport", label: "منع الإبلاغ" },
+        { key: "noViewReports", label: "منع رؤية الإبلاغات" },
+        { key: "noUpload", label: "منع الرفع" },
+        { key: "noEditSelf", label: "منع تعديل الحساب الشخصي" },
+        { key: "noDownload", label: "منع تحميل الملفات" },
+        { key: "noDeleteOwn", label: "منع حذف ملفاته" },
+        { key: "noPreview", label: "منع معاينة الملفات" },
+        { key: "noUsersDir", label: "منع تصفح قائمة المستخدمين" },
+        { key: "noReplyReports", label: "منع الرد على الإبلاغات" },
+        { key: "muted", label: "تجميد كامل (قراءة فقط)" }
+      ];
+
+      function getUserPenalties(user = state.currentUser) {
+        if (!user || isCreatorUser(user)) return {};
+        const live = getAccounts().find((a) => a.username === user.username);
+        return (live && live.penalties) || user.penalties || {};
+      }
+
+      function hasPenalty(key, user = state.currentUser) {
+        if (!user || isCreatorUser(user)) return false;
+        const pen = getUserPenalties(user);
+        return Boolean(pen[key] || (key !== "noViewReports" && key !== "noUsersDir" && key !== "noPreview" && pen.muted));
+      }
+
+      function getReports() {
+        if (!Array.isArray(state.reports)) state.reports = [];
+        return state.reports;
+      }
+
+      async function saveReports(list) {
+        state.reports = Array.isArray(list) ? list : [];
+        safeLocalSet(STORAGE_REPORTS_KEY, state.reports);
+        await idbMetaSet(STORAGE_REPORTS_KEY, state.reports);
+      }
 
       function getUserPerms(user = state.currentUser) {
         if (!user) return {};
@@ -3527,19 +3825,24 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         const listEl = document.getElementById("myPermsList");
         if (!listEl || !state.currentUser) return;
         if (isCreatorUser()) {
-          listEl.innerHTML = `<span class="hint-code">👑 جميع الصلاحيات المطلقة</span>` +
+          listEl.innerHTML = GOLDEN_CREATOR_PERMS.map((g) => `<span class="gold-badge">${escapeHtml(g.label)}</span>`).join("") +
+            `<span class="hint-code">👑 جميع الصلاحيات المطلقة</span>` +
             PERM_DEFS.map((d) => `<span style="padding:2px 7px;border-radius:99px;background:var(--ok-soft);color:#86efac;border:1px solid rgba(34,197,94,0.35);">${escapeHtml(d.label)}</span>`).join("");
           return;
         }
         const perms = getUserPerms();
         const active = PERM_DEFS.filter((d) => Boolean(perms[d.key]));
-        if (!active.length) {
-          listEl.innerHTML = `<span style="color:var(--dim);">مستخدم عادي (بدون صلاحيات إدارية إضافية)</span>`;
-          return;
+        const pen = getUserPenalties();
+        const activePen = PENALTY_DEFS.filter((d) => Boolean(pen[d.key]));
+        let html = active.length
+          ? active.map((d) => `<span style="padding:2px 7px;border-radius:99px;background:var(--ok-soft);color:#86efac;border:1px solid rgba(34,197,94,0.35);"><span>✓ </span><span>${escapeHtml(d.label)}</span></span>`).join("")
+          : `<span style="color:var(--dim);">مستخدم عادي (بدون صلاحيات إدارية إضافية)</span>`;
+        if (activePen.length) {
+          html += `<div style="width:100%;margin-top:6px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;"><span style="color:#fca5a5;font-weight:700;font-size:0.72rem;">⚠ العقوبات المفروضة عليك:</span>` +
+            activePen.map((d) => `<span class="penalty-pill">⛔ ${escapeHtml(d.label)}</span>`).join("") +
+            `</div>`;
         }
-        listEl.innerHTML = active.map((d) =>
-          `<span style="padding:2px 7px;border-radius:99px;background:var(--ok-soft);color:#86efac;border:1px solid rgba(34,197,94,0.35);"><span>✓ </span><span>${escapeHtml(d.label)}</span></span>`
-        ).join("");
+        listEl.innerHTML = html;
       }
 
       // Cascading revocation: if grantor loses permKey (or loses grantPerms), revoke it from everyone they granted it to recursively.
@@ -4193,6 +4496,10 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
 
       function triggerFileDownloadWithTerms(file) {
         if (!file) return;
+        if (hasPenalty("noDownload")) {
+          showToast("حسابك معاقَب: ممنوع تحميل الملفات.", "err");
+          return;
+        }
         const doDownload = () => {
           const a = document.createElement("a");
           a.href = file.dataUrl || "#";
@@ -4275,6 +4582,11 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         if (idbUploadTerms && !safeLocalGet(STORAGE_UPLOAD_TERMS_KEY, null)) {
           safeLocalSet(STORAGE_UPLOAD_TERMS_KEY, idbUploadTerms);
         }
+        let savedReports = safeLocalGet(STORAGE_REPORTS_KEY, null);
+        if (!Array.isArray(savedReports)) {
+          savedReports = await idbMetaGet(STORAGE_REPORTS_KEY, []);
+        }
+        state.reports = Array.isArray(savedReports) ? savedReports : [];
 
         syncSettingsInputs();
 
@@ -4468,6 +4780,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
                 ${file.terms && file.terms.trim()
                   ? `<button type="button" class="btn btn-primary btn-sm" data-action="download-terms" data-id="${escapeHtml(file.id)}" title="يتطلب الموافقة على شروط الملف">تحميل</button>`
                   : `<a class="btn btn-primary btn-sm" href="${escapeHtml(file.dataUrl || "#")}" download="${escapeHtml(sanitizeFileName(file.name))}">تحميل</a>`}
+                <button type="button" class="btn btn-sm" data-action="report-file" data-id="${escapeHtml(file.id)}" title="إبلاغ عن هذا الملف" style="padding:5px 7px;">🚩</button>
                 ${showDelete ? `
                   <button type="button" class="btn btn-danger btn-sm btn-icon-del" data-action="delete" data-id="${escapeHtml(file.id)}" title="حذف الملف">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
@@ -4711,7 +5024,10 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
                 <span>${escapeHtml(formatSize(totalSize))}</span>
               </div>
               ${(() => {
-                if (isCr) return `<div style="font-size:0.7rem;color:var(--amber-light);margin-top:auto;">حساب محمي غير قابل للحذف</div>`;
+                if (isCr) return `<div class="gold-badge" style="margin-top:auto;align-self:flex-start;">👑 ميزة ذهبية: لا يُعدّل ولا يُحذف ولا يُعاقَب</div>`;
+                const pen = acc.penalties || {};
+                const penCount = Object.values(pen).filter(Boolean).length;
+                const penHtml = penCount ? `<div class="penalty-pill" style="align-self:flex-start;">⛔ ${penCount} عقوبة نشطة</div>` : "";
                 const p = acc.perms || {};
                 const tags = [];
                 if (p.deleteAnyFile) tags.push("حذف ملفات");
@@ -4720,9 +5036,10 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
                 if (p.uploadAsUsers) tags.push("رفع بالنيابة");
                 if (p.editUsers) tags.push("تعديل مستخدمين");
                 if (p.grantPerms) tags.push("إعطاء صلاحيات");
-                return tags.length
+                return `${penHtml}` + (tags.length
                   ? `<div style="font-size:0.68rem;color:#86efac;margin-top:auto;">صلاحيات: ${escapeHtml(tags.join(" • "))}</div>`
-                  : (amCreator ? `<div style="font-size:0.7rem;color:var(--amber-light);margin-top:auto;">اضغط للتعديل / منح الصلاحيات</div>` : "");
+                  : (amCreator ? `<div style="font-size:0.7rem;color:var(--amber-light);margin-top:auto;">اضغط للتعديل / منح الصلاحيات</div>` : ""))
+                  + `<button type="button" class="btn btn-sm" data-action="report-user" data-username="${escapeHtml(acc.username)}" style="align-self:flex-start;margin-top:4px;">🚩 إبلاغ عن المستخدم</button>`;
               })()}
             </article>
           `;
@@ -4952,6 +5269,54 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           });
         }
 
+        const profBodyEl = document.getElementById("userProfileBody");
+        if (profBodyEl) {
+          const repWrap = document.createElement("div");
+          repWrap.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;";
+          const repBtn = document.createElement("button");
+          repBtn.type = "button";
+          repBtn.className = "btn btn-sm";
+          repBtn.textContent = "🚩 إبلاغ عن المستخدم";
+          repBtn.addEventListener("click", () => {
+            closeModal("userProfileModal");
+            openReportModal({ targetType: "user", targetUser: acc.username });
+          });
+          repWrap.appendChild(repBtn);
+          if (isTargetCreator(acc)) {
+            const gBadge = document.createElement("span");
+            gBadge.className = "gold-badge";
+            gBadge.textContent = "👑 ميزة ذهبية: لا يُعدّل ولا يُحذف ولا يُعاقَب";
+            repWrap.appendChild(gBadge);
+          }
+          profBodyEl.appendChild(repWrap);
+
+          const canManagePen = (isCreatorUser() || hasPerm("managePenalties")) && !isTargetCreator(acc);
+          if (canManagePen) {
+            const penBox = document.createElement("div");
+            penBox.style.cssText = "margin-top:14px;padding:12px;border:1px solid rgba(239,68,68,0.4);border-radius:12px;background:rgba(239,68,68,0.06);";
+            const curPen = acc.penalties || {};
+            penBox.innerHTML = `<div style="font-weight:800;font-size:0.86rem;color:#fca5a5;margin-bottom:8px;">⛔ إدارة العقوبات على @${escapeHtml(acc.username)}</div>` +
+              `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;">` +
+              PENALTY_DEFS.map((pd) => `<label style="display:flex;align-items:center;gap:6px;font-size:0.8rem;cursor:pointer;"><input type="checkbox" class="pen-check" data-pen="${escapeHtml(pd.key)}" ${curPen[pd.key] ? "checked" : ""} /> <span>${escapeHtml(pd.label)}</span></label>`).join("") +
+              `</div>` +
+              `<button type="button" class="btn btn-danger btn-sm" id="savePenaltiesBtn" style="margin-top:10px;">حفظ العقوبات</button>`;
+            profBodyEl.appendChild(penBox);
+            penBox.querySelector("#savePenaltiesBtn").addEventListener("click", async () => {
+              const list = getAccounts();
+              const target = list.find((a) => a.username === acc.username);
+              if (!target || isTargetCreator(target)) return;
+              target.penalties = {};
+              penBox.querySelectorAll(".pen-check").forEach((chk) => {
+                if (chk.checked) target.penalties[chk.dataset.pen] = true;
+              });
+              await saveAccountsForever(list);
+              renderAll();
+              openUserProfileModal(target.username);
+              showToast(`تم تحديث عقوبات @${target.username}.`, "ok");
+            });
+          }
+        }
+
         const qLoginForm = document.getElementById("quickProfileLoginForm");
         if (qLoginForm) {
           qLoginForm.addEventListener("submit", async (e) => {
@@ -4981,6 +5346,155 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         openModal("userProfileModal");
       }
 
+      function openReportModal({ targetType = "general", targetUser = "", targetFileId = "", targetFileName = "" } = {}) {
+        if (hasPenalty("noReport")) {
+          showToast("حسابك معاقَب: ممنوع إرسال الإبلاغات.", "err");
+          return;
+        }
+        state.pendingReportCtx = { targetType, targetUser, targetFileId, targetFileName };
+        const typeSel = document.getElementById("reportTargetType");
+        const uWrap = document.getElementById("reportTargetUserWrap");
+        const fWrap = document.getElementById("reportTargetFileWrap");
+        const uIn = document.getElementById("reportTargetUserInput");
+        const fIn = document.getElementById("reportTargetFileInput");
+        if (typeSel) typeSel.value = targetType;
+        if (uIn) uIn.value = targetUser || "";
+        if (fIn) fIn.value = targetFileName || "";
+        if (uWrap) uWrap.style.display = targetType === "user" ? "flex" : "none";
+        if (fWrap) fWrap.style.display = targetType === "file" ? "flex" : "none";
+        document.getElementById("reportSubjectInput").value = "";
+        document.getElementById("reportMessageInput").value = "";
+        openModal("reportModal");
+      }
+
+      function getVisibleReportsForTab(tab) {
+        const me = state.currentUser ? state.currentUser.username : "guest";
+        const all = getReports().filter((r) => !(Array.isArray(r.deletedFor) && r.deletedFor.includes(me)));
+        const canAll = isCreatorUser() || hasPerm("viewAllReports");
+        let list = [];
+        if (tab === "all" && canAll) list = all;
+        else if (tab === "against") list = all.filter((r) => state.currentUser && r.targetUser === state.currentUser.username);
+        else list = all.filter((r) => r.reporterUsername === me);
+        const q = (state.reportsQuery || "").trim().toLowerCase();
+        if (q) {
+          list = list.filter((r) =>
+            (r.subject || "").toLowerCase().includes(q) ||
+            (r.message || "").toLowerCase().includes(q) ||
+            (r.reporterDisplay || "").toLowerCase().includes(q) ||
+            (r.targetUser || "").toLowerCase().includes(q) ||
+            (r.targetFileName || "").toLowerCase().includes(q)
+          );
+        }
+        return list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      }
+
+      function renderReports() {
+        const badge = document.getElementById("navCountReports");
+        const allBtn = document.getElementById("reportTabAllBtn");
+        const canAll = isCreatorUser() || hasPerm("viewAllReports");
+        if (allBtn) allBtn.style.display = canAll ? "inline-flex" : "none";
+        if (state.reportsTab === "all" && !canAll) state.reportsTab = "mine";
+
+        const me = state.currentUser ? state.currentUser.username : "guest";
+        const activeCount = getReports().filter((r) => !(Array.isArray(r.deletedFor) && r.deletedFor.includes(me)) && (r.reporterUsername === me || (state.currentUser && r.targetUser === state.currentUser.username) || canAll)).length;
+        if (badge) badge.textContent = activeCount;
+
+        document.querySelectorAll("#reportTabs [data-rtab]").forEach((btn) => {
+          btn.classList.toggle("btn-primary", btn.dataset.rtab === state.reportsTab);
+        });
+
+        const container = document.getElementById("reportsListContainer");
+        if (!container) return;
+
+        if (hasPenalty("noViewReports")) {
+          container.innerHTML = `<div class="empty-state">⛔ حسابك معاقَب: لا يمكنك رؤية قائمة الإبلاغات.</div>`;
+          return;
+        }
+
+        const list = getVisibleReportsForTab(state.reportsTab);
+        if (!list.length) {
+          container.innerHTML = `<div class="empty-state">لا توجد إبلاغات في هذا القسم حالياً.</div>`;
+          return;
+        }
+
+        const canDeleteAll = isCreatorUser() || hasPerm("deleteAllReports");
+        const canModerate = state.reportsTab === "against" || state.reportsTab === "all";
+        const statusLabel = (s) => s === "approved" ? "تم الإصلاح (موافقة)" : (s === "rejected" ? "لم يتم الإصلاح (رفض)" : "قيد المراجعة");
+
+        container.innerHTML = list.map((r) => {
+          const replies = Array.isArray(r.replies) ? r.replies : [];
+          const targetInfo = r.targetType === "file"
+            ? `ملف: ${escapeHtml(r.targetFileName || "")} ${r.targetUser ? `(@${escapeHtml(r.targetUser)})` : ""}`
+            : (r.targetType === "user" ? `مستخدم: @${escapeHtml(r.targetUser || "")}` : "إبلاغ عام");
+          return `
+            <article class="report-card status-${escapeHtml(r.status || "pending")}">
+              <div class="report-card-head">
+                <div>
+                  <strong style="font-size:0.95rem;">${escapeHtml(r.subject || "إبلاغ")}</strong>
+                  <div style="font-size:0.75rem;color:var(--muted);margin-top:2px;">
+                    من: <span data-no-i18n>${escapeHtml(r.reporterDisplay || r.reporterUsername)}</span> • ${targetInfo} • ${escapeHtml(formatDateAr(r.createdAt))}
+                  </div>
+                </div>
+                <span class="report-status-pill ${escapeHtml(r.status || "pending")}">${statusLabel(r.status)}</span>
+              </div>
+              <div class="report-msg-box">${escapeHtml(r.message || "")}</div>
+              ${replies.length ? `<div class="report-replies">${replies.map((rep) => `<div class="report-reply-item"><strong data-no-i18n>${escapeHtml(rep.byDisplay || rep.by)}:</strong> ${escapeHtml(rep.text)}</div>`).join("")}</div>` : ""}
+              <div class="report-actions">
+                ${canModerate ? `
+                  <button type="button" class="btn btn-sm" style="background:var(--ok-soft);border-color:rgba(34,197,94,0.45);color:#86efac;" data-raction="approve" data-rid="${escapeHtml(r.id)}">✓ موافقة (تم الإصلاح)</button>
+                  <button type="button" class="btn btn-sm" data-raction="ask" data-rid="${escapeHtml(r.id)}">💬 السؤال عن الإبلاغ</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-raction="reject" data-rid="${escapeHtml(r.id)}">✕ رفض (لم يُصلَح)</button>
+                ` : `<button type="button" class="btn btn-sm" data-raction="ask" data-rid="${escapeHtml(r.id)}">💬 السؤال عن الإبلاغ</button>`}
+                <button type="button" class="btn btn-sm" data-raction="delete-me" data-rid="${escapeHtml(r.id)}">🗑 حذف الإبلاغ لدي</button>
+                ${canDeleteAll ? `<button type="button" class="btn btn-danger btn-sm" data-raction="delete-all" data-rid="${escapeHtml(r.id)}">⚠ حذف لدى الكل</button>` : ""}
+              </div>
+            </article>
+          `;
+        }).join("");
+        translateDomTree(document.getElementById("view-reports"), state.lang);
+      }
+
+      async function handleReportAction(action, reportId) {
+        const list = getReports();
+        const r = list.find((x) => x.id === reportId);
+        if (!r) return;
+        const me = state.currentUser ? state.currentUser.username : "guest";
+        if (action === "approve" || action === "reject") {
+          if (hasPenalty("noReplyReports")) {
+            showToast("حسابك معاقَب: ممنوع الرد على الإبلاغات.", "err");
+            return;
+          }
+          r.status = action === "approve" ? "approved" : "rejected";
+          r.resolvedBy = me;
+          r.resolvedAt = new Date().toISOString();
+          await saveReports(list);
+          renderReports();
+          showToast(action === "approve" ? "تمت الموافقة: تم الإصلاح." : "تم الرفض: لم يتم الإصلاح.", "ok");
+        } else if (action === "ask") {
+          if (hasPenalty("noReplyReports")) {
+            showToast("حسابك معاقَب: ممنوع الرد على الإبلاغات.", "err");
+            return;
+          }
+          state.pendingAskReportId = reportId;
+          document.getElementById("reportAskInput").value = "";
+          openModal("reportAskModal");
+        } else if (action === "delete-me") {
+          if (!Array.isArray(r.deletedFor)) r.deletedFor = [];
+          if (!r.deletedFor.includes(me)) r.deletedFor.push(me);
+          await saveReports(list);
+          renderReports();
+          showToast("تم حذف الإبلاغ من عندك فقط.", "ok");
+        } else if (action === "delete-all") {
+          if (!(isCreatorUser() || hasPerm("deleteAllReports"))) {
+            showToast("لا تملك صلاحية حذف الإبلاغات لدى الكل.", "err");
+            return;
+          }
+          await saveReports(list.filter((x) => x.id !== reportId));
+          renderReports();
+          showToast("تم حذف الإبلاغ لدى الجميع.", "ok");
+        }
+      }
+
       function renderAll() {
         document.getElementById("navCountDiscover").textContent = state.files.length;
         document.getElementById("navCountExts").textContent = getExtCounts(state.files).length;
@@ -4988,6 +5502,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         renderSearch();
         renderVault();
         renderUsers();
+        renderReports();
         translateDomTree(document.body, state.lang);
         requestAnimationFrame(applyAllSnakeGrids);
       }
@@ -5007,6 +5522,14 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
 
       function switchView(viewName) {
         if (!VIEW_TITLES[viewName]) return;
+        if (viewName === "reports" && hasPenalty("noViewReports")) {
+          showToast("حسابك معاقَب: ممنوع رؤية الإبلاغات.", "err");
+          return;
+        }
+        if (viewName === "users" && hasPenalty("noUsersDir")) {
+          showToast("حسابك معاقَب: ممنوع تصفح قائمة المستخدمين.", "err");
+          return;
+        }
         state.view = viewName;
 
         document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
@@ -5053,6 +5576,10 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
       }
 
       function openPreviewModal(fileId) {
+        if (hasPenalty("noPreview")) {
+          showToast("حسابك معاقَب: ممنوع معاينة الملفات.", "err");
+          return;
+        }
         const file = state.files.find((f) => f.id === fileId);
         if (!file) return;
         const ext = normalizeExt(file.ext);
@@ -5150,6 +5677,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
       }
 
       function requestDelete(fileId) {
+        if (hasPenalty("noDeleteOwn") && !isCreatorUser() && !hasPerm("deleteAnyFile")) { showToast("حسابك معاقَب: ممنوع حذف الملفات.", "err"); return; }
         const file = state.files.find((f) => f.id === fileId);
         if (!file) return;
         const mode = file.deleteMode || "pin";
@@ -5600,6 +6128,10 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
             else if (action === "download-terms") {
               const target = state.files.find((f) => f.id === id);
               triggerFileDownloadWithTerms(target);
+            }
+            else if (action === "report-file") {
+              const target = state.files.find((f) => f.id === id);
+              if (target) openReportModal({ targetType: "file", targetUser: target.owner || "", targetFileId: target.id, targetFileName: target.name });
             } else if (action === "switch-session") {
               const uname = actionEl.dataset.username;
               const liveAcc = getAccounts().find((a) => a.username === uname);
@@ -5809,6 +6341,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         });
 
         document.getElementById("saveUploadBtn").addEventListener("click", () => {
+          if (hasPenalty("noUpload")) { showToast("حسابك معاقَب: ممنوع رفع الملفات.", "err"); return; }
           ensureUploadTermsAccepted(commitUpload);
         });
         document.getElementById("resetUploadBtn").addEventListener("click", resetUploadForm);
@@ -5878,6 +6411,76 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         translateDomTree(document.getElementById('view-upload'), state.lang);
           renderAll();
           showToast("تم حفظ حدود الرفع والامتدادات المحظورة.", "ok");
+        });
+
+        // Reports System Events
+        document.getElementById("topReportBtn")?.addEventListener("click", () => openReportModal({ targetType: "general" }));
+        document.getElementById("reportsViewNewBtn")?.addEventListener("click", () => openReportModal({ targetType: "general" }));
+        document.getElementById("reportTargetType")?.addEventListener("change", (e) => {
+          const val = e.target.value;
+          document.getElementById("reportTargetUserWrap").style.display = val === "user" ? "flex" : "none";
+          document.getElementById("reportTargetFileWrap").style.display = val === "file" ? "flex" : "none";
+        });
+        document.getElementById("reportTabs")?.addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-rtab]");
+          if (!btn) return;
+          state.reportsTab = btn.dataset.rtab;
+          renderReports();
+        });
+        document.getElementById("reportsListContainer")?.addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-raction]");
+          if (!btn) return;
+          handleReportAction(btn.dataset.raction, btn.dataset.rid);
+        });
+        bindSectionSearch("reportsSearchInput", "reportsQuery", () => renderReports());
+        document.getElementById("reportForm")?.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (hasPenalty("noReport")) { showToast("حسابك معاقَب: ممنوع إرسال الإبلاغات.", "err"); return; }
+          const tType = document.getElementById("reportTargetType").value;
+          const tUser = tType === "user" ? normalizeUsername(document.getElementById("reportTargetUserInput").value) : (state.pendingReportCtx?.targetUser || "");
+          const subject = document.getElementById("reportSubjectInput").value.trim();
+          const message = document.getElementById("reportMessageInput").value.trim();
+          if (!subject || !message) return;
+          const list = getReports();
+          list.push({
+            id: "rep_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            targetType: tType,
+            targetUser: tUser,
+            targetFileId: tType === "file" ? (state.pendingReportCtx?.targetFileId || "") : "",
+            targetFileName: tType === "file" ? (state.pendingReportCtx?.targetFileName || "") : "",
+            reporterUsername: state.currentUser ? state.currentUser.username : "guest",
+            reporterDisplay: state.currentUser ? state.currentUser.displayName : "Guest",
+            subject,
+            message,
+            status: "pending",
+            replies: [],
+            deletedFor: [],
+            createdAt: new Date().toISOString()
+          });
+          await saveReports(list);
+          closeModal("reportModal");
+          renderReports();
+          showToast("تم إرسال الإبلاغ بنجاح.", "ok");
+        });
+        document.getElementById("reportAskForm")?.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (hasPenalty("noReplyReports")) { showToast("حسابك معاقَب: ممنوع الرد على الإبلاغات.", "err"); return; }
+          const txt = document.getElementById("reportAskInput").value.trim();
+          if (!txt || !state.pendingAskReportId) return;
+          const list = getReports();
+          const r = list.find((x) => x.id === state.pendingAskReportId);
+          if (!r) return;
+          if (!Array.isArray(r.replies)) r.replies = [];
+          r.replies.push({
+            by: state.currentUser ? state.currentUser.username : "guest",
+            byDisplay: state.currentUser ? state.currentUser.displayName : "Guest",
+            text: txt,
+            at: new Date().toISOString()
+          });
+          await saveReports(list);
+          closeModal("reportAskModal");
+          renderReports();
+          showToast("تم إرسال سؤالك / ردك على الإبلاغ.", "ok");
         });
 
         // Auth modal open buttons
@@ -5964,6 +6567,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
 
         // My Profile Edit Form (all logged-in users EXCEPT Creator)
         document.getElementById("myProfileEditForm").addEventListener("submit", async (e) => {
+          if (hasPenalty("noEditSelf")) { e.preventDefault(); showToast("حسابك معاقَب: ممنوع تعديل حسابك الشخصي.", "err"); return; }
           e.preventDefault();
           if (!state.currentUser || isCreatorUser()) {
             showToast("هذا القسم غير متاح لحساب الصانع.", "err");
