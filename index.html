@@ -1342,69 +1342,20 @@
     .report-card {
       box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
     }
-    .msg-tabs {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
+      .file-card .file-actions { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 4px; }
+    .file-card .file-actions > * { width: 100%; min-width: 0; margin: 0; padding: 6px 2px; justify-content: center; text-align: center; }
+    [data-action="report-file"], [data-action="report-user"], #topReportBtn, #reportsViewNewBtn,
+    #reportForm button[type="submit"], .btn-report, .nav-btn[data-view="reports"] {
+      background: #dc2626 !important; border-color: #ef4444 !important; color: #fff !important;
     }
-    .msg-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 13px 16px;
-      margin-bottom: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
-    }
-    .msg-card.private-msg {
-      border-color: rgba(245, 158, 11, 0.42);
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.06), var(--card));
-    }
-    .msg-card-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-    .msg-body {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 0.88rem;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-    .msg-compose-box {
-      background: var(--bg-elev);
-      border: 1px solid var(--border-strong);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .msg-readonly-notice {
-      background: rgba(234, 179, 8, 0.09);
-      border: 1px solid rgba(234, 179, 8, 0.35);
-      color: #fde047;
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-  </style>
+    .msg-thread { display: flex; flex-direction: column; gap: 6px; height: 320px; overflow-y: auto; padding: 8px; border: 1px solid var(--border); border-radius: 10px; margin: 10px 0; }
+    .msg { max-width: 80%; padding: 7px 10px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); white-space: pre-wrap; overflow-wrap: anywhere; align-self: flex-start; }
+    .msg.mine { align-self: flex-end; border-color: var(--border-strong); }
+    .msg small { display: block; color: var(--muted); font-size: 0.68rem; }
+    .msg.public-msg { max-width: 100%; border-color: rgba(245, 158, 11, 0.28); }
+    .msg-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .msg-readonly-notice { font-size: 0.8rem; color: var(--muted); background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 10px; padding: 8px 11px; margin-top: 8px; }
+</style>
 </head>
 <body>
   <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
@@ -1478,10 +1429,7 @@
         </button>
 
         <button class="nav-btn" data-view="messages" role="tab" aria-selected="false">
-          <span class="nav-btn-left">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-            الرسائل
-          </span>
+          <span class="nav-btn-left">المراسلة</span>
           <span class="nav-badge" id="navCountMessages">0</span>
         </button>
 
@@ -1783,6 +1731,11 @@
             <p style="font-size:0.8rem;color:var(--muted);margin-bottom:14px;">
               حدّث بيانات حسابك الظاهرة للجميع وتحكّم في إظهار صفحتك داخل قائمة المستخدمين. يتطلب الحفظ توثيق كلمة السر الحالية.
             </p>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+              <div id="myAvatarPreview" style="width:72px;height:72px;border-radius:14px;border:1px solid var(--border-strong);overflow:hidden;"></div>
+              <label class="btn btn-sm btn-primary" style="cursor:pointer;">اختر صورة<input type="file" id="avatarInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden /></label>
+              <button type="button" class="btn btn-sm" id="avatarRemoveBtn">إزالة الصورة</button>
+            </div>
             <form id="myProfileEditForm" style="display:flex;flex-direction:column;gap:12px;">
               <div class="form-grid" style="margin-bottom:0;">
                 <div class="field">
@@ -1848,6 +1801,28 @@
           </div>
         </section>
 
+        <!-- VIEW: MESSAGES -->
+        <section class="view" id="view-messages" aria-label="المراسلة">
+          <div class="panel-card" style="max-width:680px;">
+            <div class="panel-title"><span>المراسلة</span></div>
+            <div class="msg-tabs" id="msgTabs">
+              <button type="button" class="btn btn-sm btn-primary" data-msgtab="public">الرسائل العامة</button>
+              <button type="button" class="btn btn-sm" data-msgtab="private">الرسائل الخاصة</button>
+            </div>
+            <div id="msgPrivateControls" style="display:none;">
+              <input id="msgPeer" class="input" dir="ltr" list="msgPeerList" placeholder="اسم المستخدم" autocomplete="off" style="width:100%;" />
+              <datalist id="msgPeerList"></datalist>
+              <div id="msgChats" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;"></div>
+            </div>
+            <div class="msg-thread" id="msgThread"></div>
+            <div id="msgReadonlyNotice" class="msg-readonly-notice" style="display:none;">وضع القراءة فقط: إرسال الرسائل محصور على من يمتلك صلاحية الإرسال.</div>
+            <form id="msgForm" style="display:flex;gap:8px;">
+              <input id="msgText" class="input" placeholder="اكتب رسالتك..." maxlength="2000" autocomplete="off" style="flex:1;" />
+              <button type="submit" class="btn btn-primary btn-sm">إرسال</button>
+            </form>
+          </div>
+        </section>
+
         <!-- VIEW: REPORTS -->
         <section class="view" id="view-reports" aria-label="قائمة الإبلاغات">
           <form class="panel-card section-search-bar" data-section-search="reportsSearchInput" style="padding:10px 12px;margin-bottom:14px;display:flex;gap:8px;align-items:center;">
@@ -1869,51 +1844,6 @@
               <button type="button" class="btn btn-sm" data-rtab="all" id="reportTabAllBtn" style="display:none;">الإبلاغات العامة</button>
             </div>
             <div id="reportsListContainer"></div>
-          </div>
-        </section>
-
-        <!-- VIEW: MESSAGES (Public & Private) -->
-        <section class="view" id="view-messages" aria-label="قسم الرسائل والإرسال">
-          <form class="panel-card section-search-bar" data-section-search="messagesSearchInput" style="padding:10px 12px;margin-bottom:14px;display:flex;gap:8px;align-items:center;">
-            <input type="text" id="messagesSearchInput" class="input" style="flex:1;padding:8px 11px;font-size:0.84rem;" placeholder="ابحث في الرسائل..." autocomplete="off" />
-            <button type="submit" id="messagesSearchBtn" class="btn btn-primary btn-sm" style="padding:8px 14px;">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <span>بحث</span>
-            </button>
-          </form>
-
-          <div class="panel-card">
-            <div class="panel-title">
-              <span>قسم المراسلة والإرسال</span>
-              <span class="hint-code" id="msgPermissionBadge">عرض فقط</span>
-            </div>
-
-            <div class="msg-tabs" id="messageTabs">
-              <button type="button" class="btn btn-sm btn-primary" data-mtab="public">الرسائل العامة</button>
-              <button type="button" class="btn btn-sm" data-mtab="private">الرسائل الخاصة</button>
-            </div>
-
-            <div id="msgReadonlyNotice" class="msg-readonly-notice" style="display:none;">
-              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-              <span>وضع القراءة فقط: لا تملك صلاحية الإرسال في قسم المراسلة.</span>
-            </div>
-
-            <form id="messageComposeForm" class="msg-compose-box" style="display:none;">
-              <div style="font-size:0.86rem;font-weight:800;color:var(--amber-light);" id="msgComposeHeading">إرسال رسالة عامة للجميع</div>
-              <div class="field" id="msgRecipientWrap" style="display:none;">
-                <label for="msgRecipientSelect">إرسال إلى المستخدم</label>
-                <select id="msgRecipientSelect" class="select"></select>
-              </div>
-              <div class="field">
-                <label for="msgTextInput">نص الرسالة</label>
-                <textarea id="msgTextInput" class="textarea" rows="3" placeholder="اكتب رسالتك هنا..." required></textarea>
-              </div>
-              <div style="display:flex;justify-content:flex-end;">
-                <button type="submit" class="btn btn-primary btn-sm" id="msgSendBtn">إرسال الرسالة</button>
-              </div>
-            </form>
-
-            <div id="messagesListContainer"></div>
           </div>
         </section>
 
@@ -2000,7 +1930,28 @@
 alter table public.vault_items enable row level security;
 create policy "public read" on public.vault_items for select using (true);
 create policy "public insert" on public.vault_items for insert with check (true);
-create policy "public delete" on public.vault_items for delete using (true);</pre>
+create policy "public delete" on public.vault_items for delete using (true);
+
+create table if not exists public.vault_reports (
+  id text primary key,
+  data jsonb not null
+);
+alter table public.vault_reports enable row level security;
+create policy "reports read" on public.vault_reports for select using (true);
+create policy "reports insert" on public.vault_reports for insert with check (true);
+create policy "reports update" on public.vault_reports for update using (true) with check (true);
+create policy "reports delete" on public.vault_reports for delete using (true);
+
+create table if not exists public.vault_messages (
+  id text primary key,
+  sender text not null,
+  recipient text not null,
+  data jsonb not null
+);
+alter table public.vault_messages enable row level security;
+create policy "messages read" on public.vault_messages for select using (true);
+create policy "messages insert" on public.vault_messages for insert with check (true);
+create policy "messages update" on public.vault_messages for update using (true) with check (true);</pre>
                 <button class="btn btn-sm" id="copySqlBtn" style="margin-top:6px;">نسخ كود SQL</button>
               </details>
             </div>
@@ -2335,7 +2286,6 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           navProfile: "Edit Profile",
           navUsers: "Users",
           navReports: "Reports",
-          navMessages: "Messages",
           navSettings: "Cloud & Security",
           rangePrefix: "Range:",
           quickUpload: "+ Upload",
@@ -2370,7 +2320,6 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
             profile: "Edit My Profile",
             users: "Users Directory",
             reports: "Reports & Moderation",
-            messages: "Messages & Sending",
             settings: "Cloud, Security & Language"
           },
           siteTermsHtml: `
@@ -2406,7 +2355,6 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           navProfile: "プロフィール編集",
           navUsers: "ユーザー一覧",
           navReports: "通報",
-          navMessages: "メッセージ",
           navSettings: "クラウド・設定",
           rangePrefix: "範囲:",
           quickUpload: "+ アップロード",
@@ -2441,7 +2389,6 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
             profile: "プロフィール編集",
             users: "ユーザー一覧",
             reports: "通報・管理",
-            messages: "メッセージ送信",
             settings: "クラウド・セキュリティ・言語"
           },
           siteTermsHtml: `
@@ -2475,7 +2422,6 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           navProfile: "编辑资料",
           navUsers: "用户列表",
           navReports: "举报",
-          navMessages: "消息",
           navSettings: "云端与安全",
           rangePrefix: "范围:",
           quickUpload: "+ 上传",
@@ -2510,7 +2456,6 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
             profile: "编辑个人资料",
             users: "用户列表",
             reports: "举报与管理",
-            messages: "消息与发送",
             settings: "云端、安全与语言"
           },
           siteTermsHtml: `
@@ -2544,7 +2489,6 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           navProfile: "프로필 수정",
           navUsers: "사용자 목록",
           navReports: "신고",
-          navMessages: "메시지",
           navSettings: "클라우드 & 보안",
           rangePrefix: "범위:",
           quickUpload: "+ 업로드",
@@ -2579,7 +2523,6 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
             profile: "프로필 수정",
             users: "사용자 목록",
             reports: "신고 및 관리",
-            messages: "메시지 및 전송",
             settings: "클라우드, 보안 및 언어"
           },
           siteTermsHtml: `
@@ -2613,7 +2556,6 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           navProfile: "تعديل البيانات",
           navUsers: "المستخدمون",
           navReports: "الإبلاغات",
-          navMessages: "الرسائل",
           navSettings: "السحابة والأمان",
           rangePrefix: "النطاق:",
           quickUpload: "+ رفع ملف",
@@ -2648,7 +2590,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
             profile: "تعديل البيانات الشخصية",
             users: "قائمة المستخدمين",
         reports: "قائمة الإبلاغات",
-            messages: "قسم المراسلة والإرسال",
+            reports: "قائمة الإبلاغات",
             settings: "إعدادات السحابة والأمان واللغة"
           },
           siteTermsHtml: `
@@ -3051,36 +2993,6 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
       PHRASE_MAP["تجميد كامل (قراءة فقط)"] = ["Full Freeze (Read-Only)", "完全凍結 (読取専用)", "完全冻结 (只读)", "완전 동결 (읽기 전용)"];
       PHRASE_MAP["حفظ العقوبات"] = ["Save Penalties", "処罰を保存", "保存处罚", "제재 저장"];
       PHRASE_MAP["العقوبات المفروضة عليك:"] = ["Active Penalties:", "適用中の処罰:", "当前生效的处罚:", "적용된 제재:"];
-      PHRASE_MAP["الرسائل"] = ["Messages", "メッセージ", "消息", "메시지"];
-      PHRASE_MAP["قسم المراسلة والإرسال"] = ["Messages & Sending", "メッセージ送信", "消息与发送", "메시지 및 전송"];
-      PHRASE_MAP["الرسائل العامة"] = ["Public Messages", "全体メッセージ", "公开消息", "전체 메시지"];
-      PHRASE_MAP["الرسائل الخاصة"] = ["Private Messages", "個別メッセージ", "私密消息", "개인 메시지"];
-      PHRASE_MAP["إرسال الرسائل في قسم المراسلة"] = ["Send messages in messaging section", "メッセージ送信権限", "在消息分区发送消息", "메시지 섹션에서 전송"];
-      PHRASE_MAP["منع رؤية الرسائل العامة"] = ["Block viewing public messages", "全体メッセージ閲覧禁止", "禁止查看公开消息", "전체 메시지 열람 금지"];
-      PHRASE_MAP["منع رؤية الرسائل الخاصة"] = ["Block viewing private messages", "個別メッセージ閲覧禁止", "禁止查看私密消息", "개인 메시지 열람 금지"];
-      PHRASE_MAP["عرض فقط"] = ["View only", "閲覧のみ", "仅查看", "보기 전용"];
-      PHRASE_MAP["مسموح بالإرسال"] = ["Can send", "送信可能", "可发送", "전송 가능"];
-      PHRASE_MAP["وضع القراءة فقط: لا تملك صلاحية الإرسال في قسم المراسلة."] = ["Read-only mode: you do not have permission to send messages.", "閲覧専用: メッセージ送信権限がありません。", "只读模式：您没有发送消息的权限。", "읽기 전용: 메시지 전송 권한이 없습니다."];
-      PHRASE_MAP["إرسال رسالة عامة للجميع"] = ["Send a public message to everyone", "全員へ公開メッセージを送信", "向所有人发送公开消息", "모두에게 전체 메시지 보내기"];
-      PHRASE_MAP["إرسال رسالة خاصة لمستخدم"] = ["Send a private message to a user", "ユーザーへ個別メッセージを送信", "向指定用户发送私密消息", "사용자에게 개인 메시지 보내기"];
-      PHRASE_MAP["إرسال إلى المستخدم"] = ["Recipient User", "宛先ユーザー", "接收用户", "받는 사용자"];
-      PHRASE_MAP["نص الرسالة"] = ["Message Text", "メッセージ本文", "消息内容", "메시지 내용"];
-      PHRASE_MAP["اكتب رسالتك هنا..."] = ["Write your message here...", "メッセージを入力...", "在此输入消息...", "여기에 메시지를 입력하세요..."];
-      PHRASE_MAP["ابحث في الرسائل..."] = ["Search messages...", "メッセージを検索...", "搜索消息...", "메시지 검색..."];
-      PHRASE_MAP["لا توجد رسائل عامة حالياً."] = ["No public messages yet.", "全体メッセージはありません。", "暂无公开消息。", "전체 메시지가 없습니다."];
-      PHRASE_MAP["لا توجد رسائل خاصة لك حالياً."] = ["No private messages for you yet.", "個別メッセージはありません。", "暂无您的私密消息。", "개인 메시지가 없습니다."];
-      PHRASE_MAP["سجّل الدخول لعرض الرسائل الخاصة بك."] = ["Sign in to view your private messages.", "個別メッセージを見るにはログインしてください。", "请登录以查看您的私密消息。", "개인 메시지를 보려면 로그인하세요."];
-      PHRASE_MAP["حسابك معاقَب: ممنوع رؤية الرسائل العامة."] = ["Account penalized: viewing public messages is blocked.", "処罰中: 全体メッセージの閲覧が禁止されています。", "账号受限：禁止查看公开消息。", "제재됨: 전체 메시지 열람이 금지되었습니다."];
-      PHRASE_MAP["حسابك معاقَب: ممنوع رؤية الرسائل الخاصة."] = ["Account penalized: viewing private messages is blocked.", "処罰中: 個別メッセージの閲覧が禁止されています。", "账号受限：禁止查看私密消息。", "제재됨: 개인 메시지 열람이 금지되었습니다."];
-      PHRASE_MAP["لا تملك صلاحية إرسال الرسائل."] = ["You do not have permission to send messages.", "メッセージ送信権限がありません。", "您没有发送消息的权限。", "메시지 전송 권한이 없습니다."];
-      PHRASE_MAP["تم إرسال الرسالة العامة بنجاح."] = ["Public message sent.", "全体メッセージを送信しました。", "公开消息已发送。", "전체 메시지를 보냈습니다."];
-      PHRASE_MAP["تم إرسال الرسالة الخاصة بنجاح."] = ["Private message sent.", "個別メッセージを送信しました。", "私密消息已发送。", "개인 메시지를 보냈습니다."];
-      PHRASE_MAP["اختر مستخدماً لإرسال الرسالة الخاصة إليه."] = ["Select a recipient for the private message.", "宛先ユーザーを選択してください。", "请选择私密消息的接收用户。", "개인 메시지를 받을 사용자를 선택하세요."];
-      PHRASE_MAP["عامة"] = ["Public", "公開", "公开", "전체"];
-      PHRASE_MAP["خاصة"] = ["Private", "個別", "私密", "개인"];
-      PHRASE_MAP["تم حذف الرسالة."] = ["Message deleted.", "メッセージを削除しました。", "消息已删除。", "메시지를 삭제했습니다."];
-      PHRASE_MAP["من:"] = ["From:", "送信者:", "来自:", "보낸이:"];
-      PHRASE_MAP["إلى:"] = ["To:", "宛先:", "发给:", "받는이:"];
       PHRASE_MAP["تم إرسال الإبلاغ بنجاح."] = ["Report submitted successfully.", "通報を送信しました。", "举报已提交。", "신고가 접수되었습니다."];
       PHRASE_MAP["تم حذف الإبلاغ من عندك فقط."] = ["Report removed for you.", "自分のみから削除しました。", "已仅为您删除。", "나에게만 삭제되었습니다."];
       PHRASE_MAP["تم حذف الإبلاغ لدى الجميع."] = ["Report deleted for everyone.", "全員から削除しました。", "已为所有人删除。", "모두에게 삭제되었습니다."];
@@ -3170,6 +3082,11 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
       PHRASE_MAP["تم الاتصال بـ Supabase وتفعيله بنجاح!"] = ["Connected and enabled Supabase!", "Supabaseに接続して有効化しました。", "已连接并启用 Supabase！", "Supabase 연결 및 활성화 완료!"];
       PHRASE_MAP["تم التحويل إلى التخزين المحلي (IndexedDB)."] = ["Switched to local storage (IndexedDB).", "ローカル保存 (IndexedDB) に切替えました。", "已切换为本地存储 (IndexedDB)。", "로컬 저장소(IndexedDB)로 전환됨."];
       PHRASE_MAP["لا توجد صلاحيات"] = ["No permissions", "権限なし", "无权限", "권한 없음"];
+      PHRASE_MAP["الرسائل العامة"] = ["Public Messages", "全体メッセージ", "公开消息", "전체 메시지"];
+      PHRASE_MAP["الرسائل الخاصة"] = ["Private Messages", "個別メッセージ", "私信", "개인 메시지"];
+      PHRASE_MAP["إرسال الرسائل في قسم المراسلة"] = ["Send messages in Messaging", "メッセージ送信権限", "允许发送消息", "메시지 전송 권한"];
+      PHRASE_MAP["منع رؤية الرسائل العامة"] = ["Block viewing public messages", "全体メッセージ閲覧禁止", "禁止查看公开消息", "전체 메시지 열람 금지"];
+      PHRASE_MAP["منع رؤية الرسائل الخاصة"] = ["Block viewing private messages", "個別メッセージ閲覧禁止", "禁止查看私信", "개인 메시지 열람 금지"];
 
       const LANG_IDX = { en: 0, ja: 1, zh: 2, ko: 3 };
 
@@ -3351,7 +3268,6 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         setNavLabel("profile", t.navProfile);
         setNavLabel("users", t.navUsers);
         setNavLabel("reports", t.navReports);
-        setNavLabel("messages", t.navMessages);
         setNavLabel("settings", t.navSettings);
 
         const cfgTitle = (state.siteCfg && state.siteCfg.title && state.siteCfg.title.trim()) || t.brandTitle;
@@ -3498,12 +3414,10 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         profileQuery: "",
         reportsQuery: "",
         reportsTab: "mine",
+        msgTab: "public",
         pendingReportCtx: null,
         pendingAskReportId: null,
-        reports: [],
-        messages: [],
-        messagesTab: "public",
-        messagesQuery: "",
+        reports: [], 
         searchMode: "all",
         searchPerformed: false,
         pendingUploadFile: null,
@@ -3927,7 +3841,8 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         { key: "editUsers", label: "تعديل المستخدمين وكلمات مرورهم" },
         { key: "impersonateUsers", label: "الدخول لحسابات الآخرين" },
         { key: "uploadAsUsers", label: "الرفع باسم مستخدمين آخرين" },
-        { key: "grantPerms", label: "إعطاء الصلاحيات للآخرين" },
+        { key: "addPerms", label: "إضافة صلاحيات للآخرين" },
+        { key: "removePerms", label: "إزالة صلاحيات الآخرين" },
         { key: "hideAnyProfile", label: "إظهار / إخفاء صفحات المستخدمين" },
         { key: "manageCloud", label: "إدارة التخزين السحابي (Supabase)" },
         { key: "manageUploadLimits", label: "تعديل حدود الرفع والامتدادات المحظورة" },
@@ -3935,12 +3850,16 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         { key: "manageSiteTerms", label: "تعديل نصوص شروط الاستخدام" },
         { key: "viewAllReports", label: "رؤية جميع الإبلاغات (الإبلاغات العامة)" },
         { key: "deleteAllReports", label: "حذف الإبلاغات لدى الكل" },
-        { key: "managePenalties", label: "فرض / رفع العقوبات على المستخدمين" },
+        { key: "addPenalties", label: "إضافة عقوبات على المستخدمين" },
+        { key: "liftPenalties", label: "رفع العقوبات عن المستخدمين" },
+        { key: "changeAvatars", label: "تغيير صور المستخدمين الآخرين" },
+        { key: "resolveReports", label: "الموافقة على الإبلاغات أو رفضها" },
+        { key: "removeAvatars", label: "إزالة صور المستخدمين" },
+        { key: "bypassUploadLimits", label: "تجاوز حد حجم الرفع" },
         { key: "sendMessages", label: "إرسال الرسائل في قسم المراسلة" }
       ];
 
       const STORAGE_REPORTS_KEY = "vault_reports_v1";
-      const STORAGE_MESSAGES_KEY = "vault_messages_v1";
 
       const GOLDEN_CREATOR_PERMS = [
         { key: "immutableIdentity", label: "ميزة ذهبية: عدم قدرة أي شخص على تعديله أو حذفه أو معاقبته" }
@@ -3956,8 +3875,15 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         { key: "noPreview", label: "منع معاينة الملفات" },
         { key: "noUsersDir", label: "منع تصفح قائمة المستخدمين" },
         { key: "noReplyReports", label: "منع الرد على الإبلاغات" },
+        { key: "noAvatar", label: "منع وضع صورة للحساب" },
+        { key: "noReportUsers", label: "منع الإبلاغ عن المستخدمين" },
+        { key: "noExeUpload", label: "منع رفع الملفات التنفيذية" },
+        { key: "smallUploadOnly", label: "تحديد الرفع بـ 1MB للملف" },
+        { key: "noSearch", label: "منع استخدام البحث" },
+        { key: "noMessage", label: "منع المراسلة" },
         { key: "noViewPublicMessages", label: "منع رؤية الرسائل العامة" },
         { key: "noViewPrivateMessages", label: "منع رؤية الرسائل الخاصة" },
+        { key: "hiddenProfile", label: "إخفاء صفحته من قائمة المستخدمين" },
         { key: "muted", label: "تجميد كامل (قراءة فقط)" }
       ];
 
@@ -3970,7 +3896,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
       function hasPenalty(key, user = state.currentUser) {
         if (!user || isCreatorUser(user)) return false;
         const pen = getUserPenalties(user);
-        return Boolean(pen[key] || (key !== "noViewReports" && key !== "noUsersDir" && key !== "noPreview" && key !== "noViewPublicMessages" && key !== "noViewPrivateMessages" && pen.muted));
+        return Boolean(pen[key] || (key !== "noViewReports" && key !== "noUsersDir" && key !== "noPreview" && key !== "noSearch" && key !== "hiddenProfile" && key !== "noViewPublicMessages" && key !== "noViewPrivateMessages" && pen.muted));
       }
 
       function getReports() {
@@ -3978,21 +3904,114 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         return state.reports;
       }
 
+      /* Reports cloud sync: three-way merge (local / cloud / last synced copy) */
+      const REPORTS_TABLE = "vault_reports";
+      let reportsSyncQueue = Promise.resolve();
+      let reportsSyncWarned = false;
+
+      function reportsCloudOn() {
+        return Boolean(state.sbConfig.enabled && state.sbConfig.url && state.sbConfig.key);
+      }
+
+      function stableJson(v) {
+        if (Array.isArray(v)) return `[${v.map(stableJson).join(",")}]`;
+        if (v && typeof v === "object") return `{${Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + stableJson(v[k])).join(",")}}`;
+        return JSON.stringify(v);
+      }
+
+      function mergeReport(local, remote) {
+        const newer = String(local.resolvedAt || "") >= String(remote.resolvedAt || "") ? local : remote;
+        const replies = new Map();
+        for (const x of [...(remote.replies || []), ...(local.replies || [])]) replies.set(`${x.at}|${x.text}`, x);
+        const out = { ...remote, ...local, status: newer.status };
+        if (newer.resolvedAt) { out.resolvedAt = newer.resolvedAt; out.resolvedBy = newer.resolvedBy; }
+        out.replies = [...replies.values()].sort((a, b) => String(a.at).localeCompare(String(b.at)));
+        out.deletedFor = [...new Set([...(remote.deletedFor || []), ...(local.deletedFor || [])])];
+        return out;
+      }
+
+      async function runReportsSync() {
+        const url = `${sbCleanUrl()}/rest/v1/${REPORTS_TABLE}`;
+        const baseKey = `${STORAGE_REPORTS_KEY}_synced_${sbCleanUrl()}`;
+        const res = await fetch(`${url}?select=id,data&order=id.desc&limit=1000`, { headers: sbHeaders(), cache: "no-store" });
+        if (!res.ok) throw new Error(String(res.status));
+        const rows = await res.json();
+        const complete = rows.length < 1000;
+        const base = safeLocalGet(baseKey, {}) || {};
+        const remote = new Map(rows.map((x) => [x.id, x.data]));
+        const local = new Map(getReports().map((r) => [r.id, r]));
+        const result = [], push = [], drop = [];
+        for (const id of new Set([...local.keys(), ...remote.keys()])) {
+          const l = local.get(id), r = remote.get(id);
+          if (l && !r) {
+            if (base[id] && complete) { delete base[id]; continue; } // deleted elsewhere
+            result.push(l);
+            if (!base[id]) push.push(l);
+          } else if (r && !l) {
+            if (base[id]) drop.push(id); // deleted here
+            else { result.push(r); base[id] = stableJson(r); }
+          } else {
+            const lj = stableJson(l), rj = stableJson(r);
+            if (lj === rj) { result.push(l); base[id] = lj; }
+            else if (lj === base[id]) { result.push(r); base[id] = rj; }
+            else {
+              const m = rj === base[id] ? l : mergeReport(l, r);
+              result.push(m); push.push(m);
+            }
+          }
+        }
+        const changed = stableJson(result) !== stableJson(getReports());
+        state.reports = result;
+        const sent = push.map((r) => [r.id, stableJson(r), JSON.parse(JSON.stringify(r))]);
+        if (changed) { await storeReportsLocally(); renderReports(); }
+        if (sent.length) {
+          const up = await fetch(`${url}?on_conflict=id`, {
+            method: "POST",
+            headers: sbHeaders({ "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" }),
+            body: JSON.stringify(sent.map(([id, , data]) => ({ id, data })))
+          });
+          if (!up.ok) throw new Error(String(up.status));
+          for (const [id, json] of sent) base[id] = json;
+        }
+        for (const id of drop) {
+          const del = await fetch(`${url}?id=eq.${encodeURIComponent(id)}`, { method: "DELETE", headers: sbHeaders() });
+          if (!del.ok) throw new Error(String(del.status));
+          delete base[id];
+        }
+        safeLocalSet(baseKey, base);
+      }
+
+      function syncReports() {
+        if (!reportsCloudOn()) return Promise.resolve(true);
+        const job = reportsSyncQueue.then(runReportsSync).then(() => { reportsSyncWarned = false; return true; }).catch((err) => {
+          if (!reportsSyncWarned) showToast("تعذرت مزامنة الإبلاغات (" + err.message + "). ستُعاد المحاولة تلقائياً.", "warn");
+          reportsSyncWarned = true;
+          return false;
+        });
+        reportsSyncQueue = job;
+        return job;
+      }
+
+      function getDeviceId() {
+        let id = safeLocalGet("vault_device_id", null);
+        if (!id) { id = "dev_" + Math.random().toString(36).slice(2, 10); safeLocalSet("vault_device_id", id); }
+        return id;
+      }
+
+      async function storeReportsLocally() {
+        const savedLocal = safeLocalSet(STORAGE_REPORTS_KEY, state.reports);
+        // Drop a stale copy so the next load reads the newer one from IndexedDB
+        if (!savedLocal) { try { localStorage.removeItem(STORAGE_REPORTS_KEY); } catch (_) {} }
+        const savedIdb = await idbMetaSet(STORAGE_REPORTS_KEY, state.reports);
+        if (!savedLocal && !savedIdb) showToast("تعذر حفظ الإبلاغ: لن يبقى بعد إغلاق الصفحة.", "err");
+        return savedLocal || savedIdb;
+      }
+
       async function saveReports(list) {
         state.reports = Array.isArray(list) ? list : [];
-        safeLocalSet(STORAGE_REPORTS_KEY, state.reports);
-        await idbMetaSet(STORAGE_REPORTS_KEY, state.reports);
-      }
-
-      function getMessages() {
-        if (!Array.isArray(state.messages)) state.messages = [];
-        return state.messages;
-      }
-
-      async function saveMessages(list) {
-        state.messages = Array.isArray(list) ? list : [];
-        safeLocalSet(STORAGE_MESSAGES_KEY, state.messages);
-        await idbMetaSet(STORAGE_MESSAGES_KEY, state.messages);
+        const stored = await storeReportsLocally();
+        const synced = await syncReports();
+        return stored || (reportsCloudOn() && synced);
       }
 
       function getUserPerms(user = state.currentUser) {
@@ -4068,7 +4087,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         listEl.innerHTML = html;
       }
 
-      // Cascading revocation: if grantor loses permKey (or loses grantPerms), revoke it from everyone they granted it to recursively.
+      // Cascading revocation: if grantor loses permKey (or loses addPerms), revoke it from everyone they granted it to recursively.
       function cascadeRevokePermissions(accounts, revokedPairs) {
         const queue = [...revokedPairs]; // { username, permKey }
         const seen = new Set();
@@ -4084,8 +4103,8 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
             if (isTargetCreator(other)) continue;
             if (!other.perms || !other.permGrants) continue;
 
-            if (permKey === "grantPerms") {
-              // Losing grantPerms revokes EVERY permission this user granted to others
+            if (permKey === "addPerms") {
+              // Losing addPerms revokes EVERY permission this user granted to others
               for (const k of Object.keys(other.permGrants)) {
                 if (other.permGrants[k] === username && other.perms[k]) {
                   other.perms[k] = false;
@@ -4114,6 +4133,27 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         if (!accOrUsername) return false;
         if (typeof accOrUsername === "string") return accOrUsername === CREATOR_USERNAME;
         return accOrUsername.role === "creator" || accOrUsername.username === CREATOR_USERNAME;
+      }
+
+      // Old combined permissions become their two halves
+      async function migratePermKeys() {
+        const list = getAccounts();
+        const split = { grantPerms: ["addPerms", "removePerms"], managePenalties: ["addPenalties", "liftPenalties"] };
+        let changed = false;
+        for (const a of list) {
+          for (const [oldKey, newKeys] of Object.entries(split)) {
+            if (!a.perms || !(oldKey in a.perms)) continue;
+            for (const k of newKeys) {
+              if (!a.perms[oldKey]) continue;
+              a.perms[k] = true;
+              if (a.permGrants?.[oldKey]) a.permGrants[k] = a.permGrants[oldKey];
+            }
+            delete a.perms[oldKey];
+            if (a.permGrants) delete a.permGrants[oldKey];
+            changed = true;
+          }
+        }
+        if (changed) await saveAccountsForever(list);
       }
 
       async function ensureCreatorAccount() {
@@ -4158,6 +4198,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           document.getElementById("authCurrentDisplay").textContent = state.currentUser.displayName;
           document.getElementById("authCurrentUser").textContent = `@${state.currentUser.username}`;
           if (avatarEl) avatarEl.textContent = icon;
+          renderMyAvatar();
           if (roleBadge) {
             roleBadge.textContent = creator ? "الصانع — صلاحيات مطلقة" : "مستخدم";
           }
@@ -4195,10 +4236,11 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         renderMultiSessionsList();
         renderMyPermsBox();
         updateUploadAsBanner();
-        renderMessages();
         translateDomTree(document.body, state.lang);
         syncDeleteModeOptions();
         updateDeleteModeHint();
+        renderMessages();
+        renderReports();
       }
 
       function syncDeleteModeOptions() {
@@ -4768,6 +4810,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           safeLocalSet(STORAGE_ACCOUNTS_KEY, idbAccounts);
         }
         await ensureCreatorAccount();
+        await migratePermKeys();
 
         let savedSessions = safeLocalGet(STORAGE_SESSIONS_LIST_KEY, null);
         if (!Array.isArray(savedSessions)) {
@@ -4811,11 +4854,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           savedReports = await idbMetaGet(STORAGE_REPORTS_KEY, []);
         }
         state.reports = Array.isArray(savedReports) ? savedReports : [];
-        let savedMessages = safeLocalGet(STORAGE_MESSAGES_KEY, null);
-        if (!Array.isArray(savedMessages)) {
-          savedMessages = await idbMetaGet(STORAGE_MESSAGES_KEY, []);
-        }
-        state.messages = Array.isArray(savedMessages) ? savedMessages : [];
+        syncReports();
 
         syncSettingsInputs();
 
@@ -4980,7 +5019,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
 
         return `
           <article class="file-card" data-id="${escapeHtml(file.id)}">
-            <div class="file-cover ${isExe ? "exe-clickable" : ""}" ${isExe ? `data-action="exe-inspect" data-id="${escapeHtml(file.id)}" title="اضغط على صورة الملف لعرض التفاصيل"` : ""}>
+            <div class="file-cover ${isExe || canPreview ? "exe-clickable" : ""}" ${isExe ? `data-action="exe-inspect" data-id="${escapeHtml(file.id)}" title="اضغط على صورة الملف لعرض التفاصيل"` : canPreview ? `data-action="preview" data-id="${escapeHtml(file.id)}" title="اضغط على صورة الملف لمعاينته"` : ""}>
               <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(file.name)}" loading="lazy" />
               <div class="cover-top-badges">
                 <span class="cover-ext-tag">.${escapeHtml(ext)}</span>
@@ -5005,11 +5044,10 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
               ${file.description ? `<div class="file-desc">${escapeHtml(file.description)}</div>` : ""}
               ${file.terms && file.terms.trim() ? `<div class="file-info-row" style="color:var(--amber-light);"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> يتضمن شروط استخدام</div>` : ""}
               <div class="file-actions">
-                ${canPreview ? `<button type="button" class="btn btn-sm" data-action="preview" data-id="${escapeHtml(file.id)}">معاينة</button>` : ""}
                 ${file.terms && file.terms.trim()
                   ? `<button type="button" class="btn btn-primary btn-sm" data-action="download-terms" data-id="${escapeHtml(file.id)}" title="يتطلب الموافقة على شروط الملف">تحميل</button>`
                   : `<a class="btn btn-primary btn-sm" href="${escapeHtml(file.dataUrl || "#")}" download="${escapeHtml(sanitizeFileName(file.name))}">تحميل</a>`}
-                <button type="button" class="btn btn-sm" data-action="report-file" data-id="${escapeHtml(file.id)}" title="إبلاغ عن هذا الملف" style="padding:5px 7px;"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></button>
+                <button type="button" class="btn btn-sm" data-action="report-file" data-id="${escapeHtml(file.id)}" title="إبلاغ عن هذا الملف"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></button>
                 ${showDelete ? `
                   <button type="button" class="btn btn-danger btn-sm btn-icon-del" data-action="delete" data-id="${escapeHtml(file.id)}" title="حذف الملف">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
@@ -5200,6 +5238,170 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         }
       }
 
+      function avatarImg(src) {
+        return `<img src="${escapeHtml(src)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:12px;" />`;
+      }
+
+      function renderMyAvatar() {
+        const acc = state.currentUser && getAccounts().find((a) => a.username === state.currentUser.username);
+        const src = acc?.avatar || "";
+        const preview = document.getElementById("myAvatarPreview");
+        if (preview) preview.innerHTML = src ? avatarImg(src) : "";
+        const big = document.getElementById("authCurrentAvatar");
+        if (big && src) big.innerHTML = `<div style="width:72px;height:72px;margin:auto;">${avatarImg(src)}</div>`;
+      }
+
+      async function setAvatar(username, dataUrl) {
+        const list = getAccounts();
+        const acc = list.find((a) => a.username === username);
+        if (!acc) return;
+        acc.avatar = dataUrl;
+        await saveAccountsForever(list);
+        updateAuthUI();
+        renderAll();
+      }
+
+      // Crop to a centered square and shrink so it fits in browser storage
+      async function fileToAvatar(file) {
+        const bmp = await createImageBitmap(file);
+        const side = Math.min(bmp.width, bmp.height);
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = 160;
+        canvas.getContext("2d").drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, 160, 160);
+        return canvas.toDataURL("image/jpeg", 0.85);
+      }
+
+      function canChangeAvatar() {
+        if (!state.currentUser) { showToast("سجّل الدخول أولاً.", "warn"); return false; }
+        if (hasPenalty("noAvatar") || hasPenalty("noEditSelf")) { showToast("حسابك معاقَب: ممنوع تغيير الصورة.", "err"); return false; }
+        return true;
+      }
+
+      /* Direct messages */
+      const STORAGE_MESSAGES_KEY = "vault_messages_v1";
+      const STORAGE_READ_KEY = "vault_messages_read";
+      let messagesBusy = false;
+
+      function getMessages() { return safeLocalGet(STORAGE_MESSAGES_KEY, []) || []; }
+
+      function isPublicMsg(m) {
+        return m && (m.scope === "public" || m.to === "*");
+      }
+
+      function renderMessages() {
+        const me = state.currentUser?.username || "";
+        const tab = state.msgTab === "private" ? "private" : "public";
+        const allMsgs = getMessages().sort((a, b) => String(a.at).localeCompare(String(b.at)));
+        const publicMsgs = allMsgs.filter(isPublicMsg);
+        const privateMsgs = me ? allMsgs.filter((m) => !isPublicMsg(m) && (m.from === me || m.to === me)) : [];
+
+        const blockPublic = hasPenalty("noViewPublicMessages");
+        const blockPrivate = hasPenalty("noViewPrivateMessages");
+        const canSend = Boolean(state.currentUser) && hasPerm("sendMessages") && !hasPenalty("noMessage");
+
+        document.querySelectorAll("#msgTabs [data-msgtab]").forEach((btn) => {
+          btn.classList.toggle("btn-primary", btn.dataset.msgtab === tab);
+        });
+        const privCtrl = document.getElementById("msgPrivateControls");
+        if (privCtrl) privCtrl.style.display = (tab === "private" && !blockPrivate && me) ? "block" : "none";
+
+        const formEl = document.getElementById("msgForm");
+        const noticeEl = document.getElementById("msgReadonlyNotice");
+        if (formEl) formEl.style.display = (canSend && !(tab === "public" && blockPublic) && !(tab === "private" && blockPrivate)) ? "flex" : "none";
+        if (noticeEl) {
+          if (!state.currentUser) {
+            noticeEl.style.display = "block";
+            noticeEl.textContent = "وضع القراءة فقط: إرسال الرسائل محصور على من يمتلك صلاحية الإرسال.";
+          } else if (hasPenalty("noMessage")) {
+            noticeEl.style.display = "block";
+            noticeEl.textContent = "حسابك معاقَب: ممنوع المراسلة (عرض فقط).";
+          } else if (!hasPerm("sendMessages")) {
+            noticeEl.style.display = "block";
+            noticeEl.textContent = "وضع القراءة فقط: لا تملك صلاحية إرسال الرسائل.";
+          } else {
+            noticeEl.style.display = "none";
+          }
+        }
+
+        const peerOf = (m) => (m.from === me ? m.to : m.from);
+        const peer = normalizeUsername(document.getElementById("msgPeer").value);
+        const read = safeLocalGet(STORAGE_READ_KEY, {}) || {};
+        if (state.view === "messages" && tab === "private" && me && peer && !blockPrivate) {
+          const last = privateMsgs.filter((m) => peerOf(m) === peer).pop();
+          if (last) { read[`${me}|${peer}`] = last.at; safeLocalSet(STORAGE_READ_KEY, read); }
+        }
+        const unread = (me && !blockPrivate) ? privateMsgs.filter((m) => m.to === me && m.at > (read[`${me}|${m.from}`] || "")) : [];
+        document.getElementById("navCountMessages").textContent = unread.length;
+        document.getElementById("msgPeerList").innerHTML = getAccounts().filter((a) => a.username !== me)
+          .map((a) => `<option value="${escapeHtml(a.username)}">${escapeHtml(a.displayName)}</option>`).join("");
+        document.getElementById("msgChats").innerHTML = [...new Set(privateMsgs.map(peerOf))].map((u) => {
+          const n = unread.filter((m) => m.from === u).length;
+          return `<button type="button" class="btn btn-sm ${u === peer ? "btn-primary" : ""}" data-peer="${escapeHtml(u)}" data-no-i18n>@${escapeHtml(u)}${n ? ` (${n})` : ""}</button>`;
+        }).join("");
+
+        const thread = document.getElementById("msgThread");
+        let html = "";
+        if (tab === "public") {
+          if (blockPublic) {
+            html = `<div style="color:#fca5a5;padding:10px;">حسابك معاقَب: ممنوع رؤية الرسائل العامة.</div>`;
+          } else if (!publicMsgs.length) {
+            html = `<div style="color:var(--muted);padding:10px;">لا توجد رسائل عامة حالياً.</div>`;
+          } else {
+            html = publicMsgs.map((m) => `<div class="msg public-msg ${me && m.from === me ? "mine" : ""}" data-no-i18n><small style="color:var(--amber-light);font-weight:700;">@${escapeHtml(m.from)}</small>${escapeHtml(m.text)}<small>${escapeHtml(formatDateAr(m.at))}${m.sent || !reportsCloudOn() ? "" : " (لم تُرسل بعد)"}</small></div>`).join("");
+          }
+        } else {
+          if (!me) {
+            html = `<div style="color:var(--muted);padding:10px;">سجّل الدخول لعرض الرسائل الخاصة.</div>`;
+          } else if (blockPrivate) {
+            html = `<div style="color:#fca5a5;padding:10px;">حسابك معاقَب: ممنوع رؤية الرسائل الخاصة.</div>`;
+          } else if (!peer) {
+            html = `<div style="color:var(--muted);padding:10px;">اختر مستخدماً لبدء المحادثة الخاصة.</div>`;
+          } else {
+            const shown = privateMsgs.filter((m) => peerOf(m) === peer);
+            html = shown.length
+              ? shown.map((m) => `<div class="msg ${m.from === me ? "mine" : ""}" data-no-i18n><small style="color:var(--amber-light);font-weight:700;">@${escapeHtml(m.from)}</small>${escapeHtml(m.text)}<small>${escapeHtml(formatDateAr(m.at))}${m.sent || !reportsCloudOn() ? "" : " (لم تُرسل بعد)"}</small></div>`).join("")
+              : `<div style="color:var(--muted);padding:10px;">لا توجد رسائل خاصة مع @${escapeHtml(peer)} بعد.</div>`;
+          }
+        }
+        if (thread.innerHTML !== html) { thread.innerHTML = html; thread.scrollTop = thread.scrollHeight; }
+      }
+
+      async function syncMessages() {
+        if (!reportsCloudOn() || messagesBusy) return;
+        messagesBusy = true;
+        try {
+          const url = `${sbCleanUrl()}/rest/v1/vault_messages`;
+          const pending = state.currentUser ? getMessages().filter((m) => !m.sent) : [];
+          if (pending.length) {
+            const up = await fetch(`${url}?on_conflict=id`, {
+              method: "POST",
+              headers: sbHeaders({ "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" }),
+              body: JSON.stringify(pending.map((m) => ({ id: m.id, sender: m.from, recipient: m.to, data: { ...m, sent: true } })))
+            });
+            if (!up.ok) throw new Error(String(up.status));
+          }
+          let query;
+          if (state.currentUser) {
+            const me = encodeURIComponent(state.currentUser.username);
+            query = `${url}?select=data&or=(sender.eq.${me},recipient.eq.${me},recipient.eq.*)&order=id.desc&limit=500`;
+          } else {
+            query = `${url}?select=data&recipient=eq.*&order=id.desc&limit=500`;
+          }
+          const res = await fetch(query, { headers: sbHeaders(), cache: "no-store" });
+          if (!res.ok) throw new Error(String(res.status));
+          const rows = await res.json();
+          const all = new Map(getMessages().map((m) => [m.id, m]));
+          for (const m of pending) if (all.has(m.id)) all.get(m.id).sent = true;
+          for (const x of rows) all.set(x.data.id, x.data);
+          safeLocalSet(STORAGE_MESSAGES_KEY, [...all.values()]);
+          renderMessages();
+        } catch (err) {
+          console.warn("messages sync failed", err);
+        } finally {
+          messagesBusy = false;
+        }
+      }
+
       function renderUsers() {
         const accounts = getAccounts();
         const navCnt = document.getElementById("navCountUsers");
@@ -5220,7 +5422,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           if (isTargetCreator(acc)) return true;
           if (state.currentUser && acc.username === state.currentUser.username) return true;
           if (canSeeHidden) return true;
-          return acc.isPublic !== false;
+          return acc.isPublic !== false && !acc.penalties?.hiddenProfile;
         }).filter((acc) => {
           if (!state.usersQuery || !state.usersQuery.trim()) return true;
           const uq = state.usersQuery.trim().toLowerCase().replace(/^@/, "");
@@ -5238,7 +5440,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
             <article class="panel-card" style="margin-bottom:0;cursor:pointer;display:flex;flex-direction:column;gap:8px;border-color:${isCr ? "var(--border-strong)" : "var(--border)"};" data-action="view-user" data-username="${escapeHtml(acc.username)}">
               <div style="display:flex;align-items:center;gap:10px;">
                 <div style="width:42px;height:42px;border-radius:12px;background:var(--grad-soft);border:1px solid var(--border-strong);display:flex;align-items:center;justify-content:center;font-size:1.25rem;flex-shrink:0;">
-                  ${isCr ? '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18l2-11 5 4 3-6 3 6 5-4 2 11H2z"/><path d="M4 21h16"/></svg>' : '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'}
+                  ${acc.avatar ? avatarImg(acc.avatar) : isCr ? '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18l2-11 5 4 3-6 3 6 5-4 2 11H2z"/><path d="M4 21h16"/></svg>' : '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'}
                 </div>
                 <div style="min-width:0;">
                   <div data-no-i18n style="font-weight:800;font-size:0.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(acc.displayName)}</div>
@@ -5264,7 +5466,8 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
                 if (p.impersonateUsers) tags.push("دخول لحسابات");
                 if (p.uploadAsUsers) tags.push("رفع بالنيابة");
                 if (p.editUsers) tags.push("تعديل مستخدمين");
-                if (p.grantPerms) tags.push("إعطاء صلاحيات");
+                if (p.addPerms) tags.push("إضافة صلاحيات");
+                if (p.removePerms) tags.push("إزالة صلاحيات");
                 return `${penHtml}` + (tags.length
                   ? `<div style="font-size:0.68rem;color:#86efac;margin-top:auto;">صلاحيات: ${escapeHtml(tags.join(" • "))}</div>`
                   : (amCreator ? `<div style="font-size:0.7rem;color:var(--amber-light);margin-top:auto;">اضغط للتعديل / منح الصلاحيات</div>` : ""))
@@ -5282,7 +5485,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         if (!acc) return;
         const isCr = isTargetCreator(acc);
         const amCreator = isCreatorUser();
-        const canGrant = amCreator || (!isCr && hasPerm("grantPerms") && acc.username !== state.currentUser?.username);
+        const canGrant = amCreator || (!isCr && (hasPerm("addPerms") || hasPerm("removePerms")) && acc.username !== state.currentUser?.username);
         const canEdit = amCreator || (!isCr && (hasPerm("editUsers") || canGrant));
         const myPerms = getUserPerms();
         const canDelete = !isCr && hasPerm("deleteUsers");
@@ -5324,11 +5527,11 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
                   </div>
                   <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(190px, 1fr));gap:8px;font-size:0.8rem;">
                     ${PERM_DEFS.map((d) => {
-                      const canToggleThis = amCreator || Boolean(myPerms[d.key]);
+                      const canToggleThis = amCreator || (Boolean(myPerms[d.key]) && hasPerm(p[d.key] ? "removePerms" : "addPerms"));
                       const grantedBy = (acc.permGrants && acc.permGrants[d.key]) || "";
                       const byNote = grantedBy && p[d.key] ? ` <span style="font-size:0.68rem;color:var(--dim);">(من @${escapeHtml(grantedBy)})</span>` : "";
                       if (!canToggleThis) {
-                        return `<label style="display:flex;align-items:center;gap:7px;opacity:0.42;cursor:not-allowed;" title="لا تملك هذه الصلاحية لمنحها">
+                        return `<label style="display:flex;align-items:center;gap:7px;opacity:0.42;cursor:not-allowed;" title="لا تملك صلاحية تغيير هذا الخيار">
                           <input type="checkbox" disabled ${p[d.key] ? "checked" : ""} />
                           <span>${escapeHtml(d.label)}${byNote}</span>
                         </label>`;
@@ -5349,6 +5552,9 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         ` : "";
 
         body.innerHTML = `
+          ${acc.avatar ? `<div style="width:96px;height:96px;margin:0 auto 12px;">${avatarImg(acc.avatar)}</div>` : ""}
+          ${acc.avatar && !isCr && (isCreatorUser() || hasPerm("removeAvatars")) ? `<button type="button" class="btn btn-danger btn-sm" id="removeAvatarAdminBtn" style="margin-bottom:12px;">إزالة صورة المستخدم</button>` : ""}
+          ${!isCr && acc.username !== state.currentUser?.username && (isCreatorUser() || hasPerm("changeAvatars")) ? `<label class="btn btn-sm" style="cursor:pointer;margin-bottom:12px;">تغيير صورة المستخدم<input type="file" id="changeAvatarAdminInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden /></label>` : ""}
           <table class="meta-table" style="margin-bottom:16px;">
             <tbody>
               <tr><td>الاسم الظاهر</td><td>${escapeHtml(acc.displayName)}</td></tr>
@@ -5438,7 +5644,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
             }
 
             let totalCascaded = 0;
-            const actorCanGrant = isCreatorUser() || (hasPerm("grantPerms") && target.username !== state.currentUser?.username);
+            const actorCanGrant = isCreatorUser() || ((hasPerm("addPerms") || hasPerm("removePerms")) && target.username !== state.currentUser?.username);
             if (actorCanGrant && !isTargetCreator(target)) {
               const actorPerms = getUserPerms();
               target.perms = target.perms || {};
@@ -5452,10 +5658,10 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
                 if (!isCreatorUser() && !actorPerms[d.key]) continue;
                 const had = Boolean(target.perms[d.key]);
                 const nowHas = Boolean(chk.checked);
-                if (nowHas && !had) {
+                if (nowHas && !had && hasPerm("addPerms")) {
                   target.perms[d.key] = true;
                   target.permGrants[d.key] = state.currentUser.username;
-                } else if (!nowHas && had) {
+                } else if (!nowHas && had && hasPerm("removePerms")) {
                   target.perms[d.key] = false;
                   delete target.permGrants[d.key];
                   revokedPairs.push({ username: target.username, permKey: d.key });
@@ -5478,6 +5684,22 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
                 }
               }
             }
+
+            // Keep reports linked to the renamed account
+            const reports = getReports();
+            for (const r of reports) {
+              if (r.reporterUsername === oldUname) { r.reporterUsername = newUsername; r.reporterDisplay = target.displayName; }
+              if (r.targetUser === oldUname) r.targetUser = newUsername;
+              if (r.resolvedBy === oldUname) r.resolvedBy = newUsername;
+              if (Array.isArray(r.deletedFor)) r.deletedFor = r.deletedFor.map((u) => u === oldUname ? newUsername : u);
+              for (const x of r.replies || []) {
+                if (x.by === oldUname) { x.by = newUsername; x.byDisplay = target.displayName; }
+              }
+            }
+            await saveReports(reports);
+            safeLocalSet(STORAGE_MESSAGES_KEY, getMessages().map((m) => (m.from === oldUname || m.to === oldUname)
+              ? { ...m, from: m.from === oldUname ? newUsername : m.from, to: m.to === oldUname ? newUsername : m.to, sent: false }
+              : m));
 
             // Update active session if editing self
             if (state.currentUser && state.currentUser.username === oldUname) {
@@ -5504,7 +5726,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           repWrap.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;";
           const repBtn = document.createElement("button");
           repBtn.type = "button";
-          repBtn.className = "btn btn-sm";
+          repBtn.className = "btn btn-sm btn-report";
           repBtn.innerHTML = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> <span>إبلاغ عن المستخدم</span>';
           repBtn.addEventListener("click", () => {
             closeModal("userProfileModal");
@@ -5519,7 +5741,9 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           }
           profBodyEl.appendChild(repWrap);
 
-          const canManagePen = (isCreatorUser() || hasPerm("managePenalties")) && !isTargetCreator(acc);
+          const canImposePen = isCreatorUser() || hasPerm("addPenalties");
+        const canLiftPen = isCreatorUser() || hasPerm("liftPenalties");
+        const canManagePen = (canImposePen || canLiftPen) && !isTargetCreator(acc) && (isCreatorUser() || acc.username !== state.currentUser?.username);
           if (canManagePen) {
             const penBox = document.createElement("div");
             penBox.style.cssText = "margin-top:14px;padding:12px;border:1px solid rgba(239,68,68,0.4);border-radius:12px;background:rgba(239,68,68,0.06);";
@@ -5528,23 +5752,67 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
               `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;">` +
               PENALTY_DEFS.map((pd) => `<label style="display:flex;align-items:center;gap:6px;font-size:0.8rem;cursor:pointer;"><input type="checkbox" class="pen-check" data-pen="${escapeHtml(pd.key)}" ${curPen[pd.key] ? "checked" : ""} /> <span>${escapeHtml(pd.label)}</span></label>`).join("") +
               `</div>` +
-              `<button type="button" class="btn btn-danger btn-sm" id="savePenaltiesBtn" style="margin-top:10px;">حفظ العقوبات</button>`;
+              `<div style="margin-top:8px;font-size:0.72rem;color:var(--muted);">تُحفظ التغييرات تلقائياً.</div>`;
             profBodyEl.appendChild(penBox);
-            penBox.querySelector("#savePenaltiesBtn").addEventListener("click", async () => {
-              const list = getAccounts();
-              const target = list.find((a) => a.username === acc.username);
-              if (!target || isTargetCreator(target)) return;
-              target.penalties = {};
-              penBox.querySelectorAll(".pen-check").forEach((chk) => {
-                if (chk.checked) target.penalties[chk.dataset.pen] = true;
-              });
-              await saveAccountsForever(list);
-              renderAll();
-              openUserProfileModal(target.username);
-              showToast(`تم تحديث عقوبات @${target.username}.`, "ok");
-            });
+          penBox.querySelectorAll(".pen-check").forEach((c) => { c.disabled = c.checked ? !canLiftPen : !canImposePen; });
+            penBox.addEventListener("change", async (e) => {
+            const chk = e.target.closest(".pen-check");
+            if (!chk) return;
+            const list = getAccounts();
+            const target = list.find((a) => a.username === acc.username);
+            const allowed = isCreatorUser() || hasPerm(chk.checked ? "addPenalties" : "liftPenalties");
+            if (!target || isTargetCreator(target) || !allowed) { chk.checked = !chk.checked; return; }
+            target.penalties = target.penalties || {};
+            if (chk.checked) target.penalties[chk.dataset.pen] = true;
+            else delete target.penalties[chk.dataset.pen];
+            chk.disabled = chk.checked ? !canLiftPen : !canImposePen;
+            await saveAccountsForever(list);
+            renderAll();
+            showToast(`تم تحديث عقوبات @${target.username}.`, "ok");
+          });
           }
         }
+
+        document.getElementById("adminEditUserForm")?.addEventListener("change", async (e) => {
+          const chk = e.target.closest("[data-perm-key]");
+          if (!chk) return;
+          const key = chk.dataset.permKey;
+          const list = getAccounts();
+          const target = list.find((a) => a.username === acc.username);
+          const allowed = isCreatorUser() || (acc.username !== state.currentUser?.username && Boolean(getUserPerms()[key]) && hasPerm(chk.checked ? "addPerms" : "removePerms"));
+          if (!target || isTargetCreator(target) || !allowed) { chk.checked = !chk.checked; return; }
+          target.perms = target.perms || {};
+          target.permGrants = target.permGrants || {};
+          let cascaded = 0;
+          if (chk.checked) {
+            target.perms[key] = true;
+            target.permGrants[key] = state.currentUser.username;
+          } else {
+            target.perms[key] = false;
+            delete target.permGrants[key];
+            cascaded = cascadeRevokePermissions(list, [{ username: target.username, permKey: key }]);
+          }
+          chk.disabled = !isCreatorUser() && !hasPerm(chk.checked ? "removePerms" : "addPerms");
+          await saveAccountsForever(list);
+          renderAll();
+          showToast(cascaded ? `تم حفظ الصلاحية، وسُحبت ${cascaded} صلاحية متفرعة.` : "تم حفظ الصلاحية.", "ok");
+        });
+        document.getElementById("changeAvatarAdminInput")?.addEventListener("change", async (e) => {
+          const file = e.target.files[0];
+          if (!file || isTargetCreator(acc) || !(isCreatorUser() || hasPerm("changeAvatars"))) return;
+          try {
+            await setAvatar(acc.username, await fileToAvatar(file));
+            openUserProfileModal(acc.username);
+            showToast("تم تغيير صورة المستخدم.", "ok");
+          } catch (_) {
+            showToast("تعذر قراءة الصورة.", "err");
+          }
+        });
+        document.getElementById("removeAvatarAdminBtn")?.addEventListener("click", async () => {
+          if (!(isCreatorUser() || hasPerm("removeAvatars"))) return;
+          await setAvatar(acc.username, "");
+          openUserProfileModal(acc.username);
+        });
 
         const qLoginForm = document.getElementById("quickProfileLoginForm");
         if (qLoginForm) {
@@ -5618,11 +5886,11 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
       function getVisibleReportsForTab(tab) {
         const me = state.currentUser ? state.currentUser.username : "guest";
         const all = getReports().filter((r) => !(Array.isArray(r.deletedFor) && r.deletedFor.includes(me)));
-        const canAll = isCreatorUser() || hasPerm("viewAllReports");
+        const canAll = isCreatorUser() || hasPerm("viewAllReports") || hasPerm("resolveReports");
         let list = [];
         if (tab === "all" && canAll) list = all;
         else if (tab === "against") list = all.filter((r) => state.currentUser && r.targetUser === state.currentUser.username);
-        else list = all.filter((r) => r.reporterUsername === me);
+        else list = all.filter((r) => r.reporterUsername === me && (state.currentUser || !r.deviceId || r.deviceId === getDeviceId()));
         const q = (state.reportsQuery || "").trim().toLowerCase();
         if (q) {
           list = list.filter((r) =>
@@ -5639,7 +5907,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
       function renderReports() {
         const badge = document.getElementById("navCountReports");
         const allBtn = document.getElementById("reportTabAllBtn");
-        const canAll = isCreatorUser() || hasPerm("viewAllReports");
+        const canAll = isCreatorUser() || hasPerm("viewAllReports") || hasPerm("resolveReports");
         if (allBtn) allBtn.style.display = canAll ? "inline-flex" : "none";
         if (state.reportsTab === "all" && !canAll) state.reportsTab = "mine";
 
@@ -5666,7 +5934,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         }
 
         const canDeleteAll = isCreatorUser() || hasPerm("deleteAllReports");
-        const canModerate = state.reportsTab === "against" || state.reportsTab === "all";
+        const canModerate = state.reportsTab === "against" || (state.reportsTab === "all" && (isCreatorUser() || hasPerm("resolveReports")));
         const statusLabel = (s) => s === "approved" ? "تم الإصلاح (موافقة)" : (s === "rejected" ? "لم يتم الإصلاح (رفض)" : "قيد المراجعة");
 
         container.innerHTML = list.map((r) => {
@@ -5678,15 +5946,15 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
             <article class="report-card status-${escapeHtml(r.status || "pending")}">
               <div class="report-card-head">
                 <div>
-                  <strong style="font-size:0.95rem;">${escapeHtml(r.subject || "إبلاغ")}</strong>
+                  <strong data-no-i18n style="font-size:0.95rem;">${escapeHtml(r.subject || "إبلاغ")}</strong>
                   <div style="font-size:0.75rem;color:var(--muted);margin-top:2px;">
                     من: <span data-no-i18n>${escapeHtml(r.reporterDisplay || r.reporterUsername)}</span> • ${targetInfo} • ${escapeHtml(formatDateAr(r.createdAt))}
                   </div>
                 </div>
                 <span class="report-status-pill ${escapeHtml(r.status || "pending")}">${statusLabel(r.status)}</span>
               </div>
-              <div class="report-msg-box">${escapeHtml(r.message || "")}</div>
-              ${replies.length ? `<div class="report-replies">${replies.map((rep) => `<div class="report-reply-item"><strong data-no-i18n>${escapeHtml(rep.byDisplay || rep.by)}:</strong> ${escapeHtml(rep.text)}</div>`).join("")}</div>` : ""}
+              <div class="report-msg-box" data-no-i18n>${escapeHtml(r.message || "")}</div>
+              ${replies.length ? `<div class="report-replies">${replies.map((rep) => `<div class="report-reply-item"><strong data-no-i18n>${escapeHtml(rep.byDisplay || rep.by)}:</strong> <span data-no-i18n>${escapeHtml(rep.text)}</span></div>`).join("")}</div>` : ""}
               <div class="report-actions">
                 ${canModerate ? `
                   <button type="button" class="btn btn-sm" style="background:var(--ok-soft);border-color:rgba(34,197,94,0.45);color:#86efac;" data-raction="approve" data-rid="${escapeHtml(r.id)}"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> <span>موافقة (تم الإصلاح)</span></button>
@@ -5710,6 +5978,11 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         if (action === "approve" || action === "reject") {
           if (hasPenalty("noReplyReports")) {
             showToast("حسابك معاقَب: ممنوع الرد على الإبلاغات.", "err");
+            return;
+          }
+          const isTarget = Boolean(state.currentUser) && r.targetUser === state.currentUser.username;
+          if (!isTarget && !(isCreatorUser() || hasPerm("resolveReports"))) {
+            showToast("لا تملك صلاحية البت في هذا الإبلاغ.", "err");
             return;
           }
           r.status = action === "approve" ? "approved" : "rejected";
@@ -5743,125 +6016,6 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         }
       }
 
-      function populateMessageRecipients() {
-        const sel = document.getElementById("msgRecipientSelect");
-        if (!sel) return;
-        const accs = getAccounts();
-        const prev = sel.value;
-        if (!accs.length) {
-          sel.innerHTML = `<option value="">لا يوجد مستخدمون مسجلون حالياً.</option>`;
-          return;
-        }
-        sel.innerHTML = accs.map((a) => `<option value="${escapeHtml(a.username)}">${escapeHtml(a.displayName)} (@${escapeHtml(a.username)})</option>`).join("");
-        if (prev && accs.some((a) => a.username === prev)) sel.value = prev;
-      }
-
-      function renderMessages() {
-        const badge = document.getElementById("navCountMessages");
-        const permBadge = document.getElementById("msgPermissionBadge");
-        const readonlyNotice = document.getElementById("msgReadonlyNotice");
-        const composeForm = document.getElementById("messageComposeForm");
-        const composeHeading = document.getElementById("msgComposeHeading");
-        const recipWrap = document.getElementById("msgRecipientWrap");
-        const container = document.getElementById("messagesListContainer");
-
-        const me = state.currentUser ? state.currentUser.username : "";
-        const canSend = Boolean(state.currentUser && hasPerm("sendMessages") && !hasPenalty("muted"));
-        const hidePublic = hasPenalty("noViewPublicMessages");
-        const hidePrivate = hasPenalty("noViewPrivateMessages");
-
-        const all = getMessages();
-        const visiblePublicCount = hidePublic ? 0 : all.filter((m) => m.scope === "public").length;
-        const visiblePrivateCount = (hidePrivate || !me) ? 0 : all.filter((m) => m.scope === "private" && (m.fromUser === me || m.toUser === me)).length;
-        if (badge) badge.textContent = visiblePublicCount + visiblePrivateCount;
-
-        document.querySelectorAll("#messageTabs [data-mtab]").forEach((btn) => {
-          btn.classList.toggle("btn-primary", btn.dataset.mtab === state.messagesTab);
-        });
-
-        if (permBadge) permBadge.textContent = canSend ? "مسموح بالإرسال" : "عرض فقط";
-        if (readonlyNotice) readonlyNotice.style.display = canSend ? "none" : "flex";
-        if (composeForm) {
-          composeForm.style.display = canSend ? "flex" : "none";
-          if (state.messagesTab === "private") {
-            if (composeHeading) composeHeading.textContent = "إرسال رسالة خاصة لمستخدم";
-            if (recipWrap) recipWrap.style.display = "block";
-            populateMessageRecipients();
-          } else {
-            if (composeHeading) composeHeading.textContent = "إرسال رسالة عامة للجميع";
-            if (recipWrap) recipWrap.style.display = "none";
-          }
-        }
-
-        if (!container) return;
-
-        if (state.messagesTab === "public" && hidePublic) {
-          container.innerHTML = `<div class="empty-state"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg> حسابك معاقَب: ممنوع رؤية الرسائل العامة.</div>`;
-          translateDomTree(document.getElementById("view-messages"), state.lang);
-          return;
-        }
-        if (state.messagesTab === "private" && hidePrivate) {
-          container.innerHTML = `<div class="empty-state"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg> حسابك معاقَب: ممنوع رؤية الرسائل الخاصة.</div>`;
-          translateDomTree(document.getElementById("view-messages"), state.lang);
-          return;
-        }
-        if (state.messagesTab === "private" && !me) {
-          container.innerHTML = `<div class="empty-state">سجّل الدخول لعرض الرسائل الخاصة بك.</div>`;
-          translateDomTree(document.getElementById("view-messages"), state.lang);
-          return;
-        }
-
-        let list = all.filter((m) => {
-          if (state.messagesTab === "private") {
-            return m.scope === "private" && (m.fromUser === me || m.toUser === me);
-          }
-          return m.scope === "public";
-        });
-
-        const q = (state.messagesQuery || "").trim().toLowerCase();
-        if (q) {
-          list = list.filter((m) =>
-            (m.text || "").toLowerCase().includes(q) ||
-            (m.fromDisplay || "").toLowerCase().includes(q) ||
-            (m.fromUser || "").toLowerCase().includes(q) ||
-            (m.toDisplay || "").toLowerCase().includes(q) ||
-            (m.toUser || "").toLowerCase().includes(q)
-          );
-        }
-
-        list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-
-        if (!list.length) {
-          container.innerHTML = `<div class="empty-state">${state.messagesTab === "private" ? "لا توجد رسائل خاصة لك حالياً." : "لا توجد رسائل عامة حالياً."}</div>`;
-          translateDomTree(document.getElementById("view-messages"), state.lang);
-          return;
-        }
-
-        container.innerHTML = list.map((m) => {
-          const isPrivate = m.scope === "private";
-          const canDelete = isCreatorUser() || (me && m.fromUser === me);
-          const toHtml = isPrivate
-            ? ` • <span>إلى:</span> <strong data-no-i18n>${escapeHtml(m.toDisplay || m.toUser)}</strong> <span data-no-i18n style="font-family:var(--mono);color:var(--amber-light);">(@${escapeHtml(m.toUser)})</span>`
-            : "";
-          return `
-            <article class="msg-card ${isPrivate ? "private-msg" : ""}">
-              <div class="msg-card-head">
-                <div>
-                  <span class="hint-code" style="margin-inline-end:6px;">${isPrivate ? "خاصة" : "عامة"}</span>
-                  <span>من:</span> <strong data-no-i18n>${escapeHtml(m.fromDisplay || m.fromUser)}</strong> <span data-no-i18n style="font-family:var(--mono);color:var(--amber-light);">(@${escapeHtml(m.fromUser)})</span>${toHtml}
-                </div>
-                <div style="display:flex;align-items:center;gap:8px;">
-                  <span>${escapeHtml(formatDateAr(m.createdAt))}</span>
-                  ${canDelete ? `<button type="button" class="btn btn-danger btn-sm" data-maction="delete-msg" data-mid="${escapeHtml(m.id)}" title="حذف الرسالة" style="padding:3px 7px;font-size:0.7rem;">×</button>` : ""}
-                </div>
-              </div>
-              <div class="msg-body" data-no-i18n>${escapeHtml(m.text || "")}</div>
-            </article>
-          `;
-        }).join("");
-        translateDomTree(document.getElementById("view-messages"), state.lang);
-      }
-
       function renderAll() {
         document.getElementById("navCountDiscover").textContent = state.files.length;
         document.getElementById("navCountExts").textContent = getExtCounts(state.files).length;
@@ -5870,7 +6024,6 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         renderVault();
         renderUsers();
         renderReports();
-        renderMessages();
         translateDomTree(document.body, state.lang);
         requestAnimationFrame(applyAllSnakeGrids);
       }
@@ -5886,7 +6039,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         profile: "تعديل البيانات الشخصية",
         users: "قائمة المستخدمين",
         reports: "قائمة الإبلاغات",
-        messages: "قسم المراسلة والإرسال",
+        messages: "المراسلة",
         settings: "إعدادات السحابة والأمان"
       };
 
@@ -5896,11 +6049,18 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           showToast("حسابك معاقَب: ممنوع رؤية الإبلاغات.", "err");
           return;
         }
+        if (viewName === "search" && hasPenalty("noSearch")) {
+          showToast("حسابك معاقَب: ممنوع استخدام البحث.", "err");
+          return;
+        }
         if (viewName === "users" && hasPenalty("noUsersDir")) {
           showToast("حسابك معاقَب: ممنوع تصفح قائمة المستخدمين.", "err");
           return;
         }
         state.view = viewName;
+        if (viewName === "messages") setTimeout(renderMessages, 0);
+        if (viewName === "reports") { renderReports(); syncReports(); }
+        if (viewName === "messages") syncMessages();
 
         document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
         const targetView = document.getElementById(`view-${viewName}`);
@@ -6196,7 +6356,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
       function handleSelectedUploadFile(file) {
         if (!file) return;
         const maxBytes = (Number(state.security.maxSizeMb) || 25) * 1024 * 1024;
-        if (file.size > maxBytes) {
+        if (file.size > maxBytes && !hasPerm("bypassUploadLimits")) {
           showToast(`حجم الملف يتجاوز الحد المسموح (${state.security.maxSizeMb} MB).`, "err");
           return;
         }
@@ -6275,7 +6435,15 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         }
 
         const maxBytes = (Number(state.security.maxSizeMb) || 25) * 1024 * 1024;
-        if (file.size > maxBytes) {
+        if (hasPenalty("noExeUpload") && /\.(exe|msi|bat|cmd|com|scr|ps1|vbs|ahk|jar|apk)$/i.test(file.name)) {
+            showToast("حسابك معاقَب: ممنوع رفع الملفات التنفيذية.", "err");
+            return;
+          }
+          if (hasPenalty("smallUploadOnly") && file.size > 1024 * 1024) {
+            showToast("حسابك معاقَب: الحد الأقصى للملف 1MB.", "err");
+            return;
+          }
+          if (file.size > maxBytes && !hasPerm("bypassUploadLimits")) {
           showToast(`حجم الملف يتجاوز الحد الأقصى (${state.security.maxSizeMb} MB).`, "err");
           return;
         }
@@ -6498,6 +6666,9 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
             else if (action === "download-terms") {
               const target = state.files.find((f) => f.id === id);
               triggerFileDownloadWithTerms(target);
+            }
+            else if (action === "report-user") {
+              openReportModal({ targetType: "user", targetUser: actionEl.dataset.username });
             }
             else if (action === "report-file") {
               const target = state.files.find((f) => f.id === id);
@@ -6802,63 +6973,73 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           if (!btn) return;
           handleReportAction(btn.dataset.raction, btn.dataset.rid);
         });
-        bindSectionSearch("reportsSearchInput", "reportsQuery", () => renderReports());
-        bindSectionSearch("messagesSearchInput", "messagesQuery", () => renderMessages());
-        document.getElementById("messageTabs")?.addEventListener("click", (e) => {
-          const btn = e.target.closest("[data-mtab]");
+        document.getElementById("avatarInput")?.addEventListener("change", async (e) => {
+          const file = e.target.files[0];
+          e.target.value = "";
+          if (!file || !canChangeAvatar()) return;
+          try {
+            await setAvatar(state.currentUser.username, await fileToAvatar(file));
+            showToast("تم تحديث صورتك.", "ok");
+          } catch (_) {
+            showToast("تعذر قراءة الصورة.", "err");
+          }
+        });
+        document.getElementById("avatarRemoveBtn")?.addEventListener("click", async () => {
+          if (canChangeAvatar()) await setAvatar(state.currentUser.username, "");
+        });
+        document.getElementById("msgTabs")?.addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-msgtab]");
           if (!btn) return;
-          state.messagesTab = btn.dataset.mtab;
+          state.msgTab = btn.dataset.msgtab;
           renderMessages();
         });
-        document.getElementById("messageComposeForm")?.addEventListener("submit", async (e) => {
+        document.getElementById("msgPeer").addEventListener("input", () => { renderMessages(); });
+        document.getElementById("msgChats").addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-peer]");
+          if (!btn) return;
+          document.getElementById("msgPeer").value = btn.dataset.peer;
+          renderMessages();
+        });
+        document.getElementById("msgForm").addEventListener("submit", (e) => {
           e.preventDefault();
-          if (!state.currentUser || !hasPerm("sendMessages") || hasPenalty("muted")) {
-            showToast("لا تملك صلاحية إرسال الرسائل.", "err");
-            return;
-          }
-          const textEl = document.getElementById("msgTextInput");
-          const text = (textEl.value || "").trim();
+          if (!state.currentUser) { showToast("سجّل الدخول أولاً.", "warn"); return; }
+          if (!hasPerm("sendMessages")) { showToast("لا تملك صلاحية إرسال الرسائل.", "err"); return; }
+          if (hasPenalty("noMessage")) { showToast("حسابك معاقَب: ممنوع المراسلة.", "err"); return; }
+          const input = document.getElementById("msgText");
+          const text = input.value.trim();
           if (!text) return;
-          const scope = state.messagesTab === "private" ? "private" : "public";
-          let toUser = "";
-          let toDisplay = "";
-          if (scope === "private") {
-            toUser = document.getElementById("msgRecipientSelect").value || "";
-            if (!toUser) {
-              showToast("اختر مستخدماً لإرسال الرسالة الخاصة إليه.", "warn");
-              return;
-            }
-            const targetAcc = getAccounts().find((a) => a.username === toUser);
-            toDisplay = targetAcc ? targetAcc.displayName : toUser;
+          const isPublic = state.msgTab !== "private";
+          if (isPublic && hasPenalty("noViewPublicMessages")) { showToast("حسابك معاقَب: ممنوع رؤية أو إرسال الرسائل العامة.", "err"); return; }
+          if (!isPublic && hasPenalty("noViewPrivateMessages")) { showToast("حسابك معاقَب: ممنوع رؤية أو إرسال الرسائل الخاصة.", "err"); return; }
+          let to = "*";
+          if (!isPublic) {
+            to = normalizeUsername(document.getElementById("msgPeer").value);
+            if (!to || to === state.currentUser.username) { showToast("اختر مستخدماً آخر.", "warn"); return; }
+            if (!reportsCloudOn() && !getAccounts().some((a) => a.username === to)) { showToast("لا يوجد مستخدم بهذا الاسم.", "warn"); return; }
           }
           const list = getMessages();
           list.push({
-            id: "msg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-            scope,
-            fromUser: state.currentUser.username,
-            fromDisplay: state.currentUser.displayName,
-            toUser,
-            toDisplay,
+            id: `msg_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            from: state.currentUser.username,
+            to,
+            scope: isPublic ? "public" : "private",
             text,
-            createdAt: new Date().toISOString()
+            at: new Date().toISOString(),
+            sent: false
           });
-          await saveMessages(list);
-          textEl.value = "";
+          if (!safeLocalSet(STORAGE_MESSAGES_KEY, list)) { showToast("تعذر حفظ الرسالة: مساحة المتصفح ممتلئة.", "err"); return; }
+          input.value = "";
           renderMessages();
-          showToast(scope === "private" ? "تم إرسال الرسالة الخاصة بنجاح." : "تم إرسال الرسالة العامة بنجاح.", "ok");
+          syncMessages();
         });
-        document.getElementById("messagesListContainer")?.addEventListener("click", async (e) => {
-          const btn = e.target.closest("[data-maction='delete-msg']");
-          if (!btn) return;
-          const mid = btn.dataset.mid;
-          const list = getMessages();
-          const msg = list.find((m) => m.id === mid);
-          if (!msg) return;
-          const me = state.currentUser ? state.currentUser.username : "";
-          if (!isCreatorUser() && !(me && msg.fromUser === me)) return;
-          await saveMessages(list.filter((m) => m.id !== mid));
-          renderMessages();
-          showToast("تم حذف الرسالة.", "ok");
+        setInterval(() => { if (!document.hidden) syncMessages(); }, 5000);
+        window.addEventListener("storage", (e) => { if (e.key === STORAGE_MESSAGES_KEY) renderMessages(); });
+        bindSectionSearch("reportsSearchInput", "reportsQuery", () => renderReports());
+        setInterval(() => { if (!document.hidden) syncReports(); }, 20000);
+        window.addEventListener("online", () => syncReports());
+        window.addEventListener("storage", (e) => {
+          if (e.key !== STORAGE_REPORTS_KEY || !e.newValue) return;
+          try { state.reports = JSON.parse(e.newValue); renderReports(); } catch (_) {}
         });
         document.getElementById("reportForm")?.addEventListener("submit", async (e) => {
           e.preventDefault();
@@ -6870,6 +7051,8 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           if (tType === "user") {
             tUser = document.getElementById("reportTargetUserSelect").value || "";
             if (!tUser) { showToast("اختر مستخدماً للإبلاغ عنه.", "warn"); return; }
+            if (hasPenalty("noReportUsers")) { showToast("حسابك معاقَب: ممنوع الإبلاغ عن المستخدمين.", "err"); return; }
+            if (tUser === state.currentUser?.username) { showToast("لا يمكنك الإبلاغ عن نفسك.", "warn"); return; }
           } else if (tType === "file") {
             tFileId = document.getElementById("reportTargetFileSelect").value || "";
             const targetFile = state.files.find((f) => f.id === tFileId);
@@ -6894,12 +7077,13 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
             status: "pending",
             replies: [],
             deletedFor: [],
+            deviceId: getDeviceId(),
             createdAt: new Date().toISOString()
           });
-          await saveReports(list);
+          const saved = await saveReports(list);
           closeModal("reportModal");
           renderReports();
-          showToast("تم إرسال الإبلاغ بنجاح.", "ok");
+          if (saved) showToast("تم إرسال الإبلاغ بنجاح.", "ok");
         });
         document.getElementById("reportAskForm")?.addEventListener("submit", async (e) => {
           e.preventDefault();
