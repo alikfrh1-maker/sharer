@@ -3,385 +3,4029 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>خزينة الصيغ والملفات</title>
+  <title>خزينة الصيغ والملفات — Vault Explorer</title>
   <style>
     :root {
       --bg: #0b0a09;
-      --surface: #171412;
-      --surface-2: #231e1b;
-      --ink: #f5f0eb;
-      --muted: #a89f96;
-      --gold: #f59e0b;
-      --gold-soft: rgba(245, 158, 11, 0.14);
-      --line: rgba(245, 240, 235, 0.12);
+      --bg-elev: #141210;
+      --card: #191613;
+      --card-hover: #211c18;
+      --border: rgba(245, 158, 11, 0.16);
+      --border-strong: rgba(245, 158, 11, 0.38);
+      --text: #f8f5f0;
+      --muted: #b3a798;
+      --dim: #807568;
+      --amber: #f59e0b;
+      --amber-light: #fbbf24;
+      --orange: #ea580c;
+      --orange-deep: #c2410c;
+      --grad: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+      --grad-soft: linear-gradient(135deg, rgba(245, 158, 11, 0.16) 0%, rgba(234, 88, 12, 0.1) 100%);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.14);
+      --warn: #eab308;
+      --warn-soft: rgba(234, 179, 8, 0.14);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      --sidebar-w: 248px;
+      --font: system-ui, -apple-system, "Segoe UI", "Tahoma", "Noto Sans Arabic", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
     }
-    * { box-sizing: border-box; }
-    body {
+
+    * {
+      box-sizing: border-box;
       margin: 0;
-      min-height: 100vh;
-      font-family: "Tajawal", system-ui, -apple-system, sans-serif;
-      color: var(--ink);
+      padding: 0;
+    }
+
+    html, body {
       background:
-        radial-gradient(circle at 15% 0%, rgba(245, 158, 11, 0.16), transparent 40%),
-        radial-gradient(circle at 85% 15%, rgba(234, 88, 12, 0.12), transparent 38%),
+        radial-gradient(circle at 12% 8%, rgba(234, 88, 12, 0.12), transparent 36%),
+        radial-gradient(circle at 88% 4%, rgba(245, 158, 11, 0.1), transparent 32%),
         var(--bg);
-      padding: 28px 18px 60px;
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100vh;
+      line-height: 1.55;
+      overflow-x: hidden;
     }
-    .container { max-width: 1040px; margin: 0 auto; }
-    .hero {
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #12100e; }
+    ::-webkit-scrollbar-thumb { background: rgba(245, 158, 11, 0.28); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(245, 158, 11, 0.48); }
+
+    /* App Layout */
+    .app-shell {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      background: rgba(16, 14, 12, 0.94);
+      backdrop-filter: blur(14px);
+      border-left: 1px solid var(--border);
+      padding: 18px 14px;
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: end;
+      flex-direction: column;
       gap: 16px;
-      padding: 24px;
-      border-radius: 22px;
-      background: linear-gradient(145deg, rgba(35, 30, 27, 0.92), rgba(23, 20, 18, 0.92));
-      border: 1px solid var(--line);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-      margin-bottom: 20px;
+      z-index: 30;
     }
-    .hero h1 { margin: 0 0 6px; font-size: 1.85rem; letter-spacing: -0.02em; }
-    .hero p { margin: 0; color: var(--muted); font-size: 0.95rem; }
-    .badge {
-      padding: 8px 14px;
-      border-radius: 999px;
-      background: var(--gold-soft);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      color: #fcd34d;
-      font-size: 0.85rem;
-      font-weight: 700;
-    }
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      padding: 18px;
-      margin-bottom: 18px;
-    }
-    .upload-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+
+    .brand {
+      display: flex;
+      align-items: center;
       gap: 12px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--grad-soft);
+      border: 1px solid var(--border);
     }
-    input, select, button {
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
       border-radius: 12px;
-      border: 1px solid var(--line);
-      background: var(--surface-2);
-      color: var(--ink);
-      padding: 12px 14px;
-      font-size: 0.95rem;
-      outline: none;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 4px 16px rgba(234, 88, 12, 0.28);
+      background: #120f0d;
     }
-    input:focus, select:focus { border-color: var(--gold); }
-    .btn-primary {
-      background: linear-gradient(135deg, #f59e0b, #ea580c);
-      color: #140d07;
+
+    .brand-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand-title {
+      font-size: 0.96rem;
       font-weight: 800;
-      border: none;
-      cursor: pointer;
-      transition: transform 0.15s ease, filter 0.15s ease;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      line-height: 1.25;
     }
-    .btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
-    .btn-ghost {
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      border: 1px solid transparent;
       background: transparent;
-      border: 1px solid var(--line);
-      color: var(--ink);
+      color: var(--muted);
+      padding: 11px 13px;
+      border-radius: 12px;
       cursor: pointer;
-      padding: 8px 12px;
-      font-size: 0.86rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: all var(--transition);
+      text-align: right;
     }
-    .search-bar {
-      display: grid;
-      grid-template-columns: 190px 1fr auto;
+
+    .nav-btn-left {
+      display: flex;
+      align-items: center;
       gap: 10px;
     }
-    @media (max-width: 680px) {
-      .search-bar { grid-template-columns: 1fr; }
+
+    .nav-btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      opacity: 0.85;
     }
-    .ext-strip {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-top: 12px;
+
+    .nav-btn:hover {
+      background: rgba(245, 158, 11, 0.08);
+      color: var(--text);
+      border-color: rgba(245, 158, 11, 0.14);
     }
-    .chip {
-      flex: 0 0 auto;
-      padding: 7px 13px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: var(--surface-2);
+
+    .nav-btn.active {
+      background: var(--grad);
+      color: #0b0a09;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(234, 88, 12, 0.25);
+    }
+
+    .nav-btn.active svg { opacity: 1; }
+
+    .nav-badge {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.08);
       color: var(--muted);
-      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .nav-btn.active .nav-badge {
+      background: rgba(11, 10, 9, 0.2);
+      color: #0b0a09;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 8px var(--amber);
+      flex-shrink: 0;
+    }
+
+    .status-dot.cloud { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+    .status-dot.err { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+
+    /* Main Content Area */
+    .main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 22px;
+      background: rgba(11, 10, 9, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
     }
-    .chip.active {
-      background: var(--gold);
-      color: #140d07;
+
+    .page-title {
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .range-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 99px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      font-family: var(--mono);
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid var(--border-strong);
+      color: var(--amber-light);
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .range-badge .ar-label {
+      font-family: var(--font);
+      direction: rtl;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--card-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .btn:active { transform: translateY(0); }
+
+    .btn-primary {
+      background: var(--grad);
+      color: #0b0a09;
+      border-color: transparent;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(234, 88, 12, 0.25);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+      background: var(--grad);
+      border-color: transparent;
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.24);
+      border-color: rgba(239, 68, 68, 0.55);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      border-radius: 8px;
+    }
+
+    .btn-icon {
+      padding: 7px;
+      width: 34px;
+      height: 34px;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    /* Views container */
+    .views-wrap {
+      padding: 20px 22px 48px;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .view {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero Banner in Discover */
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 20px;
+      border: 1px solid var(--border-strong);
+      background:
+        radial-gradient(circle at 85% 30%, rgba(245, 158, 11, 0.22), transparent 45%),
+        radial-gradient(circle at 12% 85%, rgba(234, 88, 12, 0.2), transparent 45%),
+        linear-gradient(135deg, #1a1510 0%, #120f0c 100%);
+      padding: 24px;
+      margin-bottom: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) auto;
+      gap: 20px;
+      align-items: center;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card h2 {
+      font-size: 1.55rem;
+      font-weight: 900;
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+
+    .hero-card h2 span {
+      background: var(--grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-card p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      max-width: 62ch;
+      margin-bottom: 16px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hero-emblem {
+      width: 112px;
+      height: 112px;
+      border-radius: 24px;
+      border: 1px solid var(--border-strong);
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(234, 88, 12, 0.3);
+      background: #0b0a09;
+    }
+
+    .hero-emblem img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat-val {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--amber-light);
+      letter-spacing: -0.02em;
+    }
+
+    .stat-sub {
+      font-size: 0.72rem;
+      color: var(--dim);
+    }
+
+    /* Horizontal Quick Formats Chip Bar */
+    .chip-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      padding: 6px 2px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .ext-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 13px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all var(--transition);
+    }
+
+    .ext-chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .ext-chip.active {
+      background: var(--grad);
+      color: #0b0a09;
       border-color: transparent;
       font-weight: 800;
     }
-    .section-card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      padding: 18px;
-      margin-bottom: 16px;
+
+    .chip-count {
+      font-size: 0.72rem;
+      padding: 1px 7px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.08);
     }
+
+    .ext-chip.active .chip-count {
+      background: rgba(11, 10, 9, 0.22);
+    }
+
+    /* Search Bar Panel */
+    .panel-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    .panel-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-unified {
+      display: grid;
+      grid-template-columns: 185px minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16);
+    }
+
+    .textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    .search-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .hint-code {
+      font-family: var(--mono);
+      background: rgba(245, 158, 11, 0.12);
+      color: var(--amber-light);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+    }
+
+    /* Section Card (Dynamic Grouping by Format) */
+    .section-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+
     .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .section-ext-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1rem;
+      font-weight: 900;
+    }
+
+    .ext-pill-lg {
+      font-family: var(--mono);
+      direction: ltr;
+      padding: 3px 11px;
+      border-radius: 9px;
+      background: var(--grad);
+      color: #0b0a09;
+      font-size: 0.86rem;
+      font-weight: 900;
+    }
+
+    .section-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Files Grid — Compact 4-10 cards per row with Boustrophedon (Snake) flow */
+    .files-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+      gap: 10px;
+      direction: rtl;
+    }
+
+    .file-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .file-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.42);
+    }
+
+    .file-cover {
+      position: relative;
+      height: 92px;
+      background: #100e0c;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .file-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+
+    .file-card:hover .file-cover img {
+      transform: scale(1.04);
+    }
+
+    .file-cover.exe-clickable {
+      cursor: pointer;
+    }
+
+    .file-cover.exe-clickable::after {
+      content: "اضغط لعرض صورة وتفاصيل EXE";
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 6px 10px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-align: center;
+      background: linear-gradient(to top, rgba(11, 10, 9, 0.94), rgba(11, 10, 9, 0.45));
+      color: var(--amber-light);
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+
+    .file-cover.exe-clickable:hover::after {
+      opacity: 1;
+    }
+
+    .cover-top-badges {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      left: 5px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid var(--line);
-      padding-bottom: 10px;
-      margin-bottom: 14px;
+      pointer-events: none;
+      gap: 4px;
     }
-    .files-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 12px;
+
+    .cover-ext-tag {
+      font-family: var(--mono);
+      direction: ltr;
+      font-size: 0.62rem;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 5px;
+      background: rgba(11, 10, 9, 0.88);
+      border: 1px solid var(--border-strong);
+      color: var(--amber-light);
+      backdrop-filter: blur(6px);
+      max-width: 68%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
-    .file-card {
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 14px;
+
+    .cover-sec-tag {
+      font-size: 0.58rem;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 5px;
+      background: rgba(11, 10, 9, 0.9);
+      backdrop-filter: blur(6px);
+    }
+
+    .cover-sec-tag.risk {
+      color: #fde047;
+      border: 1px solid rgba(234, 179, 8, 0.55);
+    }
+
+    .cover-sec-tag.safe {
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+
+    .cover-upload-btn {
+      position: absolute;
+      bottom: 4px;
+      left: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.62rem;
+      font-weight: 800;
+      background: rgba(11, 10, 9, 0.9);
+      border: 1px solid var(--border-strong);
+      color: var(--amber-light);
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: all var(--transition);
+    }
+
+    .cover-upload-btn:hover {
+      background: var(--grad);
+      color: #0b0a09;
+      border-color: transparent;
+    }
+
+    .file-body {
+      padding: 8px;
       display: flex;
       flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .file-name {
+      font-size: 0.76rem;
+      font-weight: 800;
+      word-break: break-word;
+      line-height: 1.28;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .file-info-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      font-size: 0.64rem;
+      color: var(--muted);
+      line-height: 1.25;
+    }
+
+    .file-desc {
+      font-size: 0.65rem;
+      color: var(--dim);
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .file-actions {
+      margin-top: auto;
+      padding-top: 6px;
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .file-actions .btn {
+      flex: 1;
+      min-width: 44px;
+      padding: 4px 5px;
+      font-size: 0.64rem;
+      border-radius: 6px;
+    }
+
+    .file-actions .btn-icon-del {
+      flex: 0 0 auto;
+      min-width: 26px;
+      padding: 4px;
+    }
+
+    .file-actions .btn-icon-del svg {
+      width: 12px;
+      height: 12px;
+    }
+
+    /* Upload View */
+    .upload-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(280px, 0.7fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .dropzone {
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius);
+      padding: 32px 20px;
+      text-align: center;
+      background: rgba(245, 158, 11, 0.04);
+      cursor: pointer;
+      transition: all var(--transition);
+      margin-bottom: 16px;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      background: rgba(245, 158, 11, 0.1);
+      border-color: var(--amber);
+    }
+
+    .dropzone svg {
+      width: 42px;
+      height: 42px;
+      color: var(--amber);
+      margin-bottom: 10px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 13px;
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .field-hint {
+      font-size: 0.72rem;
+      color: var(--dim);
+      margin-top: 4px;
+    }
+
+    .preview-thumb-box {
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #100e0c;
+      height: 180px;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .preview-thumb-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Security badge list */
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+    }
+
+    .tag-ok { color: #86efac; font-weight: 800; }
+    .tag-warn { color: #fde047; font-weight: 800; }
+    .tag-err { color: #fca5a5; font-weight: 800; }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 46px 20px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      background: rgba(25, 22, 19, 0.5);
+      color: var(--muted);
+    }
+
+    .empty-state svg {
+      width: 46px;
+      height: 46px;
+      color: var(--amber);
+      opacity: 0.7;
+      margin-bottom: 10px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.76);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.16s ease;
+    }
+
+    .modal {
+      width: min(820px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-sm { width: min(460px, 100%); }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
       justify-content: space-between;
       gap: 12px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: var(--bg-elev);
+      z-index: 2;
     }
-    .file-name { font-weight: 700; word-break: break-word; }
-    .file-meta { color: var(--muted); font-size: 0.82rem; }
-    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .modal-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      word-break: break-word;
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+    }
+
+    .modal-foot {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: rgba(11, 10, 9, 0.55);
+    }
+
+    .code-viewer {
+      background: #0a0908;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      line-height: 1.6;
+      color: #fde68a;
+      direction: ltr;
+      text-align: left;
+      overflow: auto;
+      max-height: 440px;
+      white-space: pre;
+      tab-size: 2;
+    }
+
+    .exe-hero-img {
+      width: 100%;
+      max-height: 360px;
+      object-fit: contain;
+      background: #090807;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      display: block;
+    }
+
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    .meta-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .meta-table td:first-child {
+      color: var(--muted);
+      font-weight: 700;
+      width: 34%;
+    }
+
+    /* Settings Grid */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    /* Shortcuts Table */
+    .kbd {
+      display: inline-block;
+      font-family: var(--mono);
+      direction: ltr;
+      font-size: 0.76rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #0b0a09;
+      border: 1px solid var(--border-strong);
+      color: var(--amber-light);
+      font-weight: 700;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 200;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: #1d1915;
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .toast.ok { border-color: rgba(34, 197, 94, 0.55); }
+    .toast.err { border-color: rgba(239, 68, 68, 0.65); }
+    .toast.warn { border-color: rgba(234, 179, 8, 0.65); }
+
+    /* Sidebar Backdrop for mobile */
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 25;
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        right: 0;
+        transform: translateX(100%);
+        transition: transform 0.25s ease;
+        width: min(270px, 84vw);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .sidebar-backdrop.open {
+        display: block;
+      }
+
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+
+      .upload-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-card {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-emblem {
+        display: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .search-unified {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar {
+        padding: 12px 14px;
+      }
+
+      .views-wrap {
+        padding: 14px 12px 42px;
+      }
+
+      .files-grid {
+        grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+        gap: 8px;
+      }
+    }
+
+    .hidden-input {
+      display: none;
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header class="hero">
-      <div>
-        <h1>خزينة الصيغ والملفات</h1>
-        <p>رفع أي صيغة ملف، تقسيم تلقائي حسب الامتداد (a ← 999999999999999999999999999)، وبحث موحّد في زر واحد.</p>
-      </div>
-      <span class="badge" id="rangeBadge">النطاق: a – 999999999999999999999999999</span>
-    </header>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
-    <form class="panel" id="uploadForm">
-      <div class="upload-grid">
-        <input type="file" id="anyFile" required />
-        <input type="text" id="customExt" placeholder="صيغة مخصصة (اختياري، مثل: ahk أو 999...)" />
-        <input type="text" id="uploader" placeholder="اسم الرافع (اختياري)" />
-        <button type="submit" class="btn-primary">رفع وحفظ الملف</button>
-      </div>
-    </form>
-
-    <section class="panel">
-      <div class="search-bar">
-        <select id="searchMode" aria-label="نوع البحث">
-          <option value="all">بحث شامل (الكل)</option>
-          <option value="ext">بحث عن صيغة</option>
-          <option value="file">بحث عن ملف</option>
-          <option value="fileInExt">ملف بصيغة (مثال: pdf:تقرير)</option>
-        </select>
-        <input type="search" id="searchQuery" placeholder="اكتب هنا... (مثال: ahk أو تقرير أو ahk:ماكرو)" />
-        <button type="button" id="unifiedSearchBtn" class="btn-primary">بحث</button>
+  <div class="app-shell">
+    <!-- Sidebar Navigation (Separate Menus) -->
+    <aside class="sidebar" id="sidebar" aria-label="القائمة الرئيسية">
+      <div class="brand">
+        <div class="brand-logo">
+          <img id="brandLogoImg" alt="شعار خزينة الصيغ والملفات" />
+        </div>
+        <div>
+          <div class="brand-title">خزينة الصيغ والملفات</div>
+          <div class="brand-sub">إصدار السحابة والأمان v2</div>
+        </div>
       </div>
 
-      <div class="ext-strip" id="extStrip"></div>
-    </section>
+      <nav class="nav-list" role="tablist">
+        <button class="nav-btn active" data-view="discover" role="tab" aria-selected="true">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+            ديسكوفر (استكشاف)
+          </span>
+          <span class="nav-badge" id="navCountDiscover">0</span>
+        </button>
 
-    <main id="sectionsContainer"></main>
+        <button class="nav-btn" data-view="search" role="tab" aria-selected="false">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            بحث موحّد
+          </span>
+          <span class="kbd">/</span>
+        </button>
+
+        <button class="nav-btn" data-view="vault" role="tab" aria-selected="false">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            الصيغ والأقسام
+          </span>
+          <span class="nav-badge" id="navCountExts">0</span>
+        </button>
+
+        <button class="nav-btn" data-view="upload" role="tab" aria-selected="false">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            رفع ملف جديد
+          </span>
+        </button>
+
+        <button class="nav-btn" data-view="settings" role="tab" aria-selected="false">
+          <span class="nav-btn-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            السحابة والأمان
+          </span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-sm" id="sidebarAuthBtn" style="width:100%;justify-content:space-between;">
+          <span id="sidebarAuthLabel">تسجيل الدخول / حساب خاص</span>
+          <span id="sidebarAuthIcon">👤</span>
+        </button>
+        <div class="status-pill" id="storageStatusPill">
+          <span class="status-dot" id="storageStatusDot"></span>
+          <span id="storageStatusText">محلي: IndexedDB</span>
+        </div>
+        <div class="status-pill">
+          <span id="deleteLockIndicator">🛡️ صلاحيات الحذف لكل ملف</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="فتح القائمة">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <h1 class="page-title" id="topbarTitle">ديسكوفر — استكشف الملفات</h1>
+          <span class="range-badge" title="الحد الأقصى لتطبيع الامتدادات الرقمية عبر BigInt">
+            <span class="ar-label">النطاق:</span> a – 999999999999999999999999999
+          </span>
+        </div>
+
+        <div class="topbar-actions">
+          <select id="globalSortSelect" class="select" style="width:auto;padding:7px 10px;font-size:0.8rem;" aria-label="ترتيب الملفات">
+            <option value="date_desc">الأحدث أولاً</option>
+            <option value="date_asc">الأقدم أولاً</option>
+            <option value="size_desc">الأكبر حجماً</option>
+            <option value="size_asc">الأصغر حجماً</option>
+            <option value="name_asc">الاسم (أ – ي)</option>
+          </select>
+          <button class="btn btn-sm" id="authTopBtn">تسجيل الدخول</button>
+          <button class="btn btn-primary btn-sm" id="quickUploadNavBtn">
+            + رفع ملف
+          </button>
+        </div>
+      </header>
+
+      <div class="views-wrap">
+        <!-- VIEW 1: DISCOVER -->
+        <section class="view active" id="view-discover" aria-label="قائمة ديسكوفر">
+          <div class="hero-card">
+            <div>
+              <h2>مرحباً بك في <span>خزينة الصيغ والملفات</span></h2>
+              <p>استعرض أحدث الملفات المرفوعة، وتصفّح الصيغ الشائعة بضغطة زر. اضغط على صورة ملفات <code>.exe</code> لعرض التفاصيل والصورة بالحجم الكامل، وأضف صوراً مخصصة لبقية الملفات أو اتركها بشعار الموقع التلقائي.</p>
+              <div class="hero-actions">
+                <button class="btn btn-primary" data-goto="upload">رفع ملف جديد</button>
+                <button class="btn" data-goto="search">الانتقال للبحث الموحّد</button>
+                <button class="btn" data-goto="vault">عرض كل الأقسام</button>
+              </div>
+            </div>
+            <div class="hero-emblem">
+              <img id="heroEmblemImg" alt="صورة الموقع الافتراضية" />
+            </div>
+          </div>
+
+          <div class="stats-grid" id="discoverStats"></div>
+
+          <div class="panel-card" style="padding:14px 16px;">
+            <div class="panel-title" style="margin-bottom:8px;">
+              <span>شريط الصيغ السريع</span>
+              <span style="font-size:0.78rem;color:var(--muted);" id="discoverCountLabel">0 ملف</span>
+            </div>
+            <div class="chip-bar-wrap" id="discoverChipsBar" style="margin-bottom:0;"></div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-head">
+              <div class="section-ext-badge">أبرز الملفات المضافة</div>
+              <div class="section-meta" id="discoverFilterInfo">عرض الكل</div>
+            </div>
+            <div class="files-grid" id="discoverGrid"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: UNIFIED SEARCH -->
+        <section class="view" id="view-search" aria-label="قائمة البحث الموحد">
+          <div class="panel-card">
+            <div class="panel-title">
+              <span>البحث الموحّد الذكي</span>
+              <span style="font-size:0.78rem;color:var(--muted);">يدعم الصيغة المختصرة: <span class="hint-code">pdf:تقرير</span> أو <span class="hint-code">ahk:اختصار</span></span>
+            </div>
+
+            <form id="unifiedSearchForm" class="search-unified">
+              <select id="searchMode" class="select" aria-label="وضع البحث">
+                <option value="all">الكل (صيغة + اسم)</option>
+                <option value="ext">حسب الصيغة فقط</option>
+                <option value="file">حسب اسم الملف فقط</option>
+                <option value="fileInExt">ملف داخل صيغة</option>
+              </select>
+              <input
+                type="text"
+                id="searchInput"
+                class="input"
+                placeholder="اكتب اسم الملف أو الصيغة أو صيغة:اسم_الملف..."
+                autocomplete="off"
+              />
+              <button type="submit" class="btn btn-primary" id="searchSubmitBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                بحث
+              </button>
+            </form>
+
+            <div class="search-meta-row">
+              <div id="searchSummary">أدخل كلمة للبحث أو اضغط «بحث» لعرض جميع الملفات مجمّعة حسب الصيغة.</div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <button type="button" class="btn btn-sm" id="clearSearchBtn">مسح البحث</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="searchResultsContainer"></div>
+        </section>
+
+        <!-- VIEW 3: VAULT (Dynamic sections by format) -->
+        <section class="view" id="view-vault" aria-label="قائمة الصيغ والأقسام">
+          <div class="panel-card" style="padding:14px 16px;">
+            <div class="panel-title" style="margin-bottom:8px;">
+              <span>التصفية السريعة حسب الصيغة</span>
+              <span style="font-size:0.78rem;color:var(--muted);" id="vaultCountLabel">0 قسم</span>
+            </div>
+            <div class="chip-bar-wrap" id="vaultChipsBar" style="margin-bottom:0;"></div>
+          </div>
+          <div id="vaultSectionsContainer"></div>
+        </section>
+
+        <!-- VIEW 4: UPLOAD -->
+        <section class="view" id="view-upload" aria-label="قائمة رفع ملف جديد">
+          <div class="upload-layout">
+            <div class="panel-card">
+              <div class="panel-title">
+                <span>رفع ملف إلى الخزينة</span>
+                <span style="font-size:0.76rem;color:var(--amber-light);" id="uploadTargetBadge">الوجهة: IndexedDB</span>
+              </div>
+
+              <div class="dropzone" id="fileDropzone" tabindex="0" role="button" aria-label="اختر ملفاً أو اسحبه هنا">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <div style="font-weight:800;font-size:1rem;margin-bottom:4px;">اضغط لاختيار أي ملف أو اسحبه وأفلته هنا</div>
+                <div style="font-size:0.8rem;color:var(--muted);" id="selectedFileLabel">لم يتم اختيار ملف بعد — يدعم جميع الصيغ</div>
+                <input type="file" id="uploadFileInput" class="hidden-input" />
+              </div>
+
+              <div class="form-grid">
+                <div class="field">
+                  <label for="customExtInput">صيغة مخصصة (اختياري)</label>
+                  <input type="text" id="customExtInput" class="input" placeholder="مثال: ahk أو 12345 أو zip" dir="ltr" />
+                  <div class="field-hint">تطبيع تلقائي عبر <code>normalizeExt</code> (الحد الرقمي: 27 تسعة)</div>
+                </div>
+                <div class="field">
+                  <label for="uploaderInput">اسم الرافع (اختياري)</label>
+                  <input type="text" id="uploaderInput" class="input" placeholder="مثال: أحمد" />
+                </div>
+              </div>
+
+              <div class="field" style="margin-bottom:14px;">
+                <label for="fileDescInput">وصف مختصر (اختياري)</label>
+                <textarea id="fileDescInput" class="textarea" placeholder="أضف ملاحظة أو وصفاً لهذا الملف..."></textarea>
+              </div>
+
+              <div class="field" style="margin-bottom:14px;">
+                <label for="fileTermsInput">شروط الاستخدام الخاصة بهذا الملف (اختياري)</label>
+                <textarea id="fileTermsInput" class="textarea" style="min-height:66px;" placeholder="مثال: للاستخدام الشخصي فقط، يُمنع إعادة النشر دون ذكر المصدر..."></textarea>
+                <div class="field-hint">عند تحميل هذا الملف، سيُطلب من المستخدم الموافقة على هذه الشروط الخاصة أولاً.</div>
+              </div>
+
+              <!-- Optional Image Upload Button for non-EXE files (or custom cover) -->
+              <div class="panel-card" style="background:var(--bg-elev);padding:13px;margin-bottom:16px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+                  <div>
+                    <div style="font-size:0.86rem;font-weight:800;" id="coverUploadTitle">صورة الملف (اختيارية)</div>
+                    <div style="font-size:0.75rem;color:var(--muted);" id="coverUploadHint">إذا لم ترفع صورة، سيستخدم الموقع صورته الافتراضية تلقائياً.</div>
+                  </div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <label class="btn btn-sm" for="uploadCoverInput" style="cursor:pointer;">رفع صورة</label>
+                    <input type="file" id="uploadCoverInput" accept="image/*" class="hidden-input" />
+                    <button type="button" class="btn btn-sm" id="clearCoverBtn" style="display:none;">إزالة الصورة</button>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary" id="saveUploadBtn" style="flex:1;min-width:160px;">
+                  حفظ ورفع الملف الآن
+                </button>
+                <button type="button" class="btn" id="resetUploadBtn">إعادة تعيين</button>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:16px;">
+              <div class="panel-card" style="margin-bottom:0;">
+                <div class="panel-title">معاينة صورة البطاقة</div>
+                <div class="preview-thumb-box">
+                  <img id="uploadPreviewImg" alt="معاينة صورة الملف" />
+                </div>
+                <div style="font-size:0.78rem;color:var(--muted);" id="uploadPreviewCaption">
+                  الصورة الافتراضية للموقع (تُستبدل تلقائياً عند رفع صورة).
+                </div>
+              </div>
+
+              <div class="panel-card" style="margin-bottom:0;">
+                <div class="panel-title">فحص الأمان والمراجعة</div>
+                <div class="check-list" id="uploadSecurityChecks">
+                  <div class="check-item"><span>تنظيف اسم الملف</span><span class="tag-ok">جاهز</span></div>
+                  <div class="check-item"><span>الامتداد المطبّع</span><span id="chkExt" class="hint-code">other</span></div>
+                  <div class="check-item"><span>حجم الملف</span><span id="chkSize">—</span></div>
+                  <div class="check-item"><span>تقييم الامتداد</span><span id="chkRisk" class="tag-ok">بانتظار ملف</span></div>
+                </div>
+              </div>
+
+              <!-- Per-file Delete Policy (saved ONLY for the file being uploaded) -->
+              <div class="panel-card" style="margin-bottom:0;">
+                <div class="panel-title">صلاحية الحذف لهذا الملف فقط</div>
+                <p style="font-size:0.75rem;color:var(--muted);margin-bottom:10px;">
+                  تُثبّت هذه الإعدادات مع الملف المرفوع فقط ولا تؤثر على بقية الملفات.
+                </p>
+
+                <div class="field" style="margin-bottom:10px;">
+                  <label for="deleteModeSelect">من يمكنه حذف هذا الملف؟</label>
+                  <select id="deleteModeSelect" class="select">
+                    <option value="pin" selected>رمز PIN فقط</option>
+                    <option value="open">مفتوح للجميع</option>
+                  </select>
+                  <div class="field-hint" id="deleteModeHint">سيُطلب رمز PIN الخاص بهذا الملف عند الحذف.</div>
+                </div>
+
+                <div class="field" id="uploadDeletePinWrap" style="margin-bottom:12px;">
+                  <label for="deletePinInput">رمز PIN الخاص بهذا الملف</label>
+                  <input id="deletePinInput" type="password" class="input" placeholder="أدخل رمز PIN للملف..." />
+                </div>
+
+                <details style="font-size:0.76rem;color:var(--muted);margin-top:8px;">
+                  <summary style="cursor:pointer;font-weight:700;color:var(--amber-light);margin-bottom:8px;">حدود الرفع والامتدادات المحظورة</summary>
+                  <div class="field" style="margin-bottom:8px;">
+                    <label for="maxSizeMb">الحد الأقصى لحجم الملف (MB)</label>
+                    <input id="maxSizeMb" type="number" min="1" max="500" class="input" value="25" />
+                  </div>
+                  <div class="field" style="margin-bottom:10px;">
+                    <label for="blockedExtsInput">امتدادات محظورة (مفصولة بفاصلة)</label>
+                    <input id="blockedExtsInput" class="input" dir="ltr" placeholder="مثال: scr, pif" />
+                  </div>
+                  <button class="btn btn-sm" type="button" id="saveSecurityBtn">حفظ حدود الرفع</button>
+                </details>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: SETTINGS / CLOUD & SECURITY -->
+        <section class="view" id="view-settings" aria-label="إعدادات السحابة والأمان">
+          <div class="settings-grid">
+            <!-- Supabase Cloud Config -->
+            <div class="panel-card" style="margin-bottom:0;">
+              <div class="panel-title">
+                <span>التخزين السحابي المشترك (Supabase)</span>
+                <span class="hint-code" id="sbModeTag">محلي</span>
+              </div>
+              <p style="font-size:0.8rem;color:var(--muted);margin-bottom:12px;">
+                اربط الخزينة بمشروع Supabase مجاني يدعم CORS لمشاركة الملفات عبر Storage وجدول وصف. عند عدم الإعداد، يعمل التطبيق تلقائياً عبر IndexedDB المحلي.
+              </p>
+
+              <div class="field" style="margin-bottom:10px;">
+                <label for="sbUrl">Supabase Project URL</label>
+                <input id="sbUrl" class="input" dir="ltr" placeholder="https://xxxx.supabase.co" />
+              </div>
+              <div class="field" style="margin-bottom:10px;">
+                <label for="sbKey">Anon Public Key</label>
+                <input id="sbKey" class="input" dir="ltr" placeholder="eyJhbGciOi..." />
+              </div>
+              <div class="form-grid" style="margin-bottom:12px;">
+                <div class="field">
+                  <label for="sbBucket">اسم Bucket</label>
+                  <input id="sbBucket" class="input" dir="ltr" value="vault-files" />
+                </div>
+                <div class="field">
+                  <label for="sbTable">اسم الجدول</label>
+                  <input id="sbTable" class="input" dir="ltr" value="vault_items" />
+                </div>
+              </div>
+
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+                <button class="btn btn-primary btn-sm" id="saveSupabaseBtn">حفظ وتفعيل Supabase</button>
+                <button class="btn btn-sm" id="testSupabaseBtn">اختبار الاتصال</button>
+                <button class="btn btn-sm" id="disconnectSupabaseBtn">العودة للمحلي</button>
+              </div>
+
+              <details style="font-size:0.78rem;color:var(--muted);">
+                <summary style="cursor:pointer;font-weight:700;color:var(--amber-light);margin-bottom:6px;">عرض SQL إنشاء الجدول والسياسات</summary>
+                <pre class="code-viewer" style="max-height:190px;font-size:0.72rem;" id="supabaseSqlBlock">create table if not exists public.vault_items (
+  id text primary key,
+  name text not null,
+  ext text not null,
+  size bigint not null default 0,
+  mime text,
+  uploader text,
+  description text,
+  created_at timestamptz default now(),
+  storage_path text,
+  file_url text,
+  cover_url text
+);
+alter table public.vault_items enable row level security;
+create policy "public read" on public.vault_items for select using (true);
+create policy "public insert" on public.vault_items for insert with check (true);
+create policy "public delete" on public.vault_items for delete using (true);</pre>
+                <button class="btn btn-sm" id="copySqlBtn" style="margin-top:6px;">نسخ كود SQL</button>
+              </details>
+            </div>
+
+            <!-- Keyboard Shortcuts -->
+            <div class="panel-card" style="margin-bottom:0;">
+              <div class="panel-title">اختصارات لوحة المفاتيح</div>
+              <table class="meta-table">
+                <tbody>
+                  <tr><td><span class="kbd">/</span> أو <span class="kbd">Ctrl+K</span></td><td>التركيز على البحث الموحّد</td></tr>
+                  <tr><td><span class="kbd">Enter</span></td><td>تنفيذ البحث داخل حقل البحث</td></tr>
+                  <tr><td><span class="kbd">Esc</span></td><td>إغلاق المعاينة أو النوافذ المنبثقة</td></tr>
+                  <tr><td><span class="kbd">Alt+1</span></td><td>الانتقال إلى ديسكوفر</td></tr>
+                  <tr><td><span class="kbd">Alt+2</span></td><td>الانتقال إلى البحث</td></tr>
+                  <tr><td><span class="kbd">Alt+3</span></td><td>الانتقال إلى الصيغ والأقسام</td></tr>
+                  <tr><td><span class="kbd">Alt+4</span></td><td>الانتقال إلى رفع ملف</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
   </div>
 
+  <!-- Hidden reusable cover uploader for existing non-exe files -->
+  <input type="file" id="cardCoverInput" accept="image/*" class="hidden-input" />
+
+  <!-- Preview Modal (Text/Code/.ahk, Images, Media, PDF) -->
+  <div class="modal-backdrop" id="previewModal" role="dialog" aria-modal="true" aria-labelledby="previewModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title" id="previewModalTitle">معاينة الملف</div>
+        <button class="btn btn-sm btn-icon" data-close-modal="previewModal" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="modal-body" id="previewModalBody"></div>
+      <div class="modal-foot">
+        <button class="btn btn-sm" id="copyPreviewTextBtn" style="display:none;">نسخ الكود</button>
+        <a class="btn btn-primary btn-sm" id="previewDownloadLink" download>تحميل الملف</a>
+        <button class="btn btn-sm" data-close-modal="previewModal">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXE Image / Inspector Modal -->
+  <div class="modal-backdrop" id="exeModal" role="dialog" aria-modal="true" aria-labelledby="exeModalTitle">
+    <div class="modal modal-sm" style="width:min(580px, 100%);">
+      <div class="modal-head">
+        <div class="modal-title" id="exeModalTitle">تفاصيل وصورة الملف التنفيذي (EXE)</div>
+        <button class="btn btn-sm btn-icon" data-close-modal="exeModal" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="modal-body" id="exeModalBody"></div>
+      <div class="modal-foot">
+        <button class="btn btn-sm" id="exeExtractIconBtn">استخراج أيقونة EXE (UPX+BinMod)</button>
+        <button class="btn btn-sm" id="exeChangeImgBtn">تغيير الصورة</button>
+        <a class="btn btn-primary btn-sm" id="exeDownloadLink" download>تحميل الملف</a>
+        <button class="btn btn-sm" data-close-modal="exeModal">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation / PIN Modal -->
+  <div class="modal-backdrop" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <div class="modal-title" id="deleteModalTitle">تأكيد حذف الملف</div>
+        <button class="btn btn-sm btn-icon" data-close-modal="deleteModal" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="deleteModalText" style="font-size:0.88rem;color:var(--muted);margin-bottom:12px;"></p>
+        <div class="field" id="deletePinPromptWrap" style="display:none;">
+          <label for="confirmDeletePinInput">أدخل رمز PIN للمتابعة</label>
+          <input type="password" id="confirmDeletePinInput" class="input" placeholder="رمز PIN..." />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-sm" data-close-modal="deleteModal">إلغاء</button>
+        <button class="btn btn-danger btn-sm" id="confirmDeleteBtn">تأكيد الحذف</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Accounts / Login Modal (No Google Auth) -->
+  <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <div class="modal-title" id="authModalTitle">حسابات خزينة الصيغ الخاصة</div>
+        <button class="btn btn-sm btn-icon" data-close-modal="authModal" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="authLoggedInBox" style="display:none;text-align:center;padding:8px 0;">
+          <div style="font-size:2rem;margin-bottom:6px;">👤</div>
+          <div style="font-weight:800;font-size:1.05rem;" id="authCurrentDisplay">—</div>
+          <div style="font-size:0.8rem;color:var(--amber-light);font-family:var(--mono);margin-bottom:14px;" id="authCurrentUser">@user</div>
+          <p style="font-size:0.8rem;color:var(--muted);margin-bottom:14px;">
+            جميع الملفات التي ترفعها الآن تُسجّل باسم حسابك، ويمكنك حذف الملفات المحمية بخيار <strong>المالك</strong> أو <strong>المالك أو PIN</strong> مباشرة.
+          </p>
+          <button type="button" class="btn btn-danger btn-sm" id="logoutBtn">تسجيل الخروج</button>
+        </div>
+
+        <div id="authFormsBox">
+          <div style="display:flex;gap:8px;margin-bottom:14px;">
+            <button type="button" class="btn btn-primary btn-sm" id="tabLoginBtn" style="flex:1;">تسجيل الدخول</button>
+            <button type="button" class="btn btn-sm" id="tabRegisterBtn" style="flex:1;">إنشاء حساب جديد</button>
+          </div>
+
+          <form id="loginForm">
+            <div class="field" style="margin-bottom:10px;">
+              <label for="loginUsername">اسم المستخدم</label>
+              <input id="loginUsername" class="input" dir="ltr" placeholder="مثال: ahmed" required autocomplete="username" />
+            </div>
+            <div class="field" style="margin-bottom:14px;">
+              <label for="loginPassword">كلمة المرور</label>
+              <input id="loginPassword" type="password" class="input" required autocomplete="current-password" />
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">دخول</button>
+          </form>
+
+          <form id="registerForm" style="display:none;">
+            <div class="field" style="margin-bottom:10px;">
+              <label for="regDisplayName">الاسم الظاهر</label>
+              <input id="regDisplayName" class="input" placeholder="مثال: أحمد" required />
+            </div>
+            <div class="field" style="margin-bottom:10px;">
+              <label for="regUsername">اسم المستخدم (فريد)</label>
+              <input id="regUsername" class="input" dir="ltr" placeholder="مثال: ahmed" required autocomplete="username" />
+            </div>
+            <div class="field" style="margin-bottom:10px;">
+              <label for="regPassword">كلمة المرور</label>
+              <input id="regPassword" type="password" class="input" minlength="4" required autocomplete="new-password" />
+            </div>
+            <div class="field" style="margin-bottom:14px;">
+              <label for="regPasswordConfirm">تأكيد كلمة المرور</label>
+              <input id="regPasswordConfirm" type="password" class="input" minlength="4" required autocomplete="new-password" />
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">إنشاء الحساب والدخول</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Terms of Use Modal (Site entry / First-time Upload / Per-file Terms) -->
+  <div class="modal-backdrop" id="termsModal" role="dialog" aria-modal="true" aria-labelledby="termsModalTitle">
+    <div class="modal modal-sm" style="width:min(560px, 100%);">
+      <div class="modal-head">
+        <div class="modal-title" id="termsModalTitle">شروط الاستخدام</div>
+        <button class="btn btn-sm btn-icon" id="termsCloseBtn" aria-label="إغلاق" style="display:none;">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="termsModalBody" style="font-size:0.86rem;color:var(--muted);line-height:1.7;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;max-height:290px;overflow-y:auto;margin-bottom:12px;"></div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.84rem;font-weight:700;cursor:pointer;">
+          <input type="checkbox" id="termsAgreeCheck" />
+          <span id="termsAgreeLabel">أقر بقراءة الشروط والموافقة عليها</span>
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-sm" id="termsDeclineBtn" style="display:none;">إلغاء</button>
+        <button type="button" class="btn btn-primary btn-sm" id="termsAcceptBtn" disabled>موافق ومتابعة</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
   <script>
-    const DB_KEY = "universal_vault_v1";
-    const MAX_EXT_NUM = 999999999999999999999999999n;
+    (() => {
+      "use strict";
 
-    const fileInput = document.getElementById("anyFile");
-    const customExtInput = document.getElementById("customExt");
-    const uploaderInput = document.getElementById("uploader");
-    const uploadForm = document.getElementById("uploadForm");
-    const searchMode = document.getElementById("searchMode");
-    const searchQuery = document.getElementById("searchQuery");
-    const unifiedSearchBtn = document.getElementById("unifiedSearchBtn");
-    const extStrip = document.getElementById("extStrip");
-    const sectionsContainer = document.getElementById("sectionsContainer");
+      /* ---------------------------------------------------------------
+         Constants & Site Default Image (SVG Data URI — zero network)
+      --------------------------------------------------------------- */
+      const MAX_NUMERIC_EXT = 999999999999999999999999999n;
+      const STORAGE_CFG_KEY = "vault_cfg_v2";
+      const STORAGE_SEC_KEY = "vault_sec_v2";
+      const STORAGE_ACCOUNTS_KEY = "vault_accounts_v1";
+      const STORAGE_SESSION_KEY = "vault_session_v1";
+      const STORAGE_TERMS_USERS_KEY = "vault_terms_accepted_users_v1";
+      const STORAGE_UPLOAD_TERMS_KEY = "vault_upload_terms_accepted_v1";
+      const DB_NAME = "FormatFilesVaultDB_v2";
+      const DB_STORE = "files";
+      const DB_META_STORE = "meta";
 
-    let activeExt = "ALL";
-    let appliedFilter = { mode: "all", q: "" };
+      const SITE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" width="400" height="260">
+        <defs>
+          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#1d1610"/>
+            <stop offset="50%" stop-color="#100d0b"/>
+            <stop offset="100%" stop-color="#0b0a09"/>
+          </linearGradient>
+          <linearGradient id="amb" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fbbf24"/>
+            <stop offset="55%" stop-color="#f59e0b"/>
+            <stop offset="100%" stop-color="#ea580c"/>
+          </linearGradient>
+          <radialGradient id="glow" cx="50%" cy="46%" r="48%">
+            <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.32"/>
+            <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="400" height="260" fill="url(#bg)"/>
+        <circle cx="200" cy="120" r="115" fill="url(#glow)"/>
+        <g stroke="#f59e0b" stroke-opacity="0.14" stroke-width="1">
+          <line x1="0" y1="52" x2="400" y2="52"/>
+          <line x1="0" y1="130" x2="400" y2="130"/>
+          <line x1="0" y1="208" x2="400" y2="208"/>
+          <line x1="100" y1="0" x2="100" y2="260"/>
+          <line x1="200" y1="0" x2="200" y2="260"/>
+          <line x1="300" y1="0" x2="300" y2="260"/>
+        </g>
+        <rect x="148" y="64" width="104" height="92" rx="22" fill="#171310" stroke="url(#amb)" stroke-width="4"/>
+        <path d="M170 90 L191 90 L200 100 L230 100 C234 100 237 103 237 107 L237 132 C237 136 234 139 230 139 L170 139 C166 139 163 136 163 132 L163 97 C163 93 166 90 170 90 Z" fill="url(#amb)"/>
+        <circle cx="200" cy="119" r="9" fill="#0b0a09"/>
+        <circle cx="200" cy="119" r="3.5" fill="#fbbf24"/>
+        <text x="200" y="196" text-anchor="middle" fill="#fbbf24" font-family="system-ui, Tahoma, Arial, sans-serif" font-size="20" font-weight="800">خزينة الصيغ والملفات</text>
+        <text x="200" y="219" text-anchor="middle" fill="#b3a798" font-family="ui-monospace, monospace" font-size="11" letter-spacing="2">FORMAT VAULT</text>
+      </svg>`;
 
-    function readVault() {
-      try { return JSON.parse(localStorage.getItem(DB_KEY) || "[]"); }
-      catch { return []; }
-    }
+      const SITE_DEFAULT_IMAGE = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(SITE_SVG);
 
-    function writeVault(items) {
-      localStorage.setItem(DB_KEY, JSON.stringify(items));
-    }
+      const RISKY_EXTS = new Set(["exe", "msi", "bat", "cmd", "ps1", "vbs", "js", "jse", "scr", "pif", "com", "reg", "hta", "dll", "sh"]);
+      const TEXT_EXTS = new Set(["txt", "ahk", "js", "ts", "json", "html", "htm", "css", "py", "md", "xml", "csv", "ini", "cfg", "conf", "log", "bat", "cmd", "ps1", "sh", "sql", "yaml", "yml", "c", "cpp", "h", "cs", "java", "php", "rb", "go", "rs", "toml", "env", "svg"]);
 
-    function normalizeExt(raw) {
-      const cleaned = (raw || "").trim().replace(/^\.+/, "").toLowerCase();
-      if (!cleaned) return "other";
-      if (/^\d+$/.test(cleaned)) {
-        const val = BigInt(cleaned);
-        return (val > MAX_EXT_NUM ? MAX_EXT_NUM : val).toString();
-      }
-      return cleaned.replace(/[^a-z0-9_-]/g, "") || "other";
-    }
-
-    function fileToDataUrl(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    uploadForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const file = fileInput.files?.[0];
-      if (!file) return;
-
-      const dotIdx = file.name.lastIndexOf(".");
-      const detectedExt = dotIdx > -1 ? file.name.slice(dotIdx + 1) : "other";
-      const ext = normalizeExt(customExtInput.value || detectedExt);
-      const dataUrl = await fileToDataUrl(file);
-
-      const entry = {
-        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
-        name: file.name,
-        ext,
-        size: file.size,
-        mime: file.type || "application/octet-stream",
-        uploader: uploaderInput.value.trim() || "مجهول",
-        createdAt: new Date().toLocaleString("ar-SA"),
-        dataUrl
+      /* ---------------------------------------------------------------
+         App State
+      --------------------------------------------------------------- */
+      const state = {
+        files: [],
+        view: "discover",
+        activeExtDiscover: "all",
+        activeExtVault: "all",
+        sortMode: "date_desc",
+        searchQuery: "",
+        searchMode: "all",
+        searchPerformed: false,
+        pendingUploadFile: null,
+        pendingUploadDataUrl: "",
+        pendingCoverDataUrl: "",
+        coverTargetFileId: null,
+        deleteTargetId: null,
+        exeTargetId: null,
+        sbConfig: { url: "", key: "", bucket: "vault-files", table: "vault_items", enabled: false },
+        security: { maxSizeMb: 25, deleteMode: "pin", deletePin: "", blockedExts: "" },
+        currentUser: null, // { username, displayName }
+        storageBackend: "indexeddb" // "supabase" | "indexeddb" | "memory" 
       };
 
-      const items = [entry, ...readVault()];
-      writeVault(items);
-      uploadForm.reset();
-      activeExt = "ALL";
-      render();
-    });
+      let dbPromise = null;
+      let currentPreviewText = "";
 
-    function runUnifiedSearch() {
-      const raw = searchQuery.value.trim();
-      let mode = searchMode.value;
-      let q = raw.toLowerCase();
+      /* ---------------------------------------------------------------
+         Utility Helpers (XSS protection, BigInt ext norm, sanitize)
+      --------------------------------------------------------------- */
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
 
-      if (mode === "fileInExt" || (mode === "all" && raw.includes(":"))) {
-        const [extPart, ...rest] = raw.split(":");
-        const filePart = rest.join(":").trim().toLowerCase();
-        appliedFilter = {
-          mode: "fileInExt",
-          ext: normalizeExt(extPart),
-          q: filePart
+      function normalizeExt(raw) {
+        if (raw == null) return "other";
+        let s = String(raw).trim().toLowerCase().replace(/^\.+/, "").replace(/\./g, "");
+        if (!s) return "other";
+        // Clamp pure numeric extensions to MAX_NUMERIC_EXT using BigInt
+        if (/^\d+$/.test(s)) {
+          try {
+            let n = BigInt(s);
+            if (n > MAX_NUMERIC_EXT) n = MAX_NUMERIC_EXT;
+            return n.toString();
+          } catch (_) {
+            return MAX_NUMERIC_EXT.toString();
+          }
+        }
+        // Keep safe chars
+        s = s.replace(/[^a-z0-9\u0600-\u06ff_-]/g, "");
+        return s || "other";
+      }
+
+      function extractExtFromName(filename) {
+        const clean = String(filename || "").trim();
+        const lastDot = clean.lastIndexOf(".");
+        if (lastDot <= 0 || lastDot === clean.length - 1) return "";
+        return clean.slice(lastDot + 1);
+      }
+
+      function sanitizeFileName(name) {
+        const raw = String(name || "file").trim();
+        const stripped = raw
+          .replace(/[/\\:*?"<>|]/g, "_")
+          .replace(/[\u0000-\u001f\u007f]/g, "")
+          .replace(/\.{2,}/g, ".")
+          .trim();
+        return stripped.slice(0, 140) || "file";
+      }
+
+      function formatSize(bytes) {
+        const b = Number(bytes) || 0;
+        if (b < 1024) return `${b} B`;
+        const kb = b / 1024;
+        if (kb < 1024) return `${kb.toFixed(kb >= 100 ? 0 : 1)} KB`;
+        const mb = kb / 1024;
+        return `${mb.toFixed(mb >= 100 ? 1 : 2)} MB`;
+      }
+
+      function formatDateAr(iso) {
+        try {
+          const d = new Date(iso);
+          if (Number.isNaN(d.getTime())) return "—";
+          return new Intl.DateTimeFormat("ar-SA", {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+          }).format(d);
+        } catch (_) {
+          return String(iso || "—");
+        }
+      }
+
+
+      function dataUrlToText(dataUrl) {
+        try {
+          if (!dataUrl || !dataUrl.startsWith("data:")) return "";
+          const parts = dataUrl.split(",");
+          if (parts.length < 2) return "";
+          const isBase64 = parts[0].includes(";base64");
+          if (!isBase64) return decodeURIComponent(parts.slice(1).join(","));
+          const bin = atob(parts.slice(1).join(","));
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          return new TextDecoder("utf-8", { fatal: false }).decode(bytes);
+        } catch (_) {
+          return "";
+        }
+      }
+
+      /* ---------------------------------------------------------------
+         PE / UPX + BinMod Executable Icon Extractor (Pure JS)
+         Reads RT_ICON (3) & RT_GROUP_ICON (14) directly from PE
+         Resource Directory (handles standard PE, UPX, and BinMod-
+         patched/renamed UPX sections).
+      --------------------------------------------------------------- */
+      function uint8ToBase64(bytes) {
+        let bin = "";
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        }
+        return btoa(bin);
+      }
+
+      function dataUrlToArrayBuffer(dataUrl) {
+        try {
+          if (!dataUrl || !dataUrl.startsWith("data:")) return null;
+          const idx = dataUrl.indexOf(",");
+          if (idx === -1) return null;
+          const meta = dataUrl.slice(0, idx);
+          const payload = dataUrl.slice(idx + 1);
+          if (!meta.includes(";base64")) {
+            return new TextEncoder().encode(decodeURIComponent(payload)).buffer;
+          }
+          const bin = atob(payload);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          return bytes.buffer;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function detectPePacker(bytes, sections) {
+        const names = sections.map((s) => s.name.toLowerCase());
+        const hasUpxSec = names.some((n) => n.startsWith("upx"));
+        const hasEmptyFirst = sections.length >= 2 && sections[0].virtualSize > 0 && sections[0].sizeOfRawData === 0;
+        // Scan first 64KB + section headers for UPX! / BinMod strings
+        const scanLen = Math.min(bytes.length, 65536);
+        let ascii = "";
+        for (let i = 0; i < scanLen; i++) {
+          const c = bytes[i];
+          ascii += (c >= 32 && c <= 126) ? String.fromCharCode(c) : " ";
+        }
+        const lowAscii = ascii.toLowerCase();
+        const hasUpxMagic = ascii.includes("UPX!");
+        const hasBinModHint = lowAscii.includes("binmod") || (hasEmptyFirst && !hasUpxSec);
+        if (hasUpxMagic && hasBinModHint) return "UPX + BinMod";
+        if (hasUpxSec && (hasBinModHint || !hasUpxMagic)) return "UPX + BinMod";
+        if (hasUpxMagic || hasUpxSec) return "UPX";
+        if (hasEmptyFirst) return "UPX / BinMod (محتمَل)";
+        return "PE قياسي";
+      }
+
+      function buildIcoDataUrlFromDib(dibBytes) {
+        if (!dibBytes || dibBytes.length < 40) return null;
+        const dv = new DataView(dibBytes.buffer, dibBytes.byteOffset, dibBytes.byteLength);
+        const biSize = dv.getUint32(0, true);
+        if (biSize < 40) return null;
+        const width = Math.abs(dv.getInt32(4, true)) || 32;
+        const rawH = Math.abs(dv.getInt32(8, true)) || 64;
+        const height = Math.max(1, Math.round(rawH / 2));
+        const bitCount = dv.getUint16(14, true) || 32;
+
+        const out = new Uint8Array(6 + 16 + dibBytes.length);
+        const odv = new DataView(out.buffer);
+        // ICONDIR (6 bytes)
+        odv.setUint16(0, 0, true);
+        odv.setUint16(2, 1, true); // type = ICO
+        odv.setUint16(4, 1, true); // count = 1
+        // ICONDIRENTRY (16 bytes)
+        out[6] = width >= 256 ? 0 : width;
+        out[7] = height >= 256 ? 0 : height;
+        out[8] = 0;
+        out[9] = 0;
+        odv.setUint16(10, 1, true); // color planes
+        odv.setUint16(12, bitCount, true);
+        odv.setUint32(14, dibBytes.length, true);
+        odv.setUint32(18, 22, true); // offset to image data
+        out.set(dibBytes, 22);
+        return {
+          dataUrl: "data:image/x-icon;base64," + uint8ToBase64(out),
+          width,
+          height,
+          bitCount,
+          format: "ICO"
         };
-      } else {
-        appliedFilter = { mode, q };
       }
-      render();
-    }
 
-    unifiedSearchBtn.addEventListener("click", runUnifiedSearch);
-    searchQuery.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        runUnifiedSearch();
+      function readPeIconsFromBuffer(buffer) {
+        if (!buffer || buffer.byteLength < 64) return null;
+        const dv = new DataView(buffer);
+        const bytes = new Uint8Array(buffer);
+
+        // DOS MZ Header
+        if (dv.getUint16(0, true) !== 0x5A4D) return null;
+        const peOff = dv.getUint32(0x3C, true);
+        if (peOff + 24 > buffer.byteLength) return null;
+        // PE\0\0 signature
+        if (dv.getUint32(peOff, true) !== 0x00004550) return null;
+
+        const coffOff = peOff + 4;
+        const numSections = dv.getUint16(coffOff + 2, true);
+        const sizeOfOpt = dv.getUint16(coffOff + 16, true);
+        const optOff = coffOff + 20;
+        if (optOff + sizeOfOpt > buffer.byteLength || sizeOfOpt < 96) return null;
+
+        const optMagic = dv.getUint16(optOff, true);
+        const isPe64 = optMagic === 0x020B;
+        if (optMagic !== 0x010B && !isPe64) return null;
+
+        const dataDirBase = optOff + (isPe64 ? 112 : 96);
+        let rsrcRva = 0;
+        let rsrcSize = 0;
+        if (dataDirBase + 24 <= buffer.byteLength) {
+          rsrcRva = dv.getUint32(dataDirBase + 16, true); // index 2 = IMAGE_DIRECTORY_ENTRY_RESOURCE
+          rsrcSize = dv.getUint32(dataDirBase + 20, true);
+        }
+
+        // Parse Section Headers
+        const secTableOff = optOff + sizeOfOpt;
+        const sections = [];
+        for (let i = 0; i < numSections; i++) {
+          const sOff = secTableOff + i * 40;
+          if (sOff + 40 > buffer.byteLength) break;
+          let name = "";
+          for (let j = 0; j < 8; j++) {
+            const c = bytes[sOff + j];
+            if (c === 0) break;
+            name += String.fromCharCode(c);
+          }
+          sections.push({
+            name: name.trim(),
+            virtualSize: dv.getUint32(sOff + 8, true),
+            virtualAddress: dv.getUint32(sOff + 12, true),
+            sizeOfRawData: dv.getUint32(sOff + 16, true),
+            pointerToRawData: dv.getUint32(sOff + 20, true)
+          });
+        }
+
+        const packer = detectPePacker(bytes, sections);
+
+        function rvaToOffset(rva) {
+          if (!rva) return -1;
+          for (const sec of sections) {
+            const span = Math.max(sec.virtualSize, sec.sizeOfRawData);
+            if (rva >= sec.virtualAddress && rva < sec.virtualAddress + span) {
+              const raw = sec.pointerToRawData + (rva - sec.virtualAddress);
+              if (raw >= 0 && raw < buffer.byteLength) return raw;
+            }
+          }
+          return -1;
+        }
+
+        // Determine Resource Directory base (supports standard, UPX2, or BinMod-renamed .rsrc)
+        let rsrcBase = rvaToOffset(rsrcRva);
+        if (rsrcBase < 0) {
+          const candidate = sections.find((s) => {
+            const low = s.name.toLowerCase();
+            return low === ".rsrc" || low === "upx2" || low.includes("rsrc");
+          });
+          if (candidate && candidate.pointerToRawData > 0 && candidate.pointerToRawData < buffer.byteLength) {
+            rsrcBase = candidate.pointerToRawData;
+            rsrcRva = candidate.virtualAddress;
+          }
+        }
+        if (rsrcBase < 0 || rsrcBase + 16 > buffer.byteLength) {
+          return { dataUrl: "", packer, found: false, reason: "لم يتم العثور على جدول الموارد (.rsrc) داخل الملف التنفيذي" };
+        }
+
+        function readDirEntries(dirOff) {
+          if (dirOff < 0 || dirOff + 16 > buffer.byteLength) return [];
+          const namedCount = dv.getUint16(dirOff + 12, true);
+          const idCount = dv.getUint16(dirOff + 14, true);
+          const total = Math.min(namedCount + idCount, 256);
+          const entries = [];
+          for (let i = 0; i < total; i++) {
+            const eOff = dirOff + 16 + i * 8;
+            if (eOff + 8 > buffer.byteLength) break;
+            const nameOrId = dv.getUint32(eOff, true);
+            const dataOrSub = dv.getUint32(eOff + 4, true);
+            entries.push({
+              isNamed: (nameOrId & 0x80000000) !== 0,
+              id: nameOrId & 0x7FFFFFFF,
+              isDir: (dataOrSub & 0x80000000) !== 0,
+              offset: dataOrSub & 0x7FFFFFFF
+            });
+          }
+          return entries;
+        }
+
+        // Level 1: Find RT_ICON (3)
+        const level1 = readDirEntries(rsrcBase);
+        const iconTypeEntry = level1.find((e) => !e.isNamed && e.id === 3 && e.isDir);
+        if (!iconTypeEntry) {
+          return { dataUrl: "", packer, found: false, reason: "لا يحتوي الملف على موارد أيقونة (RT_ICON)" };
+        }
+
+        const extracted = [];
+        const level2 = readDirEntries(rsrcBase + iconTypeEntry.offset);
+        for (const iconNode of level2) {
+          if (!iconNode.isDir) continue;
+          const level3 = readDirEntries(rsrcBase + iconNode.offset);
+          for (const langNode of level3) {
+            if (langNode.isDir) continue;
+            const dataEntryOff = rsrcBase + langNode.offset;
+            if (dataEntryOff + 16 > buffer.byteLength) continue;
+            const dataRva = dv.getUint32(dataEntryOff, true);
+            const dataSize = dv.getUint32(dataEntryOff + 4, true);
+            if (!dataSize || dataSize > 8 * 1024 * 1024) continue;
+
+            // Map data RVA via sections (or relative fallback if BinMod shifted rsrc)
+            let dataOff = rvaToOffset(dataRva);
+            if (dataOff < 0 && rsrcRva && dataRva >= rsrcRva) {
+              dataOff = rsrcBase + (dataRva - rsrcRva);
+            }
+            if (dataOff < 0 || dataOff + dataSize > buffer.byteLength) continue;
+
+            const iconBytes = new Uint8Array(buffer, dataOff, dataSize);
+            // Check PNG magic header (modern Vista+ 256x256 compressed icons)
+            if (
+              iconBytes.length >= 8 &&
+              iconBytes[0] === 0x89 && iconBytes[1] === 0x50 &&
+              iconBytes[2] === 0x4E && iconBytes[3] === 0x47 &&
+              iconBytes[4] === 0x0D && iconBytes[5] === 0x0A &&
+              iconBytes[6] === 0x1A && iconBytes[7] === 0x0A
+            ) {
+              const w = iconBytes.length >= 24 ? dv.getUint32(dataOff + 16, false) : 256;
+              const h = iconBytes.length >= 24 ? dv.getUint32(dataOff + 20, false) : 256;
+              extracted.push({
+                dataUrl: "data:image/png;base64," + uint8ToBase64(iconBytes),
+                width: w || 256,
+                height: h || 256,
+                bitCount: 32,
+                size: dataSize,
+                format: "PNG",
+                score: (w || 256) * (h || 256) * 64 + dataSize
+              });
+            } else {
+              const ico = buildIcoDataUrlFromDib(iconBytes);
+              if (ico) {
+                extracted.push({
+                  ...ico,
+                  size: dataSize,
+                  score: ico.width * ico.height * (ico.bitCount || 16) + dataSize
+                });
+              }
+            }
+            break; // First language variant per icon id is sufficient
+          }
+        }
+
+        if (!extracted.length) {
+          return { dataUrl: "", packer, found: false, reason: "تعذر فك أيقونات PE (قد تكون مشفرة بالكامل)" };
+        }
+
+        extracted.sort((a, b) => b.score - a.score);
+        const best = extracted[0];
+        return {
+          found: true,
+          packer,
+          dataUrl: best.dataUrl,
+          width: best.width,
+          height: best.height,
+          format: best.format,
+          iconCount: extracted.length,
+          sections: sections.map((s) => s.name).filter(Boolean)
+        };
       }
-    });
 
-    function matchesFilter(item) {
-      if (activeExt !== "ALL" && item.ext !== activeExt) return false;
-      const { mode, q, ext } = appliedFilter;
-      if (mode === "ext") return !q || item.ext.includes(q);
-      if (mode === "file") return !q || item.name.toLowerCase().includes(q);
-      if (mode === "fileInExt") {
-        const extOk = !ext || ext === "other" ? true : item.ext.includes(ext);
-        const nameOk = !q || item.name.toLowerCase().includes(q);
-        return extOk && nameOk;
+      /* ---------------------------------------------------------------
+         Custom Accounts & Hashing (Pure JS — No Google Login)
+      --------------------------------------------------------------- */
+      async function hashSecret(text) {
+        const s = String(text || "");
+        if (!s) return "";
+        try {
+          if (window.crypto && crypto.subtle) {
+            const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("vault_v2:" + s));
+            return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+          }
+        } catch (_) {}
+        let h = 2166136261;
+        for (let i = 0; i < s.length; i++) {
+          h ^= s.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return "fb_" + (h >>> 0).toString(16);
       }
-      return !q || item.name.toLowerCase().includes(q) || item.ext.includes(q) || item.uploader.toLowerCase().includes(q);
-    }
 
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-    }
+      function getAccounts() {
+        const arr = safeLocalGet(STORAGE_ACCOUNTS_KEY, []);
+        return Array.isArray(arr) ? arr : [];
+      }
 
-    function formatSize(bytes) {
-      if (bytes < 1024) return `${bytes} B`;
-      if (bytes < 1048576) return `${(bytes / 1024).toFixed(1)} KB`;
-      return `${(bytes / 1048576).toFixed(2)} MB`;
-    }
+      function saveAccounts(arr) {
+        safeLocalSet(STORAGE_ACCOUNTS_KEY, arr);
+      }
 
-    function removeItem(id) {
-      writeVault(readVault().filter(x => x.id !== id));
-      render();
-    }
+      function normalizeUsername(u) {
+        return String(u || "").trim().toLowerCase().replace(/[^a-z0-9_.-]/g, "");
+      }
 
-    function render() {
-      const all = readVault();
-      const filtered = all.filter(matchesFilter);
+      function updateAuthUI() {
+        const topBtn = document.getElementById("authTopBtn");
+        const sideLabel = document.getElementById("sidebarAuthLabel");
+        const loggedBox = document.getElementById("authLoggedInBox");
+        const formsBox = document.getElementById("authFormsBox");
+        const uploaderInput = document.getElementById("uploaderInput");
 
-      const exts = Array.from(new Set(all.map(x => x.ext))).sort((a, b) => a.localeCompare(b));
-      extStrip.innerHTML = [
-        `<button type="button" class="chip ${activeExt === "ALL" ? "active" : ""}" data-ext="ALL">الكل (${all.length})</button>`,
-        ...exts.map(ext => {
-          const count = all.filter(x => x.ext === ext).length;
-          return `<button type="button" class="chip ${activeExt === ext ? "active" : ""}" data-ext="${escapeHtml(ext)}">.${escapeHtml(ext)} (${count})</button>`;
-        })
-      ].join("");
+        if (state.currentUser) {
+          topBtn.textContent = `👤 ${state.currentUser.displayName}`;
+          sideLabel.textContent = `${state.currentUser.displayName} (@${state.currentUser.username})`;
+          loggedBox.style.display = "block";
+          formsBox.style.display = "none";
+          document.getElementById("authCurrentDisplay").textContent = state.currentUser.displayName;
+          document.getElementById("authCurrentUser").textContent = `@${state.currentUser.username}`;
+          if (uploaderInput && !uploaderInput.value.trim()) {
+            uploaderInput.value = state.currentUser.displayName;
+          }
+        } else {
+          topBtn.textContent = "تسجيل الدخول";
+          sideLabel.textContent = "تسجيل الدخول / حساب خاص";
+          loggedBox.style.display = "none";
+          formsBox.style.display = "block";
+        }
+        syncDeleteModeOptions();
+        updateDeleteModeHint();
+      }
 
-      extStrip.querySelectorAll(".chip").forEach(btn => {
-        btn.addEventListener("click", () => {
-          activeExt = btn.dataset.ext;
-          render();
+      function syncDeleteModeOptions() {
+        const sel = document.getElementById("deleteModeSelect");
+        if (!sel) return;
+        const prev = sel.value || "pin";
+        const isLoggedIn = Boolean(state.currentUser);
+        const options = [
+          { value: "pin", label: "رمز PIN فقط" },
+          ...(isLoggedIn ? [
+            { value: "owner", label: "المالك فقط" },
+            { value: "owner_pin", label: "المالك أو رمز PIN" }
+          ] : []),
+          { value: "open", label: "مفتوح للجميع" }
+        ];
+        sel.innerHTML = options.map((o) => `<option value="${o.value}">${o.label}</option>`).join("");
+        const stillValid = options.some((o) => o.value === prev);
+        sel.value = stillValid ? prev : "pin";
+      }
+
+      function updateDeleteModeHint() {
+        const mode = document.getElementById("deleteModeSelect")?.value || "pin";
+        const hint = document.getElementById("deleteModeHint");
+        const pinWrap = document.getElementById("uploadDeletePinWrap");
+        if (!hint || !pinWrap) return;
+
+        if (mode === "owner") {
+          pinWrap.style.display = "none";
+          hint.textContent = state.currentUser
+            ? `سيُسمح بالحذف لحسابك فقط (@${state.currentUser.username}).`
+            : "سجّل الدخول بحسابك أولاً لتفعيل خيار المالك فقط.";
+        } else if (mode === "owner_pin") {
+          pinWrap.style.display = "block";
+          hint.textContent = state.currentUser
+            ? `يمكن لحسابك (@${state.currentUser.username}) الحذف مباشرة، أو أي شخص يملك PIN هذا الملف.`
+            : "سجّل الدخول لربط الملكية، ويمكن لغير المالك الحذف برمز PIN.";
+        } else if (mode === "pin") {
+          pinWrap.style.display = "block";
+          hint.textContent = "سيُطلب رمز PIN الخاص بهذا الملف عند الحذف.";
+        } else {
+          pinWrap.style.display = "none";
+          hint.textContent = "يمكن لأي شخص حذف هذا الملف دون قيد.";
+        }
+      }
+
+      function fileDeletePolicyLabel(file) {
+        const m = file.deleteMode || "pin";
+        if (m === "owner") return { short: "👤 مالك", title: `الحذف للمالك فقط${file.owner ? ` (@${file.owner})` : ""}` };
+        if (m === "owner_pin") return { short: "👤+🔑", title: `الحذف للمالك${file.owner ? ` (@${file.owner})` : ""} أو برمز PIN` };
+        if (m === "open") return { short: "🔓 عام", title: "الحذف متاح للجميع" };
+        return { short: "🔑 PIN", title: "الحذف يتطلب رمز PIN الخاص بهذا الملف" };
+      }
+
+      function safeLocalGet(key, fallback) {
+        try {
+          const v = localStorage.getItem(key);
+          return v ? JSON.parse(v) : fallback;
+        } catch (_) {
+          return fallback;
+        }
+      }
+
+      function safeLocalSet(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function showToast(msg, type = "ok") {
+        const wrap = document.getElementById("toastWrap");
+        if (!wrap) return;
+        const el = document.createElement("div");
+        el.className = `toast ${type}`;
+        el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = "0";
+          el.style.transform = "translateY(8px)";
+          el.style.transition = "0.25s ease";
+          setTimeout(() => el.remove(), 260);
+        }, 3200);
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+        }
+        return Promise.resolve(fallbackCopy(text));
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (_) {}
+        ta.remove();
+      }
+
+      function getBlockedSet() {
+        return new Set(
+          String(state.security.blockedExts || "")
+            .split(/[,\s]+/)
+            .map((x) => normalizeExt(x))
+            .filter((x) => x && x !== "other")
+        );
+      }
+
+      function uid() {
+        return "vf_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+      }
+
+      /* ---------------------------------------------------------------
+         IndexedDB Layer (Safe fallback for large files)
+      --------------------------------------------------------------- */
+      function openDb() {
+        if (dbPromise) return dbPromise;
+        dbPromise = new Promise((resolve, reject) => {
+          if (!("indexedDB" in window)) {
+            reject(new Error("IndexedDB unavailable"));
+            return;
+          }
+          try {
+            const req = indexedDB.open(DB_NAME, 2);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains(DB_STORE)) {
+                db.createObjectStore(DB_STORE, { keyPath: "id" });
+              }
+              if (!db.objectStoreNames.contains(DB_META_STORE)) {
+                db.createObjectStore(DB_META_STORE, { keyPath: "key" });
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error || new Error("IndexedDB error"));
+          } catch (err) {
+            reject(err);
+          }
         });
-      });
-
-      const grouped = new Map();
-      for (const item of filtered) {
-        if (!grouped.has(item.ext)) grouped.set(item.ext, []);
-        grouped.get(item.ext).push(item);
+        return dbPromise;
       }
 
-      if (!grouped.size) {
-        sectionsContainer.innerHTML = `<div class="section-card"><p class="file-meta" style="margin:0">لا توجد ملفات مطابقة لهذا القسم أو البحث.</p></div>`;
-        return;
+      async function idbGetAll() {
+        const db = await openDb();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(DB_STORE, "readonly");
+          const req = tx.objectStore(DB_STORE).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
       }
 
-      const sortedExts = Array.from(grouped.keys()).sort((a, b) => a.localeCompare(b));
-      sectionsContainer.innerHTML = sortedExts.map(ext => {
-        const items = grouped.get(ext);
+      async function idbPut(item) {
+        const db = await openDb();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(DB_STORE, "readwrite");
+          tx.objectStore(DB_STORE).put(item);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function idbDelete(id) {
+        const db = await openDb();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(DB_STORE, "readwrite");
+          tx.objectStore(DB_STORE).delete(id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function idbMetaSet(key, value) {
+        try {
+          const db = await openDb();
+          return new Promise((resolve) => {
+            const tx = db.transaction(DB_META_STORE, "readwrite");
+            tx.objectStore(DB_META_STORE).put({ key, value });
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          });
+        } catch (_) {
+          return false;
+        }
+      }
+
+      async function idbMetaGet(key, fallback = null) {
+        try {
+          const db = await openDb();
+          return new Promise((resolve) => {
+            const tx = db.transaction(DB_META_STORE, "readonly");
+            const req = tx.objectStore(DB_META_STORE).get(key);
+            req.onsuccess = () => resolve(req.result ? req.result.value : fallback);
+            req.onerror = () => resolve(fallback);
+          });
+        } catch (_) {
+          return fallback;
+        }
+      }
+
+      async function persistSessionForever(user) {
+        safeLocalSet(STORAGE_SESSION_KEY, user);
+        await idbMetaSet(STORAGE_SESSION_KEY, user);
+        // Request persistent storage quota from browser so restarts never wipe login/data
+        try {
+          if (navigator.storage && navigator.storage.persist) {
+            navigator.storage.persist().catch(() => {});
+          }
+        } catch (_) {}
+      }
+
+      async function saveAccountsForever(arr) {
+        safeLocalSet(STORAGE_ACCOUNTS_KEY, arr);
+        await idbMetaSet(STORAGE_ACCOUNTS_KEY, arr);
+      }
+
+      /* ---------------------------------------------------------------
+         Supabase Cloud Storage + Table REST API (CORS-friendly)
+      --------------------------------------------------------------- */
+      function sbHeaders(extra = {}) {
+        return {
+          apikey: state.sbConfig.key,
+          Authorization: `Bearer ${state.sbConfig.key}`,
+          ...extra
+        };
+      }
+
+      function sbCleanUrl() {
+        return String(state.sbConfig.url || "").trim().replace(/\/+$/, "");
+      }
+
+      async function sbTestConnection() {
+        const base = sbCleanUrl();
+        if (!base || !state.sbConfig.key) throw new Error("يرجى إدخال الرابط والمفتاح أولاً");
+        if (!base.startsWith("https://")) throw new Error("يجب أن يبدأ الرابط بـ https://");
+        const res = await fetch(`${base}/rest/v1/${encodeURIComponent(state.sbConfig.table)}?select=id&limit=1`, {
+          method: "GET",
+          headers: sbHeaders()
+        });
+        if (!res.ok) throw new Error(`خطأ اتصال Supabase (${res.status})`);
+        return true;
+      }
+
+      async function sbFetchAll() {
+        const base = sbCleanUrl();
+        const res = await fetch(`${base}/rest/v1/${encodeURIComponent(state.sbConfig.table)}?select=*&order=created_at.desc`, {
+          method: "GET",
+          headers: sbHeaders()
+        });
+        if (!res.ok) throw new Error(`تعذر جلب البيانات (${res.status})`);
+        const rows = await res.json();
+        return (rows || []).map((r) => ({
+          id: r.id,
+          name: r.name,
+          ext: normalizeExt(r.ext),
+          size: Number(r.size) || 0,
+          mime: r.mime || "application/octet-stream",
+          uploader: r.uploader || "غير محدد",
+          description: r.description || "",
+          createdAt: r.created_at || new Date().toISOString(),
+          storagePath: r.storage_path || "",
+          dataUrl: r.file_url || "",
+          coverUrl: r.cover_url || ""
+        }));
+      }
+
+      async function sbInsertFile(item, fileBlob, coverBlob) {
+        const base = sbCleanUrl();
+        const bucket = encodeURIComponent(state.sbConfig.bucket);
+        let fileUrl = item.dataUrl;
+        let storagePath = "";
+        let coverUrl = item.coverUrl || "";
+
+        if (fileBlob) {
+          storagePath = `${item.ext}/${item.id}_${item.name}`;
+          const upRes = await fetch(`${base}/storage/v1/object/${bucket}/${storagePath.split("/").map(encodeURIComponent).join("/")}`, {
+            method: "POST",
+            headers: sbHeaders({
+              "Content-Type": fileBlob.type || "application/octet-stream",
+              "x-upsert": "true"
+            }),
+            body: fileBlob
+          });
+          if (!upRes.ok) throw new Error(`فشل رفع الملف إلى Storage (${upRes.status})`);
+          fileUrl = `${base}/storage/v1/object/public/${bucket}/${storagePath.split("/").map(encodeURIComponent).join("/")}`;
+        }
+
+        if (coverBlob) {
+          const coverPath = `covers/${item.id}_cover.png`;
+          const cRes = await fetch(`${base}/storage/v1/object/${bucket}/${coverPath.split("/").map(encodeURIComponent).join("/")}`, {
+            method: "POST",
+            headers: sbHeaders({
+              "Content-Type": coverBlob.type || "image/png",
+              "x-upsert": "true"
+            }),
+            body: coverBlob
+          });
+          if (cRes.ok) {
+            coverUrl = `${base}/storage/v1/object/public/${bucket}/${coverPath.split("/").map(encodeURIComponent).join("/")}`;
+          }
+        }
+
+        const payload = {
+          id: item.id,
+          name: item.name,
+          ext: item.ext,
+          size: item.size,
+          mime: item.mime,
+          uploader: item.uploader,
+          description: item.description,
+          created_at: item.createdAt,
+          storage_path: storagePath,
+          file_url: fileUrl,
+          cover_url: coverUrl
+        };
+
+        const dbRes = await fetch(`${base}/rest/v1/${encodeURIComponent(state.sbConfig.table)}`, {
+          method: "POST",
+          headers: sbHeaders({
+            "Content-Type": "application/json",
+            Prefer: "return=representation"
+          }),
+          body: JSON.stringify(payload)
+        });
+        if (!dbRes.ok) throw new Error(`فشل حفظ وصف الملف (${dbRes.status})`);
+
+        return { ...item, storagePath, dataUrl: fileUrl, coverUrl };
+      }
+
+      async function sbUpdateCover(id, coverUrl) {
+        const base = sbCleanUrl();
+        const res = await fetch(`${base}/rest/v1/${encodeURIComponent(state.sbConfig.table)}?id=eq.${encodeURIComponent(id)}`, {
+          method: "PATCH",
+          headers: sbHeaders({ "Content-Type": "application/json" }),
+          body: JSON.stringify({ cover_url: coverUrl })
+        });
+        if (!res.ok) throw new Error(`فشل تحديث الصورة (${res.status})`);
+      }
+
+      async function sbDeleteItem(item) {
+        const base = sbCleanUrl();
+        const res = await fetch(`${base}/rest/v1/${encodeURIComponent(state.sbConfig.table)}?id=eq.${encodeURIComponent(item.id)}`, {
+          method: "DELETE",
+          headers: sbHeaders()
+        });
+        if (!res.ok) throw new Error(`فشل حذف السجل (${res.status})`);
+        if (item.storagePath) {
+          const bucket = encodeURIComponent(state.sbConfig.bucket);
+          await fetch(`${base}/storage/v1/object/${bucket}/${item.storagePath.split("/").map(encodeURIComponent).join("/")}`, {
+            method: "DELETE",
+            headers: sbHeaders()
+          }).catch(() => {});
+        }
+      }
+
+      function updateStorageBadge() {
+        const dot = document.getElementById("storageStatusDot");
+        const txt = document.getElementById("storageStatusText");
+        const target = document.getElementById("uploadTargetBadge");
+        const tag = document.getElementById("sbModeTag");
+        if (state.storageBackend === "supabase") {
+          dot.className = "status-dot cloud";
+          txt.textContent = "سحابي: Supabase متصل";
+          if (target) target.textContent = "الوجهة: Supabase Storage";
+          if (tag) tag.textContent = "متصل";
+        } else if (state.storageBackend === "indexeddb") {
+          dot.className = "status-dot";
+          txt.textContent = "محلي: IndexedDB";
+          if (target) target.textContent = "الوجهة: IndexedDB المحلي";
+          if (tag) tag.textContent = "محلي";
+        } else {
+          dot.className = "status-dot err";
+          txt.textContent = "ذاكرة مؤقتة (In-Memory)";
+          if (target) target.textContent = "الوجهة: ذاكرة الجلسة";
+          if (tag) tag.textContent = "مؤقت";
+        }
+
+        const delInd = document.getElementById("deleteLockIndicator");
+        if (delInd) delInd.textContent = "🛡️ صلاحيات الحذف لكل ملف";
+      }
+
+      /* ---------------------------------------------------------------
+         Terms of Use Workflow
+         - Guest entry: shown every visit when logged out
+         - Logged-in account: shown once per account
+         - First-time upload: shown once before first upload
+         - Per-file custom terms: shown before downloading that file
+      --------------------------------------------------------------- */
+      let termsPendingCallback = null;
+      let termsPendingMandatory = true;
+
+      function openTermsModal({ title, htmlBody, agreeText, mandatory = true, onAccept }) {
+        termsPendingCallback = onAccept || null;
+        termsPendingMandatory = mandatory;
+
+        document.getElementById("termsModalTitle").textContent = title;
+        document.getElementById("termsModalBody").innerHTML = htmlBody;
+        document.getElementById("termsAgreeLabel").textContent = agreeText || "أقر بقراءة الشروط والموافقة عليها";
+        const chk = document.getElementById("termsAgreeCheck");
+        const acceptBtn = document.getElementById("termsAcceptBtn");
+        const closeBtn = document.getElementById("termsCloseBtn");
+        const declineBtn = document.getElementById("termsDeclineBtn");
+
+        chk.checked = false;
+        acceptBtn.disabled = true;
+        closeBtn.style.display = mandatory ? "none" : "inline-flex";
+        declineBtn.style.display = mandatory ? "none" : "inline-flex";
+
+        openModal("termsModal");
+      }
+
+      function getSiteTermsHtml() {
         return `
-          <section class="section-card">
-            <div class="section-head">
-              <strong>قسم الصيغة: .${escapeHtml(ext)}</strong>
-              <span class="file-meta">${items.length} ملف</span>
-            </div>
-            <div class="files-grid">
-              ${items.map(item => `
-                <article class="file-card">
-                  <div>
-                    <div class="file-name">${escapeHtml(item.name)}</div>
-                    <div class="file-meta">${escapeHtml(item.uploader)} • ${formatSize(item.size)} • ${escapeHtml(item.createdAt)}</div>
-                  </div>
-                  <div class="actions">
-                    <a class="btn-ghost" style="text-decoration:none;border-radius:12px" href="${item.dataUrl}" download="${escapeHtml(item.name)}">تحميل</a>
-                    <button type="button" class="btn-ghost" onclick="removeItem('${item.id}')">حذف</button>
-                  </div>
-                </article>
-              `).join("")}
-            </div>
-          </section>
+          <p style="margin-bottom:8px;"><strong>مرحباً بك في خزينة الصيغ والملفات.</strong> باستخدامك هذا الموقع فإنك توافق على ما يلي:</p>
+          <ul style="padding-right:18px;display:flex;flex-direction:column;gap:6px;">
+            <li>عدم رفع أي ملفات ضارة أو مخالفة أو تحتوي على برمجيات خبيثة.</li>
+            <li>المسؤولية الكاملة عن تشغيل أي ملفات تنفيذية (مثل <code>.exe</code> أو السكربتات) تقع على المستخدم.</li>
+            <li>احترام حقوق الملكية وشروط الاستخدام الخاصة بكل ملف يضعه صاحبه.</li>
+            <li>تُحفظ بيانات جلستك المحلية لسهولة الاستخدام وتبقى دائمة حتى تسجّل الخروج.</li>
+          </ul>
         `;
-      }).join("");
-    }
+      }
 
-    render();
+      function getUploadTermsHtml() {
+        return `
+          <p style="margin-bottom:8px;"><strong>شروط رفع ونشر الملفات (للمرة الأولى):</strong></p>
+          <ul style="padding-right:18px;display:flex;flex-direction:column;gap:6px;">
+            <li>أقر بأنني أملك حق نشر ومشاركة هذا الملف.</li>
+            <li>أتحمل كامل المسؤولية عن محتوى الملف ووصفه وشروط الاستخدام المرفقة به.</li>
+            <li>أتعهد باختيار صلاحية الحذف المناسبة للملف (PIN / المالك / عام).</li>
+          </ul>
+        `;
+      }
+
+      function showSiteTermsIfNeeded() {
+        if (state.currentUser) {
+          const acceptedMap = safeLocalGet(STORAGE_TERMS_USERS_KEY, {});
+          if (acceptedMap && acceptedMap[state.currentUser.username]) return;
+          openTermsModal({
+            title: "شروط الاستخدام (مرة واحدة لحسابك)",
+            htmlBody: getSiteTermsHtml(),
+            agreeText: `أوافق على شروط الاستخدام لحساب @${state.currentUser.username}`,
+            mandatory: true,
+            onAccept: () => {
+              const map = safeLocalGet(STORAGE_TERMS_USERS_KEY, {});
+              map[state.currentUser.username] = new Date().toISOString();
+              safeLocalSet(STORAGE_TERMS_USERS_KEY, map);
+              idbMetaSet(STORAGE_TERMS_USERS_KEY, map);
+              showToast("شكراً لموافقتك — لن تظهر لك هذه الشروط مجدداً في هذا الحساب.", "ok");
+            }
+          });
+        } else {
+          // Guest (no account): show EVERY time they enter
+          openTermsModal({
+            title: "شروط الاستخدام (دخول بدون حساب)",
+            htmlBody: getSiteTermsHtml(),
+            agreeText: "أوافق على شروط الاستخدام للدخول كزائر",
+            mandatory: true,
+            onAccept: () => {
+              showToast("تمت الموافقة على شروط الاستخدام.", "ok");
+            }
+          });
+        }
+      }
+
+      function ensureUploadTermsAccepted(onReady) {
+        const key = state.currentUser ? `user:${state.currentUser.username}` : "guest";
+        const map = safeLocalGet(STORAGE_UPLOAD_TERMS_KEY, {});
+        if (map && map[key]) {
+          onReady();
+          return;
+        }
+        openTermsModal({
+          title: "شروط رفع ونشر الملفات (أول مرة)",
+          htmlBody: getUploadTermsHtml(),
+          agreeText: "أقر بقراءة شروط رفع الملفات والموافقة عليها",
+          mandatory: false,
+          onAccept: () => {
+            const next = safeLocalGet(STORAGE_UPLOAD_TERMS_KEY, {});
+            next[key] = new Date().toISOString();
+            safeLocalSet(STORAGE_UPLOAD_TERMS_KEY, next);
+            idbMetaSet(STORAGE_UPLOAD_TERMS_KEY, next);
+            onReady();
+          }
+        });
+      }
+
+      function triggerFileDownloadWithTerms(file) {
+        if (!file) return;
+        const doDownload = () => {
+          const a = document.createElement("a");
+          a.href = file.dataUrl || "#";
+          a.download = sanitizeFileName(file.name);
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        };
+        if (file.terms && file.terms.trim()) {
+          openTermsModal({
+            title: `شروط استخدام الملف: ${file.name}`,
+            htmlBody: `<p style="white-space:pre-wrap;margin:0;">${escapeHtml(file.terms.trim())}</p>`,
+            agreeText: "أوافق على شروط استخدام هذا الملف وأرغب بتحميله",
+            mandatory: false,
+            onAccept: doDownload
+          });
+        } else {
+          doDownload();
+        }
+      }
+
+      /* ---------------------------------------------------------------
+         Initialization & Loading Data
+      --------------------------------------------------------------- */
+      async function loadInitialData() {
+        const savedCfg = safeLocalGet(STORAGE_CFG_KEY, null);
+        if (savedCfg) state.sbConfig = { ...state.sbConfig, ...savedCfg };
+
+        const savedSec = safeLocalGet(STORAGE_SEC_KEY, null);
+        if (savedSec) state.security = { ...state.security, ...savedSec };
+
+        // Restore accounts & session permanently (localStorage + IndexedDB fallback)
+        const idbAccounts = await idbMetaGet(STORAGE_ACCOUNTS_KEY, null);
+        const lsAccounts = safeLocalGet(STORAGE_ACCOUNTS_KEY, null);
+        if ((!lsAccounts || !lsAccounts.length) && Array.isArray(idbAccounts) && idbAccounts.length) {
+          safeLocalSet(STORAGE_ACCOUNTS_KEY, idbAccounts);
+        }
+
+        let savedSession = safeLocalGet(STORAGE_SESSION_KEY, null);
+        if (!savedSession || !savedSession.username) {
+          savedSession = await idbMetaGet(STORAGE_SESSION_KEY, null);
+          if (savedSession && savedSession.username) {
+            safeLocalSet(STORAGE_SESSION_KEY, savedSession);
+          }
+        }
+        if (savedSession && savedSession.username) {
+          state.currentUser = savedSession;
+        }
+        updateAuthUI();
+        // Sync Terms acceptance maps from IndexedDB if localStorage was cleared
+        const idbSiteTerms = await idbMetaGet(STORAGE_TERMS_USERS_KEY, null);
+        if (idbSiteTerms && !safeLocalGet(STORAGE_TERMS_USERS_KEY, null)) {
+          safeLocalSet(STORAGE_TERMS_USERS_KEY, idbSiteTerms);
+        }
+        const idbUploadTerms = await idbMetaGet(STORAGE_UPLOAD_TERMS_KEY, null);
+        if (idbUploadTerms && !safeLocalGet(STORAGE_UPLOAD_TERMS_KEY, null)) {
+          safeLocalSet(STORAGE_UPLOAD_TERMS_KEY, idbUploadTerms);
+        }
+
+        syncSettingsInputs();
+
+        // Try Supabase if enabled
+        if (state.sbConfig.enabled && state.sbConfig.url && state.sbConfig.key) {
+          try {
+            state.files = await sbFetchAll();
+            state.storageBackend = "supabase";
+            updateStorageBadge();
+            renderAll();
+            return;
+          } catch (err) {
+            showToast("تعذر الاتصال بـ Supabase — تم التبديل للوضع المحلي: " + err.message, "warn");
+          }
+        }
+
+        // Try IndexedDB
+        try {
+          let rows = await idbGetAll();
+          const seedIds = new Set(["seed_exe_1", "seed_ahk_1", "seed_js_1", "seed_json_1", "seed_num_1"]);
+          const cleanRows = [];
+          for (const f of rows) {
+            if (seedIds.has(f.id)) {
+              await idbDelete(f.id);
+            } else {
+              cleanRows.push(f);
+            }
+          }
+          state.files = cleanRows;
+          state.storageBackend = "indexeddb";
+        } catch (_) {
+          state.files = [];
+          state.storageBackend = "memory";
+        }
+
+        updateStorageBadge();
+        renderAll();
+        showSiteTermsIfNeeded();
+      }
+
+      function syncSettingsInputs() {
+        document.getElementById("sbUrl").value = state.sbConfig.url || "";
+        document.getElementById("sbKey").value = state.sbConfig.key || "";
+        document.getElementById("sbBucket").value = state.sbConfig.bucket || "vault-files";
+        document.getElementById("sbTable").value = state.sbConfig.table || "vault_items";
+
+        document.getElementById("maxSizeMb").value = state.security.maxSizeMb || 25;
+        if (state.security.deleteMode === "hidden") state.security.deleteMode = "pin";
+        document.getElementById("deleteModeSelect").value = state.security.deleteMode || "pin";
+        document.getElementById("deletePinInput").value = state.security.deletePin || "";
+        document.getElementById("blockedExtsInput").value = state.security.blockedExts || "";
+      }
+
+      /* ---------------------------------------------------------------
+         Filtering, Grouping & Sorting
+      --------------------------------------------------------------- */
+      function sortFiles(list) {
+        const arr = [...list];
+        switch (state.sortMode) {
+          case "date_asc":
+            return arr.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+          case "size_desc":
+            return arr.sort((a, b) => (b.size || 0) - (a.size || 0));
+          case "size_asc":
+            return arr.sort((a, b) => (a.size || 0) - (b.size || 0));
+          case "name_asc":
+            return arr.sort((a, b) => String(a.name).localeCompare(String(b.name), "ar"));
+          default:
+            return arr.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        }
+      }
+
+      function getExtCounts(files) {
+        const map = new Map();
+        for (const f of files) {
+          const ext = normalizeExt(f.ext);
+          map.set(ext, (map.get(ext) || 0) + 1);
+        }
+        return Array.from(map.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+      }
+
+      function groupByExt(files) {
+        const groups = new Map();
+        for (const f of files) {
+          const ext = normalizeExt(f.ext);
+          if (!groups.has(ext)) groups.set(ext, []);
+          groups.get(ext).push(f);
+        }
+        return Array.from(groups.entries()).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+      }
+
+      function runUnifiedSearchFilter() {
+        const rawQuery = state.searchQuery.trim().toLowerCase();
+        if (!rawQuery) return sortFiles(state.files);
+
+        // Support shorthand: ext:filename
+        if (rawQuery.includes(":")) {
+          const idx = rawQuery.indexOf(":");
+          const extPart = normalizeExt(rawQuery.slice(0, idx));
+          const filePart = rawQuery.slice(idx + 1).trim();
+          return sortFiles(
+            state.files.filter((f) => {
+              const matchExt = normalizeExt(f.ext) === extPart || normalizeExt(f.ext).includes(extPart);
+              const matchFile = !filePart || f.name.toLowerCase().includes(filePart) || (f.description || "").toLowerCase().includes(filePart);
+              return matchExt && matchFile;
+            })
+          );
+        }
+
+        const mode = state.searchMode;
+        const normQ = normalizeExt(rawQuery);
+        return sortFiles(
+          state.files.filter((f) => {
+            const ext = normalizeExt(f.ext);
+            const name = f.name.toLowerCase();
+            const desc = (f.description || "").toLowerCase();
+            const uploader = (f.uploader || "").toLowerCase();
+            if (mode === "ext") return ext.includes(normQ) || ext === normQ;
+            if (mode === "file") return name.includes(rawQuery) || desc.includes(rawQuery);
+            if (mode === "fileInExt") {
+              const active = state.activeExtVault !== "all" ? state.activeExtVault : null;
+              return (!active || ext === active) && (name.includes(rawQuery) || desc.includes(rawQuery));
+            }
+            return ext.includes(normQ) || name.includes(rawQuery) || desc.includes(rawQuery) || uploader.includes(rawQuery);
+          })
+        );
+      }
+
+      /* ---------------------------------------------------------------
+         Rendering Helpers
+      --------------------------------------------------------------- */
+      function getCoverSrc(file) {
+        return file.coverUrl && file.coverUrl.trim() ? file.coverUrl : SITE_DEFAULT_IMAGE;
+      }
+
+      function renderChipBar(containerId, activeExt, onSelect) {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        const counts = getExtCounts(state.files);
+        let html = `<button type="button" class="ext-chip ${activeExt === "all" ? "active" : ""}" data-ext="all">
+          الكل <span class="chip-count">${state.files.length}</span>
+        </button>`;
+        for (const [ext, count] of counts) {
+          html += `<button type="button" class="ext-chip ${activeExt === ext ? "active" : ""}" data-ext="${escapeHtml(ext)}">
+            <span dir="ltr">.${escapeHtml(ext)}</span>
+            <span class="chip-count">${count}</span>
+          </button>`;
+        }
+        el.innerHTML = html;
+        el.querySelectorAll(".ext-chip").forEach((btn) => {
+          btn.addEventListener("click", () => onSelect(btn.dataset.ext));
+        });
+      }
+
+      function renderFileCardHtml(file) {
+        const ext = normalizeExt(file.ext);
+        const isExe = ext === "exe";
+        const isRisky = RISKY_EXTS.has(ext);
+        const canPreview = TEXT_EXTS.has(ext) || (file.mime || "").startsWith("text/") || (file.mime || "").startsWith("image/") || (file.mime || "").startsWith("audio/") || (file.mime || "").startsWith("video/") || ext === "pdf";
+        const imgSrc = getCoverSrc(file);
+        const showDelete = true;
+
+        return `
+          <article class="file-card" data-id="${escapeHtml(file.id)}">
+            <div class="file-cover ${isExe ? "exe-clickable" : ""}" ${isExe ? `data-action="exe-inspect" data-id="${escapeHtml(file.id)}" title="اضغط على صورة الملف لعرض التفاصيل"` : ""}>
+              <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(file.name)}" loading="lazy" />
+              <div class="cover-top-badges">
+                <span class="cover-ext-tag">.${escapeHtml(ext)}</span>
+                <span class="cover-sec-tag ${isRisky ? "risk" : "safe"}">${isRisky ? "⚠ تنفيذي" : "✓ آمن"}</span>
+              </div>
+              ${!isExe ? `
+                <button type="button" class="cover-upload-btn" data-action="upload-cover" data-id="${escapeHtml(file.id)}" title="رفع أو تغيير صورة هذا الملف">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                  رفع صورة
+                </button>
+              ` : ""}
+            </div>
+            <div class="file-body">
+              <div class="file-name">${escapeHtml(file.name)}</div>
+              <div class="file-info-row">
+                <span>${escapeHtml(formatSize(file.size))}</span>
+                <span>•</span>
+                <span>${escapeHtml(file.uploader || "غير محدد")}</span>
+                <span>•</span>
+                <span title="${escapeHtml(fileDeletePolicyLabel(file).title)}">${escapeHtml(fileDeletePolicyLabel(file).short)}</span>
+              </div>
+              ${file.description ? `<div class="file-desc">${escapeHtml(file.description)}</div>` : ""}
+              ${file.terms && file.terms.trim() ? `<div class="file-info-row" style="color:var(--amber-light);">📜 يتضمن شروط استخدام</div>` : ""}
+              <div class="file-actions">
+                ${canPreview ? `<button type="button" class="btn btn-sm" data-action="preview" data-id="${escapeHtml(file.id)}">معاينة</button>` : ""}
+                ${file.terms && file.terms.trim()
+                  ? `<button type="button" class="btn btn-primary btn-sm" data-action="download-terms" data-id="${escapeHtml(file.id)}" title="يتطلب الموافقة على شروط الملف">تحميل</button>`
+                  : `<a class="btn btn-primary btn-sm" href="${escapeHtml(file.dataUrl || "#")}" download="${escapeHtml(sanitizeFileName(file.name))}">تحميل</a>`}
+                ${showDelete ? `
+                  <button type="button" class="btn btn-danger btn-sm btn-icon-del" data-action="delete" data-id="${escapeHtml(file.id)}" title="حذف الملف">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                  </button>
+                ` : ""}
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderSectionCards(container, files) {
+        if (!files.length) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              <div style="font-weight:800;font-size:1rem;margin-bottom:4px;color:var(--text);">لا توجد ملفات مطابقة</div>
+              <div style="font-size:0.84rem;">جرّب تعديل عبارة البحث أو ارفع ملفاً جديداً إلى الخزينة.</div>
+            </div>`;
+          return;
+        }
+        const groups = groupByExt(files);
+        container.innerHTML = groups.map(([ext, items]) => {
+          const totalSize = items.reduce((sum, x) => sum + (Number(x.size) || 0), 0);
+          return `
+            <section class="section-card">
+              <div class="section-head">
+                <div class="section-ext-badge">
+                  <span class="ext-pill-lg">.${escapeHtml(ext)}</span>
+                  <span>قسم ملفات ${escapeHtml(ext.toUpperCase())}</span>
+                </div>
+                <div class="section-meta">
+                  <span>${items.length} ملف</span>
+                  <span>•</span>
+                  <span>${escapeHtml(formatSize(totalSize))}</span>
+                </div>
+              </div>
+              <div class="files-grid">
+                ${items.map(renderFileCardHtml).join("")}
+              </div>
+            </section>
+          `;
+        }).join("");
+      }
+
+      function renderDiscover() {
+        const statsEl = document.getElementById("discoverStats");
+        const totalSize = state.files.reduce((s, f) => s + (Number(f.size) || 0), 0);
+        const extCounts = getExtCounts(state.files);
+        const exeCount = state.files.filter((f) => normalizeExt(f.ext) === "exe").length;
+        const customImgCount = state.files.filter((f) => Boolean(f.coverUrl)).length;
+
+        statsEl.innerHTML = `
+          <div class="stat-card">
+            <span class="stat-label">إجمالي الملفات</span>
+            <span class="stat-val">${state.files.length}</span>
+            <span class="stat-sub">جاهزة للبحث والتحميل</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">الصيغ النشطة</span>
+            <span class="stat-val">${extCounts.length}</span>
+            <span class="stat-sub">تقسيم ديناميكي دون تجميد</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">الحجم الإجمالي</span>
+            <span class="stat-val">${escapeHtml(formatSize(totalSize))}</span>
+            <span class="stat-sub">الحد الأقصى: ${escapeHtml(state.security.maxSizeMb)} MB/ملف</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">ملفات EXE / صور مخصصة</span>
+            <span class="stat-val">${exeCount} / ${customImgCount}</span>
+            <span class="stat-sub">صورة الموقع تُستخدم تلقائياً</span>
+          </div>
+        `;
+
+        renderChipBar("discoverChipsBar", state.activeExtDiscover, (ext) => {
+          state.activeExtDiscover = ext;
+          renderDiscover();
+          requestAnimationFrame(applyAllSnakeGrids);
+        });
+
+        let filtered = sortFiles(state.files);
+        if (state.activeExtDiscover !== "all") {
+          filtered = filtered.filter((f) => normalizeExt(f.ext) === state.activeExtDiscover);
+        }
+
+        document.getElementById("discoverCountLabel").textContent = `${filtered.length} ملف`;
+        document.getElementById("discoverFilterInfo").textContent =
+          state.activeExtDiscover === "all" ? "عرض الكل" : `تصفية: .${state.activeExtDiscover}`;
+
+        const grid = document.getElementById("discoverGrid");
+        if (!filtered.length) {
+          grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">لا توجد ملفات في هذه الصيغة حالياً.</div>`;
+        } else {
+          grid.innerHTML = filtered.map(renderFileCardHtml).join("");
+        }
+      }
+
+      function renderSearch() {
+        const container = document.getElementById("searchResultsContainer");
+        const summary = document.getElementById("searchSummary");
+        const results = runUnifiedSearchFilter();
+
+        if (!state.searchQuery.trim()) {
+          summary.textContent = `يعرض جميع الملفات (${results.length}) مجمّعة ديناميكياً حسب الصيغة.`;
+        } else {
+          summary.innerHTML = `نتائج البحث عن <span class="hint-code">${escapeHtml(state.searchQuery)}</span>: تم العثور على <strong>${results.length}</strong> ملف.`;
+        }
+        renderSectionCards(container, results);
+      }
+
+      function renderVault() {
+        renderChipBar("vaultChipsBar", state.activeExtVault, (ext) => {
+          state.activeExtVault = ext;
+          renderVault();
+          requestAnimationFrame(applyAllSnakeGrids);
+        });
+
+        let filtered = sortFiles(state.files);
+        if (state.activeExtVault !== "all") {
+          filtered = filtered.filter((f) => normalizeExt(f.ext) === state.activeExtVault);
+        }
+
+        const groupsCount = groupByExt(filtered).length;
+        document.getElementById("vaultCountLabel").textContent = `${groupsCount} قسم • ${filtered.length} ملف`;
+        renderSectionCards(document.getElementById("vaultSectionsContainer"), filtered);
+      }
+
+      function applySnakeGridOrder(grid) {
+        if (!grid) return;
+        const cards = Array.from(grid.querySelectorAll(".file-card"));
+        if (!cards.length) return;
+        const colsStr = window.getComputedStyle(grid).gridTemplateColumns || "";
+        const cols = colsStr ? colsStr.split(" ").filter(Boolean).length : 1;
+        if (cols <= 1) {
+          cards.forEach((card) => {
+            card.style.gridRow = "";
+            card.style.gridColumn = "";
+          });
+          return;
+        }
+        // Boustrophedon (RTL): row 0 right->left, row 1 drops directly down on left->right, repeat
+        for (let i = 0; i < cards.length; i++) {
+          const row = Math.floor(i / cols);
+          const col = i % cols;
+          const gridRow = row + 1;
+          const gridCol = row % 2 === 0 ? (col + 1) : (cols - col);
+          cards[i].style.gridRow = String(gridRow);
+          cards[i].style.gridColumn = String(gridCol);
+        }
+      }
+
+      function applyAllSnakeGrids() {
+        document.querySelectorAll(".files-grid").forEach(applySnakeGridOrder);
+      }
+
+      function renderAll() {
+        document.getElementById("navCountDiscover").textContent = state.files.length;
+        document.getElementById("navCountExts").textContent = getExtCounts(state.files).length;
+        renderDiscover();
+        renderSearch();
+        renderVault();
+        requestAnimationFrame(applyAllSnakeGrids);
+      }
+
+      /* ---------------------------------------------------------------
+         View Switching (Separate Menus)
+      --------------------------------------------------------------- */
+      const VIEW_TITLES = {
+        discover: "ديسكوفر — استكشف الملفات",
+        search: "البحث الموحّد الذكي",
+        vault: "الصيغ والأقسام الديناميكية",
+        upload: "رفع ملف جديد إلى الخزينة",
+        settings: "إعدادات السحابة والأمان"
+      };
+
+      function switchView(viewName) {
+        if (!VIEW_TITLES[viewName]) return;
+        state.view = viewName;
+
+        document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+        const targetView = document.getElementById(`view-${viewName}`);
+        if (targetView) targetView.classList.add("active");
+
+        document.querySelectorAll(".nav-btn").forEach((btn) => {
+          const active = btn.dataset.view === viewName;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-selected", active ? "true" : "false");
+        });
+
+        document.getElementById("topbarTitle").textContent = VIEW_TITLES[viewName];
+
+        // Close mobile drawer
+        document.getElementById("sidebar").classList.remove("open");
+        document.getElementById("sidebarBackdrop").classList.remove("open");
+
+        if (viewName === "search") {
+          setTimeout(() => document.getElementById("searchInput").focus(), 60);
+        }
+        requestAnimationFrame(applyAllSnakeGrids);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      /* ---------------------------------------------------------------
+         Modals (Preview, EXE Inspector, Delete Confirmation)
+      --------------------------------------------------------------- */
+      function openModal(id) {
+        document.getElementById(id).classList.add("open");
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove("open");
+      }
+
+      function closeAllModals() {
+        document.querySelectorAll(".modal-backdrop.open").forEach((m) => m.classList.remove("open"));
+      }
+
+      function openPreviewModal(fileId) {
+        const file = state.files.find((f) => f.id === fileId);
+        if (!file) return;
+        const ext = normalizeExt(file.ext);
+        const body = document.getElementById("previewModalBody");
+        const title = document.getElementById("previewModalTitle");
+        const dl = document.getElementById("previewDownloadLink");
+        const copyBtn = document.getElementById("copyPreviewTextBtn");
+
+        title.textContent = `معاينة: ${file.name}`;
+        dl.href = file.dataUrl || "#";
+        dl.download = sanitizeFileName(file.name);
+        copyBtn.style.display = "none";
+        currentPreviewText = "";
+
+        if ((file.mime || "").startsWith("image/") && file.dataUrl) {
+          body.innerHTML = `<img src="${escapeHtml(file.dataUrl)}" alt="${escapeHtml(file.name)}" class="exe-hero-img" />`;
+        } else if ((file.mime || "").startsWith("audio/") && file.dataUrl) {
+          body.innerHTML = `<audio controls src="${escapeHtml(file.dataUrl)}" style="width:100%;margin:20px 0;"></audio>`;
+        } else if ((file.mime || "").startsWith("video/") && file.dataUrl) {
+          body.innerHTML = `<video controls src="${escapeHtml(file.dataUrl)}" style="width:100%;max-height:420px;border-radius:12px;"></video>`;
+        } else if (ext === "pdf" && file.dataUrl) {
+          body.innerHTML = `<iframe src="${escapeHtml(file.dataUrl)}" style="width:100%;height:460px;border:none;border-radius:12px;background:#fff;"></iframe>`;
+        } else if (TEXT_EXTS.has(ext) || (file.mime || "").startsWith("text/")) {
+          const text = dataUrlToText(file.dataUrl);
+          currentPreviewText = text || "(محتوى الملف مخزّن كرابط سحابي أو فارغ — يمكنك تحميله لعرضه)";
+          body.innerHTML = `<div style="font-size:0.78rem;color:var(--muted);margin-bottom:8px;">صيغة: <span class="hint-code">.${escapeHtml(ext)}</span> • الحجم: ${escapeHtml(formatSize(file.size))}</div>
+            <pre class="code-viewer">${escapeHtml(currentPreviewText)}</pre>`;
+          copyBtn.style.display = "inline-flex";
+        } else {
+          body.innerHTML = `<p style="color:var(--muted);font-size:0.9rem;">المعاينة المباشرة غير مدعومة لهذا النوع، يمكنك تحميل الملف مباشرة.</p>`;
+        }
+        openModal("previewModal");
+      }
+
+      function openExeModal(fileId) {
+        const file = state.files.find((f) => f.id === fileId);
+        if (!file) return;
+        state.exeTargetId = fileId;
+        const imgSrc = getCoverSrc(file);
+        let packerLine = "";
+        const buf = dataUrlToArrayBuffer(file.dataUrl);
+        if (buf) {
+          const peInfo = readPeIconsFromBuffer(buf);
+          if (peInfo) {
+            const extra = peInfo.found ? ` • ${peInfo.iconCount} أيقونة (${peInfo.width}×${peInfo.height} ${peInfo.format})` : "";
+            packerLine = `<tr><td>تحليل PE</td><td><span class="hint-code">${escapeHtml(peInfo.packer)}</span>${escapeHtml(extra)}</td></tr>`;
+          }
+        }
+        document.getElementById("exeModalTitle").textContent = `ملف EXE: ${file.name}`;
+        document.getElementById("exeDownloadLink").href = file.dataUrl || "#";
+        document.getElementById("exeDownloadLink").download = sanitizeFileName(file.name);
+        document.getElementById("exeModalBody").innerHTML = `
+          <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(file.name)}" class="exe-hero-img" />
+          <div style="background:var(--warn-soft);border:1px solid rgba(234,179,8,0.45);color:#fde047;padding:9px 12px;border-radius:10px;font-size:0.8rem;font-weight:700;margin-bottom:12px;">
+            ⚠ تنبيه أمني: الملفات التنفيذية (.exe) قد تحتوي على برامج ضارة؛ تحقّق من المصدر قبل التشغيل.
+          </div>
+          <table class="meta-table">
+            <tbody>
+              <tr><td>اسم الملف</td><td>${escapeHtml(file.name)}</td></tr>
+              <tr><td>الصيغة</td><td><span class="hint-code">.exe</span></td></tr>
+              <tr><td>الحجم</td><td>${escapeHtml(formatSize(file.size))}</td></tr>
+              <tr><td>الرافع</td><td>${escapeHtml(file.uploader || "غير محدد")}</td></tr>
+              ${packerLine}
+              <tr><td>تاريخ الرفع</td><td>${escapeHtml(formatDateAr(file.createdAt))}</td></tr>
+              ${file.description ? `<tr><td>الوصف</td><td>${escapeHtml(file.description)}</td></tr>` : ""}
+            </tbody>
+          </table>
+        `;
+        openModal("exeModal");
+      }
+
+      function isFileOwner(file) {
+        return Boolean(state.currentUser && file && file.owner && state.currentUser.username === file.owner);
+      }
+
+      function requestDelete(fileId) {
+        const file = state.files.find((f) => f.id === fileId);
+        if (!file) return;
+        const mode = file.deleteMode || "pin";
+        const owner = isFileOwner(file);
+
+        if (mode === "owner" && !owner) {
+          if (!state.currentUser) {
+            showToast("هذا الملف محمي — سجّل الدخول بحساب المالك لحذفه.", "warn");
+            openModal("authModal");
+          } else {
+            showToast(`لا تملك صلاحية الحذف. المالك فقط (@${file.owner || "غير محدد"}) يمكنه حذف هذا الملف.`, "err");
+          }
+          return;
+        }
+
+        state.deleteTargetId = fileId;
+        const pinWrap = document.getElementById("deletePinPromptWrap");
+        const pinInput = document.getElementById("confirmDeletePinInput");
+        pinInput.value = "";
+
+        const needsPin = (mode === "pin") || (mode === "owner_pin" && !owner);
+        pinWrap.style.display = needsPin ? "block" : "none";
+
+        let extraNote = "";
+        if (mode === "owner_pin" && owner) {
+          extraNote = " (أنت المالك — لا حاجة لرمز PIN)";
+        } else if (mode === "owner_pin" && !owner) {
+          extraNote = " (أدخل رمز PIN الخاص بهذا الملف أو سجّل الدخول كمالك)";
+        } else if (mode === "pin") {
+          extraNote = " (أدخل رمز PIN الخاص بهذا الملف)";
+        }
+
+        document.getElementById("deleteModalText").textContent = `هل أنت متأكد من حذف الملف «${file.name}»؟${extraNote}`;
+        openModal("deleteModal");
+      }
+
+      async function confirmDelete() {
+        const fileId = state.deleteTargetId;
+        const file = state.files.find((f) => f.id === fileId);
+        if (!file) return;
+
+        const mode = file.deleteMode || "pin";
+        const owner = isFileOwner(file);
+
+        if (mode === "owner" && !owner) {
+          showToast("الحذف مسموح للمالك فقط.", "err");
+          return;
+        }
+
+        if (mode === "pin" || (mode === "owner_pin" && !owner)) {
+          const entered = document.getElementById("confirmDeletePinInput").value.trim();
+          if (!entered) {
+            showToast("يرجى إدخال رمز PIN الخاص بهذا الملف.", "warn");
+            return;
+          }
+          const enteredHash = await hashSecret(entered);
+          const expectedHash = file.deletePinHash || (state.security.deletePin ? await hashSecret(state.security.deletePin) : "");
+          if (!expectedHash || enteredHash !== expectedHash) {
+            showToast("رمز PIN غير صحيح لهذا الملف!", "err");
+            return;
+          }
+        }
+
+        try {
+          if (state.storageBackend === "supabase") {
+            await sbDeleteItem(file);
+          } else if (state.storageBackend === "indexeddb") {
+            await idbDelete(file.id);
+          }
+          state.files = state.files.filter((f) => f.id !== fileId);
+          closeModal("deleteModal");
+          renderAll();
+          showToast(`تم حذف «${file.name}» بنجاح.`, "ok");
+        } catch (err) {
+          showToast("فشل الحذف: " + err.message, "err");
+        }
+      }
+
+      /* ---------------------------------------------------------------
+         Upload Flow (Main file + Optional cover image)
+      --------------------------------------------------------------- */
+      function updateUploadPreview() {
+        const img = document.getElementById("uploadPreviewImg");
+        const cap = document.getElementById("uploadPreviewCaption");
+        const clearBtn = document.getElementById("clearCoverBtn");
+        if (state.pendingCoverDataUrl) {
+          img.src = state.pendingCoverDataUrl;
+          cap.textContent = "صورة مخصصة مرفوعة لهذا الملف.";
+          clearBtn.style.display = "inline-flex";
+        } else {
+          img.src = SITE_DEFAULT_IMAGE;
+          cap.textContent = "الصورة الافتراضية للموقع (تُستخدم تلقائياً إذا لم ترفع صورة).";
+          clearBtn.style.display = "none";
+        }
+      }
+
+      function updateUploadSecurityPanel() {
+        const customRaw = document.getElementById("customExtInput").value.trim();
+        const file = state.pendingUploadFile;
+        const derived = file ? extractExtFromName(file.name) : "";
+        const ext = normalizeExt(customRaw || derived);
+        document.getElementById("chkExt").textContent = ext;
+
+        const titleEl = document.getElementById("coverUploadTitle");
+        const hintEl = document.getElementById("coverUploadHint");
+        if (ext === "exe") {
+          titleEl.textContent = "صورة / أيقونة ملف EXE (اختيارية)";
+          hintEl.textContent = "عند عرض البطاقة، يمكن للمستخدم الضغط على صورة ملف EXE لتكبيرها وعرض التفاصيل.";
+        } else {
+          titleEl.textContent = "زر رفع صورة للملف (اختيارية)";
+          hintEl.textContent = "بما أن الملف ليس EXE، سيظهر أيضاً زر رفع صورة مباشر على البطاقة لاحقاً.";
+        }
+
+        const sizeEl = document.getElementById("chkSize");
+        const riskEl = document.getElementById("chkRisk");
+        const maxBytes = (Number(state.security.maxSizeMb) || 25) * 1024 * 1024;
+        const blocked = getBlockedSet();
+
+        if (!file) {
+          sizeEl.textContent = "—";
+          sizeEl.className = "";
+          riskEl.textContent = "بانتظار ملف";
+          riskEl.className = "tag-ok";
+          return;
+        }
+
+        sizeEl.textContent = formatSize(file.size);
+        sizeEl.className = file.size > maxBytes ? "tag-err" : "tag-ok";
+
+        if (blocked.has(ext)) {
+          riskEl.textContent = "محظور حسب الإعدادات";
+          riskEl.className = "tag-err";
+        } else if (RISKY_EXTS.has(ext)) {
+          riskEl.textContent = "ملف تنفيذي (مع تحذير)";
+          riskEl.className = "tag-warn";
+        } else {
+          riskEl.textContent = "آمن ومقبول";
+          riskEl.className = "tag-ok";
+        }
+      }
+
+      function handleSelectedUploadFile(file) {
+        if (!file) return;
+        const maxBytes = (Number(state.security.maxSizeMb) || 25) * 1024 * 1024;
+        if (file.size > maxBytes) {
+          showToast(`حجم الملف يتجاوز الحد المسموح (${state.security.maxSizeMb} MB).`, "err");
+          return;
+        }
+        state.pendingUploadFile = file;
+        document.getElementById("selectedFileLabel").textContent = `${sanitizeFileName(file.name)} (${formatSize(file.size)})`;
+        updateUploadSecurityPanel();
+
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.pendingUploadDataUrl = String(reader.result || "");
+        };
+        reader.onerror = () => {
+          showToast("تعذر قراءة الملف المحدد.", "err");
+        };
+        reader.readAsDataURL(file);
+
+        // Auto-extract icon for .exe files (including UPX + BinMod packed executables)
+        const customRaw = document.getElementById("customExtInput").value.trim();
+        const ext = normalizeExt(customRaw || extractExtFromName(file.name));
+        if (ext === "exe") {
+          const bufReader = new FileReader();
+          bufReader.onload = () => {
+            try {
+              const info = readPeIconsFromBuffer(bufReader.result);
+              if (info && info.found && info.dataUrl) {
+                if (!state.pendingCoverDataUrl) {
+                  state.pendingCoverDataUrl = info.dataUrl;
+                  updateUploadPreview();
+                  const cap = document.getElementById("uploadPreviewCaption");
+                  if (cap) {
+                    cap.textContent = `تم استخراج أيقونة EXE تلقائياً (${info.width}×${info.height} • ${info.format} • ${info.packer}).`;
+                  }
+                }
+                showToast(`تمت قراءة أيقونة الملف (${info.packer} • ${info.format})!`, "ok");
+              } else if (info && !info.found) {
+                showToast(`${info.packer}: ${info.reason}`, "warn");
+              }
+            } catch (_) {}
+          };
+          bufReader.readAsArrayBuffer(file);
+        }
+      }
+
+      function resetUploadForm() {
+        state.pendingUploadFile = null;
+        state.pendingUploadDataUrl = "";
+        state.pendingCoverDataUrl = "";
+        document.getElementById("uploadFileInput").value = "";
+        document.getElementById("uploadCoverInput").value = "";
+        document.getElementById("customExtInput").value = "";
+        document.getElementById("fileDescInput").value = "";
+        document.getElementById("fileTermsInput").value = "";
+        document.getElementById("deletePinInput").value = "";
+        document.getElementById("deleteModeSelect").value = "pin";
+        updateDeleteModeHint();
+        document.getElementById("selectedFileLabel").textContent = "لم يتم اختيار ملف بعد — يدعم جميع الصيغ";
+        updateUploadPreview();
+        updateUploadSecurityPanel();
+      }
+
+      async function commitUpload() {
+        const file = state.pendingUploadFile;
+        if (!file) {
+          showToast("اختر ملفاً أولاً قبل الحفظ.", "warn");
+          return;
+        }
+
+        const customRaw = document.getElementById("customExtInput").value.trim();
+        const ext = normalizeExt(customRaw || extractExtFromName(file.name));
+        const blocked = getBlockedSet();
+        if (blocked.has(ext)) {
+          showToast(`الصيغة .${ext} محظورة وفق إعدادات الأمان.`, "err");
+          return;
+        }
+
+        const maxBytes = (Number(state.security.maxSizeMb) || 25) * 1024 * 1024;
+        if (file.size > maxBytes) {
+          showToast(`حجم الملف يتجاوز الحد الأقصى (${state.security.maxSizeMb} MB).`, "err");
+          return;
+        }
+
+        const fileDeleteMode = document.getElementById("deleteModeSelect").value || "pin";
+        const fileDeletePinRaw = document.getElementById("deletePinInput").value.trim();
+        if ((fileDeleteMode === "owner" || fileDeleteMode === "owner_pin") && !state.currentUser) {
+          showToast("يرجى تسجيل الدخول بحسابك أولاً لاستخدام صلاحية المالك.", "warn");
+          openModal("authModal");
+          return;
+        }
+        if ((fileDeleteMode === "pin" || fileDeleteMode === "owner_pin") && !fileDeletePinRaw) {
+          showToast("أدخل رمز PIN خاصاً بهذا الملف قبل الرفع.", "warn");
+          document.getElementById("deletePinInput").focus();
+          return;
+        }
+
+        const saveBtn = document.getElementById("saveUploadBtn");
+        saveBtn.disabled = true;
+        saveBtn.textContent = "جارٍ الحفظ والرفع...";
+
+        try {
+          if (!state.pendingUploadDataUrl) {
+            state.pendingUploadDataUrl = await new Promise((res, rej) => {
+              const r = new FileReader();
+              r.onload = () => res(String(r.result || ""));
+              r.onerror = rej;
+              r.readAsDataURL(file);
+            });
+          }
+
+          const fileDeletePinHash = fileDeletePinRaw ? await hashSecret(fileDeletePinRaw) : "";
+          let item = {
+            id: uid(),
+            name: sanitizeFileName(file.name),
+            ext,
+            size: file.size,
+            mime: file.type || "application/octet-stream",
+            uploader: (document.getElementById("uploaderInput").value || (state.currentUser ? state.currentUser.displayName : "زائر")).trim(),
+            owner: state.currentUser ? state.currentUser.username : "",
+            deleteMode: fileDeleteMode,
+            deletePinHash: fileDeletePinHash,
+            description: (document.getElementById("fileDescInput").value || "").trim(),
+            terms: (document.getElementById("fileTermsInput").value || "").trim(),
+            createdAt: new Date().toISOString(),
+            dataUrl: state.pendingUploadDataUrl,
+            coverUrl: state.pendingCoverDataUrl || "" // Empty => auto SITE_DEFAULT_IMAGE on render
+          };
+
+          if (state.storageBackend === "supabase") {
+            let coverBlob = null;
+            if (state.pendingCoverDataUrl) {
+              coverBlob = await (await fetch(state.pendingCoverDataUrl)).blob();
+            }
+            item = await sbInsertFile(item, file, coverBlob);
+          } else if (state.storageBackend === "indexeddb") {
+            await idbPut(item);
+          }
+
+          state.files.unshift(item);
+          resetUploadForm();
+          renderAll();
+          showToast(`تم رفع «${item.name}» بنجاح (.${item.ext})!`, "ok");
+          switchView("discover");
+        } catch (err) {
+          showToast("تعذر رفع الملف: " + err.message, "err");
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.textContent = "حفظ ورفع الملف الآن";
+        }
+      }
+
+      async function applyCoverImageToFile(fileId, imageFile) {
+        const target = state.files.find((f) => f.id === fileId);
+        if (!target || !imageFile) return;
+        if (!imageFile.type.startsWith("image/")) {
+          showToast("يرجى اختيار ملف صورة صالح.", "warn");
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = async () => {
+          const dataUrl = String(reader.result || "");
+          try {
+            if (state.storageBackend === "supabase") {
+              await sbUpdateCover(target.id, dataUrl);
+            } else if (state.storageBackend === "indexeddb") {
+              await idbPut({ ...target, coverUrl: dataUrl });
+            }
+            target.coverUrl = dataUrl;
+            renderAll();
+            showToast(`تم تحديث صورة «${target.name}»!`, "ok");
+            if (document.getElementById("exeModal").classList.contains("open") && state.exeTargetId === fileId) {
+              openExeModal(fileId);
+            }
+          } catch (err) {
+            showToast("تعذر حفظ الصورة: " + err.message, "err");
+          }
+        };
+        reader.readAsDataURL(imageFile);
+      }
+
+      /* ---------------------------------------------------------------
+         Event Delegation & Bindings
+      --------------------------------------------------------------- */
+      function bindEvents() {
+        // Set brand & default images
+        document.getElementById("brandLogoImg").src = SITE_DEFAULT_IMAGE;
+        document.getElementById("heroEmblemImg").src = SITE_DEFAULT_IMAGE;
+        document.getElementById("uploadPreviewImg").src = SITE_DEFAULT_IMAGE;
+
+        // Nav buttons
+        document.querySelectorAll(".nav-btn").forEach((btn) => {
+          btn.addEventListener("click", () => switchView(btn.dataset.view));
+        });
+
+        // Quick goto buttons
+        document.querySelectorAll("[data-goto]").forEach((btn) => {
+          btn.addEventListener("click", () => switchView(btn.dataset.goto));
+        });
+
+        document.getElementById("quickUploadNavBtn").addEventListener("click", () => switchView("upload"));
+
+        // Mobile sidebar drawer
+        document.getElementById("mobileMenuBtn").addEventListener("click", () => {
+          document.getElementById("sidebar").classList.add("open");
+          document.getElementById("sidebarBackdrop").classList.add("open");
+        });
+        document.getElementById("sidebarBackdrop").addEventListener("click", () => {
+          document.getElementById("sidebar").classList.remove("open");
+          document.getElementById("sidebarBackdrop").classList.remove("open");
+        });
+
+        // Sort select
+        document.getElementById("globalSortSelect").addEventListener("change", (e) => {
+          state.sortMode = e.target.value;
+          renderAll();
+        });
+
+        // Unified search form
+        document.getElementById("unifiedSearchForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          state.searchMode = document.getElementById("searchMode").value;
+          state.searchQuery = document.getElementById("searchInput").value;
+          state.searchPerformed = true;
+          renderSearch();
+          requestAnimationFrame(applyAllSnakeGrids);
+        });
+        document.getElementById("clearSearchBtn").addEventListener("click", () => {
+          document.getElementById("searchInput").value = "";
+          state.searchQuery = "";
+          state.searchMode = "all";
+          document.getElementById("searchMode").value = "all";
+          renderSearch();
+          requestAnimationFrame(applyAllSnakeGrids);
+        });
+
+        // Card delegated actions (Preview, EXE inspect, Cover upload, Delete)
+        document.body.addEventListener("click", (e) => {
+          const actionEl = e.target.closest("[data-action]");
+          if (actionEl) {
+            const action = actionEl.dataset.action;
+            const id = actionEl.dataset.id;
+            if (action === "preview") openPreviewModal(id);
+            else if (action === "exe-inspect") openExeModal(id);
+            else if (action === "delete") requestDelete(id);
+            else if (action === "download-terms") {
+              const target = state.files.find((f) => f.id === id);
+              triggerFileDownloadWithTerms(target);
+            }
+            else if (action === "upload-cover") {
+              state.coverTargetFileId = id;
+              const inp = document.getElementById("cardCoverInput");
+              inp.value = "";
+              inp.click();
+            }
+            return;
+          }
+          const closeBtn = e.target.closest("[data-close-modal]");
+          if (closeBtn) closeModal(closeBtn.dataset.closeModal);
+        });
+
+        // Close modal on backdrop click
+        document.querySelectorAll(".modal-backdrop").forEach((bd) => {
+          bd.addEventListener("click", (e) => {
+            if (e.target === bd) {
+              if (bd.id === "termsModal" && termsPendingMandatory) return;
+              bd.classList.remove("open");
+            }
+          });
+        });
+
+        // Terms modal controls
+        document.getElementById("termsAgreeCheck").addEventListener("change", (e) => {
+          document.getElementById("termsAcceptBtn").disabled = !e.target.checked;
+        });
+        document.getElementById("termsAcceptBtn").addEventListener("click", () => {
+          if (!document.getElementById("termsAgreeCheck").checked) return;
+          closeModal("termsModal");
+          const cb = termsPendingCallback;
+          termsPendingCallback = null;
+          if (typeof cb === "function") cb();
+        });
+        document.getElementById("termsCloseBtn").addEventListener("click", () => {
+          if (!termsPendingMandatory) closeModal("termsModal");
+        });
+        document.getElementById("termsDeclineBtn").addEventListener("click", () => {
+          if (!termsPendingMandatory) closeModal("termsModal");
+        });
+
+        // Card cover file input change
+        document.getElementById("cardCoverInput").addEventListener("change", (e) => {
+          const file = e.target.files?.[0];
+          if (file && state.coverTargetFileId) {
+            applyCoverImageToFile(state.coverTargetFileId, file);
+          }
+        });
+
+        // EXE modal extract icon (supports standard PE, UPX, and UPX+BinMod)
+        document.getElementById("exeExtractIconBtn").addEventListener("click", async () => {
+          const target = state.files.find((f) => f.id === state.exeTargetId);
+          if (!target) return;
+          const buf = dataUrlToArrayBuffer(target.dataUrl);
+          if (!buf) {
+            showToast("محتوى الملف غير متوفر محلياً لاستخراج الأيقونة.", "warn");
+            return;
+          }
+          const info = readPeIconsFromBuffer(buf);
+          if (!info || !info.found || !info.dataUrl) {
+            showToast((info && info.reason) || "تعذر استخراج أيقونة من هذا الملف.", "warn");
+            return;
+          }
+          try {
+            if (state.storageBackend === "supabase") {
+              await sbUpdateCover(target.id, info.dataUrl);
+            } else if (state.storageBackend === "indexeddb") {
+              await idbPut({ ...target, coverUrl: info.dataUrl });
+            }
+            target.coverUrl = info.dataUrl;
+            renderAll();
+            openExeModal(target.id);
+            showToast(`تم استخراج أيقونة ${info.packer} (${info.width}×${info.height} ${info.format})!`, "ok");
+          } catch (err) {
+            showToast("تعذر حفظ الأيقونة: " + err.message, "err");
+          }
+        });
+
+        // EXE modal change image
+        document.getElementById("exeChangeImgBtn").addEventListener("click", () => {
+          if (!state.exeTargetId) return;
+          state.coverTargetFileId = state.exeTargetId;
+          const inp = document.getElementById("cardCoverInput");
+          inp.value = "";
+          inp.click();
+        });
+
+        // Delete confirm
+        document.getElementById("confirmDeleteBtn").addEventListener("click", confirmDelete);
+
+        // Copy preview text
+        document.getElementById("copyPreviewTextBtn").addEventListener("click", () => {
+          copyText(currentPreviewText).then(() => showToast("تم نسخ المحتوى إلى الحافظة.", "ok"));
+        });
+
+        // Upload dropzone & inputs
+        const dz = document.getElementById("fileDropzone");
+        const fileInp = document.getElementById("uploadFileInput");
+        dz.addEventListener("click", () => fileInp.click());
+        dz.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            fileInp.click();
+          }
+        });
+        dz.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          dz.classList.add("dragover");
+        });
+        dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+        dz.addEventListener("drop", (e) => {
+          e.preventDefault();
+          dz.classList.remove("dragover");
+          const f = e.dataTransfer?.files?.[0];
+          if (f) handleSelectedUploadFile(f);
+        });
+        fileInp.addEventListener("change", (e) => handleSelectedUploadFile(e.target.files?.[0]));
+
+        document.getElementById("customExtInput").addEventListener("input", updateUploadSecurityPanel);
+
+        document.getElementById("uploadCoverInput").addEventListener("change", (e) => {
+          const img = e.target.files?.[0];
+          if (!img) return;
+          if (!img.type.startsWith("image/")) {
+            showToast("اختر ملف صورة فقط.", "warn");
+            return;
+          }
+          const r = new FileReader();
+          r.onload = () => {
+            state.pendingCoverDataUrl = String(r.result || "");
+            updateUploadPreview();
+          };
+          r.readAsDataURL(img);
+        });
+
+        document.getElementById("clearCoverBtn").addEventListener("click", () => {
+          state.pendingCoverDataUrl = "";
+          document.getElementById("uploadCoverInput").value = "";
+          updateUploadPreview();
+        });
+
+        document.getElementById("saveUploadBtn").addEventListener("click", () => {
+          ensureUploadTermsAccepted(commitUpload);
+        });
+        document.getElementById("resetUploadBtn").addEventListener("click", resetUploadForm);
+
+        // Settings: Supabase
+        document.getElementById("saveSupabaseBtn").addEventListener("click", async () => {
+          state.sbConfig = {
+            url: document.getElementById("sbUrl").value.trim(),
+            key: document.getElementById("sbKey").value.trim(),
+            bucket: document.getElementById("sbBucket").value.trim() || "vault-files",
+            table: document.getElementById("sbTable").value.trim() || "vault_items",
+            enabled: true
+          };
+          safeLocalSet(STORAGE_CFG_KEY, state.sbConfig);
+          try {
+            await sbTestConnection();
+            state.files = await sbFetchAll();
+            state.storageBackend = "supabase";
+            updateStorageBadge();
+            renderAll();
+            showToast("تم الاتصال بـ Supabase وتفعيله بنجاح!", "ok");
+          } catch (err) {
+            state.sbConfig.enabled = false;
+            safeLocalSet(STORAGE_CFG_KEY, state.sbConfig);
+            showToast("فشل الاتصال بـ Supabase: " + err.message, "err");
+          }
+        });
+
+        document.getElementById("testSupabaseBtn").addEventListener("click", async () => {
+          const prev = { ...state.sbConfig };
+          state.sbConfig.url = document.getElementById("sbUrl").value.trim();
+          state.sbConfig.key = document.getElementById("sbKey").value.trim();
+          state.sbConfig.table = document.getElementById("sbTable").value.trim() || "vault_items";
+          try {
+            await sbTestConnection();
+            showToast("الاتصال بـ Supabase ناجح!", "ok");
+          } catch (err) {
+            showToast("فشل الاختبار: " + err.message, "err");
+          } finally {
+            state.sbConfig = prev;
+          }
+        });
+
+        document.getElementById("disconnectSupabaseBtn").addEventListener("click", async () => {
+          state.sbConfig.enabled = false;
+          safeLocalSet(STORAGE_CFG_KEY, state.sbConfig);
+          await loadInitialData();
+          showToast("تم التحويل إلى التخزين المحلي (IndexedDB).", "ok");
+        });
+
+        document.getElementById("copySqlBtn").addEventListener("click", () => {
+          copyText(document.getElementById("supabaseSqlBlock").textContent).then(() => showToast("تم نسخ كود SQL.", "ok"));
+        });
+
+        // Per-file delete policy dropdown hint toggle
+        document.getElementById("deleteModeSelect").addEventListener("change", updateDeleteModeHint);
+
+        // Upload limits (max size & blocked extensions)
+        document.getElementById("saveSecurityBtn").addEventListener("click", () => {
+          state.security = {
+            ...state.security,
+            maxSizeMb: Math.max(1, Math.min(500, Number(document.getElementById("maxSizeMb").value) || 25)),
+            blockedExts: document.getElementById("blockedExtsInput").value.trim()
+          };
+          safeLocalSet(STORAGE_SEC_KEY, state.security);
+          updateUploadSecurityPanel();
+          renderAll();
+          showToast("تم حفظ حدود الرفع والامتدادات المحظورة.", "ok");
+        });
+
+        // Auth modal open buttons
+        document.getElementById("authTopBtn").addEventListener("click", () => openModal("authModal"));
+        document.getElementById("sidebarAuthBtn").addEventListener("click", () => openModal("authModal"));
+
+        // Auth tabs
+        document.getElementById("tabLoginBtn").addEventListener("click", () => {
+          document.getElementById("tabLoginBtn").classList.add("btn-primary");
+          document.getElementById("tabRegisterBtn").classList.remove("btn-primary");
+          document.getElementById("loginForm").style.display = "block";
+          document.getElementById("registerForm").style.display = "none";
+        });
+        document.getElementById("tabRegisterBtn").addEventListener("click", () => {
+          document.getElementById("tabRegisterBtn").classList.add("btn-primary");
+          document.getElementById("tabLoginBtn").classList.remove("btn-primary");
+          document.getElementById("registerForm").style.display = "block";
+          document.getElementById("loginForm").style.display = "none";
+        });
+
+        // Custom Account Login
+        document.getElementById("loginForm").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const username = normalizeUsername(document.getElementById("loginUsername").value);
+          const password = document.getElementById("loginPassword").value;
+          if (!username || !password) return;
+          const accounts = getAccounts();
+          const acc = accounts.find((a) => a.username === username);
+          if (!acc) {
+            showToast("اسم المستخدم غير مسجل.", "err");
+            return;
+          }
+          const passHash = await hashSecret(password);
+          if (passHash !== acc.passHash) {
+            showToast("كلمة المرور غير صحيحة.", "err");
+            return;
+          }
+          state.currentUser = { username: acc.username, displayName: acc.displayName };
+          persistSessionForever(state.currentUser);
+          updateAuthUI();
+          document.getElementById("loginForm").reset();
+          closeModal("authModal");
+          showToast(`أهلاً بك ${acc.displayName}!`, "ok");
+          showSiteTermsIfNeeded();
+        });
+
+        // Custom Account Registration
+        document.getElementById("registerForm").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const displayName = document.getElementById("regDisplayName").value.trim();
+          const username = normalizeUsername(document.getElementById("regUsername").value);
+          const password = document.getElementById("regPassword").value;
+          const confirm = document.getElementById("regPasswordConfirm").value;
+          if (!displayName || username.length < 2) {
+            showToast("أدخل اسماً ظاهراً واسم مستخدم (حرفان إنجليزيان/أرقام على الأقل).", "warn");
+            return;
+          }
+          if (password.length < 4) {
+            showToast("كلمة المرور يجب أن تكون 4 أحرف على الأقل.", "warn");
+            return;
+          }
+          if (password !== confirm) {
+            showToast("كلمتا المرور غير متطابقتين.", "err");
+            return;
+          }
+          const accounts = getAccounts();
+          if (accounts.some((a) => a.username === username)) {
+            showToast("اسم المستخدم مستخدم بالفعل — اختر اسماً آخر.", "warn");
+            return;
+          }
+          const passHash = await hashSecret(password);
+          const newAcc = { username, displayName, passHash, createdAt: new Date().toISOString() };
+          accounts.push(newAcc);
+          saveAccountsForever(accounts);
+          state.currentUser = { username, displayName };
+          persistSessionForever(state.currentUser);
+          updateAuthUI();
+          document.getElementById("registerForm").reset();
+          closeModal("authModal");
+          showToast(`تم إنشاء حسابك (@${username}) وتسجيل الدخول!`, "ok");
+          showSiteTermsIfNeeded();
+        });
+
+        // Logout
+        document.getElementById("logoutBtn").addEventListener("click", () => {
+          state.currentUser = null;
+          persistSessionForever(null);
+          updateAuthUI();
+          closeModal("authModal");
+          showToast("تم تسجيل الخروج.", "ok");
+        });
+
+
+        // Keyboard shortcuts (without breaking unified search)
+        document.addEventListener("keydown", (e) => {
+          const tag = (e.target && e.target.tagName || "").toLowerCase();
+          const isTyping = tag === "input" || tag === "textarea" || tag === "select";
+
+          if (e.key === "Escape") {
+            if (document.getElementById("termsModal").classList.contains("open") && termsPendingMandatory) return;
+            closeAllModals();
+            document.getElementById("sidebar").classList.remove("open");
+            document.getElementById("sidebarBackdrop").classList.remove("open");
+            return;
+          }
+
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+            e.preventDefault();
+            switchView("search");
+            return;
+          }
+
+          if (!isTyping && e.key === "/") {
+            e.preventDefault();
+            switchView("search");
+            return;
+          }
+
+          if (e.altKey) {
+            if (e.key === "1") { e.preventDefault(); switchView("discover"); }
+            else if (e.key === "2") { e.preventDefault(); switchView("search"); }
+            else if (e.key === "3") { e.preventDefault(); switchView("vault"); }
+            else if (e.key === "4") { e.preventDefault(); switchView("upload"); }
+            else if (e.key === "5") { e.preventDefault(); switchView("settings"); }
+          }
+        });
+      }
+
+      /* ---------------------------------------------------------------
+         Boot
+      --------------------------------------------------------------- */
+      window.addEventListener("resize", () => requestAnimationFrame(applyAllSnakeGrids));
+      bindEvents();
+      loadInitialData();
+    })();
   </script>
 </body>
 </html>
