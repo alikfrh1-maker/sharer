@@ -5062,8 +5062,18 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         const copyBtn = document.getElementById("copyPreviewTextBtn");
 
         title.textContent = `معاينة: ${file.name}`;
-        dl.href = file.dataUrl || "#";
-        dl.download = sanitizeFileName(file.name);
+        const prevHasTerms = !!(file.terms && file.terms.trim());
+        if (prevHasTerms) {
+          dl.href = "#";
+          dl.removeAttribute("download");
+        } else {
+          dl.href = file.dataUrl || "#";
+          dl.download = sanitizeFileName(file.name);
+        }
+        dl.onclick = (e) => {
+          e.preventDefault();
+          triggerFileDownloadWithTerms(file);
+        };
         copyBtn.style.display = "none";
         currentPreviewText = "";
 
@@ -5102,8 +5112,19 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           }
         }
         document.getElementById("exeModalTitle").textContent = `ملف EXE: ${file.name}`;
-        document.getElementById("exeDownloadLink").href = file.dataUrl || "#";
-        document.getElementById("exeDownloadLink").download = sanitizeFileName(file.name);
+        const exeDl = document.getElementById("exeDownloadLink");
+        const exeHasTerms = !!(file.terms && file.terms.trim());
+        if (exeHasTerms) {
+          exeDl.href = "#";
+          exeDl.removeAttribute("download");
+        } else {
+          exeDl.href = file.dataUrl || "#";
+          exeDl.download = sanitizeFileName(file.name);
+        }
+        exeDl.onclick = (e) => {
+          e.preventDefault();
+          triggerFileDownloadWithTerms(file);
+        };
         document.getElementById("exeModalBody").innerHTML = `
           <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(file.name)}" class="exe-hero-img" />
           <div style="background:var(--warn-soft);border:1px solid rgba(234,179,8,0.45);color:#fde047;padding:9px 12px;border-radius:10px;font-size:0.8rem;font-weight:700;margin-bottom:12px;">
