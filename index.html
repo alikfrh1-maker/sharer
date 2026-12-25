@@ -1957,37 +1957,39 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
 
   <!-- Custom Accounts / Login Modal (No Google Auth) -->
   <div class="modal-backdrop" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
-    <div class="modal" style="max-width:520px;">
+    <div class="modal modal-sm" style="max-width:540px;width:min(540px,calc(100% - 24px));">
       <div class="modal-head">
         <div class="modal-title" id="reportModalTitle">🚩 إرسال إبلاغ جديد</div>
-        <button class="modal-close" data-close="reportModal">✕</button>
+        <button type="button" class="modal-close" data-close="reportModal" aria-label="إغلاق">✕</button>
       </div>
-      <form id="reportForm" class="modal-body" style="display:flex;flex-direction:column;gap:11px;">
-        <div class="field">
-          <label for="reportTargetType">نوع الإبلاغ</label>
-          <select id="reportTargetType" class="select">
-            <option value="general">إبلاغ عام</option>
-            <option value="user">إبلاغ عن مستخدم</option>
-            <option value="file">إبلاغ عن ملف</option>
-          </select>
+      <form id="reportForm">
+        <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="field" style="display:flex;flex-direction:column;gap:5px;">
+            <label for="reportTargetType">نوع الإبلاغ</label>
+            <select id="reportTargetType" class="select">
+              <option value="general">إبلاغ عام</option>
+              <option value="user">إبلاغ عن مستخدم</option>
+              <option value="file">إبلاغ عن ملف</option>
+            </select>
+          </div>
+          <div class="field" id="reportTargetUserWrap" style="display:none;flex-direction:column;gap:5px;">
+            <label for="reportTargetUserSelect">اختر المستخدم المبلّغ عنه</label>
+            <select id="reportTargetUserSelect" class="select"></select>
+          </div>
+          <div class="field" id="reportTargetFileWrap" style="display:none;flex-direction:column;gap:5px;">
+            <label for="reportTargetFileSelect">اختر الملف المبلّغ عنه</label>
+            <select id="reportTargetFileSelect" class="select"></select>
+          </div>
+          <div class="field" style="display:flex;flex-direction:column;gap:5px;">
+            <label for="reportSubjectInput">عنوان الإبلاغ</label>
+            <input type="text" id="reportSubjectInput" class="input" placeholder="مثال: ملف تالف أو مخالفة أو مشكلة..." required />
+          </div>
+          <div class="field" style="display:flex;flex-direction:column;gap:5px;">
+            <label for="reportMessageInput">تفاصيل الإبلاغ</label>
+            <textarea id="reportMessageInput" class="textarea" rows="4" placeholder="اشرح المشكلة أو سبب الإبلاغ بوضوح..." required></textarea>
+          </div>
         </div>
-        <div class="field" id="reportTargetUserWrap" style="display:none;">
-          <label for="reportTargetUserInput">اسم المستخدم المبلّغ عنه</label>
-          <input type="text" id="reportTargetUserInput" class="input" placeholder="مثال: ahmed" dir="ltr" />
-        </div>
-        <div class="field" id="reportTargetFileWrap" style="display:none;">
-          <label for="reportTargetFileInput">اسم الملف المبلّغ عنه</label>
-          <input type="text" id="reportTargetFileInput" class="input" readonly />
-        </div>
-        <div class="field">
-          <label for="reportSubjectInput">عنوان الإبلاغ</label>
-          <input type="text" id="reportSubjectInput" class="input" placeholder="مثال: ملف تالف أو مخالفة أو مشكلة..." required />
-        </div>
-        <div class="field">
-          <label for="reportMessageInput">تفاصيل الإبلاغ</label>
-          <textarea id="reportMessageInput" class="textarea" rows="4" placeholder="اشرح المشكلة أو سبب الإبلاغ بوضوح..." required></textarea>
-        </div>
-        <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <div class="modal-foot" style="display:flex;gap:8px;justify-content:flex-end;">
           <button type="button" class="btn btn-sm" data-close="reportModal">إلغاء</button>
           <button type="submit" class="btn btn-primary btn-sm">إرسال الإبلاغ</button>
         </div>
@@ -2001,12 +2003,14 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         <div class="modal-title" id="reportAskTitle">💬 السؤال / الرد على الإبلاغ</div>
         <button class="modal-close" data-close="reportAskModal">✕</button>
       </div>
-      <form id="reportAskForm" class="modal-body" style="display:flex;flex-direction:column;gap:11px;">
-        <div class="field">
-          <label for="reportAskInput">رسالتك أو سؤالك عن الإبلاغ</label>
-          <textarea id="reportAskInput" class="textarea" rows="3" placeholder="اكتب سؤالك أو توضيحك حول هذا الإبلاغ..." required></textarea>
+      <form id="reportAskForm">
+        <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="field" style="display:flex;flex-direction:column;gap:5px;">
+            <label for="reportAskInput">رسالتك أو سؤالك عن الإبلاغ</label>
+            <textarea id="reportAskInput" class="textarea" rows="3" placeholder="اكتب سؤالك أو توضيحك حول هذا الإبلاغ..." required></textarea>
+          </div>
         </div>
-        <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <div class="modal-foot" style="display:flex;gap:8px;justify-content:flex-end;">
           <button type="button" class="btn btn-sm" data-close="reportAskModal">إلغاء</button>
           <button type="submit" class="btn btn-primary btn-sm">إرسال الرسالة</button>
         </div>
@@ -2831,6 +2835,14 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
       PHRASE_MAP["تعديل مستخدمين"] = ["Edit Users", "ユーザー編集", "编辑用户", "사용자 수정"];
       PHRASE_MAP["إعطاء صلاحيات"] = ["Grant Perms", "権限付与", "授予权限", "권한 부여"];
       PHRASE_MAP["صلاحية الحذف"] = ["Delete Policy", "削除権限", "删除权限", "삭제 권한"];
+      PHRASE_MAP["اختر المستخدم المبلّغ عنه"] = ["Select Reported User", "対象ユーザーを選択", "选择被举报用户", "신고할 사용자 선택"];
+      PHRASE_MAP["اختر الملف المبلّغ عنه"] = ["Select Reported File", "対象ファイルを選択", "选择被举报文件", "신고할 파일 선택"];
+      PHRASE_MAP["مثال: ملف تالف أو مخالفة أو مشكلة..."] = ["e.g. Broken file, violation, or issue...", "例: 破損ファイル・違反・不具合...", "例如: 文件损坏、违规或问题...", "예: 손상된 파일, 위반 또는 문제..."];
+      PHRASE_MAP["اشرح المشكلة أو سبب الإبلاغ بوضوح..."] = ["Clearly describe the issue or reason...", "問題や通報理由を具体的に入力...", "请清楚描述问题或举报原因...", "문제나 신고 사유를 자세히 설명하세요..."];
+      PHRASE_MAP["اكتب سؤالك أو توضيحك حول هذا الإبلاغ..."] = ["Write your question or clarification...", "質問または補足説明を入力...", "填写您的问题或说明...", "질문이나 설명을 입력하세요..."];
+      PHRASE_MAP["لا توجد ملفات حالياً"] = ["No files available", "ファイルがありません", "暂无可用文件", "사용 가능한 파일 없음"];
+      PHRASE_MAP["اختر مستخدماً للإبلاغ عنه."] = ["Please select a user to report.", "通報するユーザーを選択してください。", "请选择要举报的用户。", "신고할 사용자를 선택하세요."];
+      PHRASE_MAP["اختر ملفاً للإبلاغ عنه."] = ["Please select a file to report.", "通報するファイルを選択してください。", "请选择要举报的文件。", "신고할 파일을 선택하세요."];
       PHRASE_MAP["الإبلاغات"] = ["Reports", "通報", "举报", "신고"];
       PHRASE_MAP["🚩 إبلاغ"] = ["🚩 Report", "🚩 通報", "🚩 举报", "🚩 신고"];
       PHRASE_MAP["إرسال إبلاغ"] = ["Send Report", "通報を送信", "发送举报", "신고 보내기"];
@@ -5346,20 +5358,39 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         openModal("userProfileModal");
       }
 
+      function populateReportTargetSelects(selectedUser = "", selectedFileId = "") {
+        const uSel = document.getElementById("reportTargetUserSelect");
+        if (uSel) {
+          const accs = getAccounts();
+          if (!accs.length) {
+            uSel.innerHTML = `<option value="">لا يوجد مستخدمون مسجلون حالياً.</option>`;
+          } else {
+            uSel.innerHTML = accs.map((a) => `<option value="${escapeHtml(a.username)}">${escapeHtml(a.displayName)} (@${escapeHtml(a.username)})</option>`).join("");
+            if (selectedUser && accs.some((a) => a.username === selectedUser)) uSel.value = selectedUser;
+          }
+        }
+        const fSel = document.getElementById("reportTargetFileSelect");
+        if (fSel) {
+          if (!state.files.length) {
+            fSel.innerHTML = `<option value="">لا توجد ملفات حالياً</option>`;
+          } else {
+            fSel.innerHTML = state.files.map((f) => `<option value="${escapeHtml(f.id)}">${escapeHtml(f.name)} (.${escapeHtml(normalizeExt(f.ext))})</option>`).join("");
+            if (selectedFileId && state.files.some((f) => f.id === selectedFileId)) fSel.value = selectedFileId;
+          }
+        }
+      }
+
       function openReportModal({ targetType = "general", targetUser = "", targetFileId = "", targetFileName = "" } = {}) {
         if (hasPenalty("noReport")) {
           showToast("حسابك معاقَب: ممنوع إرسال الإبلاغات.", "err");
           return;
         }
         state.pendingReportCtx = { targetType, targetUser, targetFileId, targetFileName };
+        populateReportTargetSelects(targetUser, targetFileId);
         const typeSel = document.getElementById("reportTargetType");
         const uWrap = document.getElementById("reportTargetUserWrap");
         const fWrap = document.getElementById("reportTargetFileWrap");
-        const uIn = document.getElementById("reportTargetUserInput");
-        const fIn = document.getElementById("reportTargetFileInput");
         if (typeSel) typeSel.value = targetType;
-        if (uIn) uIn.value = targetUser || "";
-        if (fIn) fIn.value = targetFileName || "";
         if (uWrap) uWrap.style.display = targetType === "user" ? "flex" : "none";
         if (fWrap) fWrap.style.display = targetType === "file" ? "flex" : "none";
         document.getElementById("reportSubjectInput").value = "";
@@ -6437,7 +6468,19 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           e.preventDefault();
           if (hasPenalty("noReport")) { showToast("حسابك معاقَب: ممنوع إرسال الإبلاغات.", "err"); return; }
           const tType = document.getElementById("reportTargetType").value;
-          const tUser = tType === "user" ? normalizeUsername(document.getElementById("reportTargetUserInput").value) : (state.pendingReportCtx?.targetUser || "");
+          let tUser = "";
+          let tFileId = "";
+          let tFileName = "";
+          if (tType === "user") {
+            tUser = document.getElementById("reportTargetUserSelect").value || "";
+            if (!tUser) { showToast("اختر مستخدماً للإبلاغ عنه.", "warn"); return; }
+          } else if (tType === "file") {
+            tFileId = document.getElementById("reportTargetFileSelect").value || "";
+            const targetFile = state.files.find((f) => f.id === tFileId);
+            if (!targetFile) { showToast("اختر ملفاً للإبلاغ عنه.", "warn"); return; }
+            tFileName = targetFile.name;
+            tUser = targetFile.owner || "";
+          }
           const subject = document.getElementById("reportSubjectInput").value.trim();
           const message = document.getElementById("reportMessageInput").value.trim();
           if (!subject || !message) return;
@@ -6446,8 +6489,8 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
             id: "rep_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
             targetType: tType,
             targetUser: tUser,
-            targetFileId: tType === "file" ? (state.pendingReportCtx?.targetFileId || "") : "",
-            targetFileName: tType === "file" ? (state.pendingReportCtx?.targetFileName || "") : "",
+            targetFileId: tFileId,
+            targetFileName: tFileName,
             reporterUsername: state.currentUser ? state.currentUser.username : "guest",
             reporterDisplay: state.currentUser ? state.currentUser.displayName : "Guest",
             subject,
