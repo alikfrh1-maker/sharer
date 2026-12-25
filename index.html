@@ -715,7 +715,7 @@
     }
 
     .file-cover.exe-clickable::after {
-      content: "اضغط لعرض صورة وتفاصيل EXE";
+      content: var(--exe-hover-text, "Click to view EXE icon & details");
       position: absolute;
       inset: auto 0 0 0;
       padding: 6px 10px;
@@ -2270,6 +2270,346 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         }
       };
 
+      /* ---------------------------------------------------------------
+         Full-App Phrase Translator (en, ja, zh, ko; restores original ar)
+         Leaves usernames & code untouched.
+      --------------------------------------------------------------- */
+      const PHRASE_MAP = {
+        // Sidebar & Header
+        "خزينة الصيغ والملفات": ["Format & Files Vault", "形式・ファイル保管庫", "格式与文件保险库", "포맷 & 파일 보관함"],
+        "إصدار السحابة والأمان v2": ["Cloud & Security Edition v2", "クラウド＆セキュリティ版 v2", "云端与安全版 v2", "클라우드 & 보안 에디션 v2"],
+        "ديسكوفر (استكشاف)": ["Discover", "ディスカバー", "发现", "탐색"],
+        "بحث موحّد": ["Unified Search", "統合検索", "统一搜索", "통합 검색"],
+        "الصيغ والأقسام": ["Formats & Sections", "形式・セクション", "格式分区", "형식별 섹션"],
+        "رفع ملف جديد": ["Upload New File", "ファイルアップロード", "上传新文件", "새 파일 업로드"],
+        "تعديل البيانات": ["Edit Profile", "プロフィール編集", "编辑资料", "프로필 수정"],
+        "المستخدمون": ["Users", "ユーザー一覧", "用户列表", "사용자 목록"],
+        "السحابة والأمان": ["Cloud & Security", "クラウド・設定", "云端与安全", "클라우드 & 보안"],
+        "تسجيل الدخول / حساب خاص": ["Sign In / Account", "ログイン / アカウント", "登录 / 账号", "로그인 / 계정"],
+        "محلي: IndexedDB": ["Local: IndexedDB", "ローカル: IndexedDB", "本地: IndexedDB", "로컬: IndexedDB"],
+        "سحابي: Supabase متصل": ["Cloud: Supabase connected", "クラウド: Supabase接続済", "云端: Supabase已连接", "클라우드: Supabase 연결됨"],
+        "ذاكرة مؤقتة (In-Memory)": ["Temporary (In-Memory)", "一時保存 (メモリ)", "临时存储 (内存)", "임시 (메모리)"],
+        "🛡️ صلاحيات الحذف لكل ملف": ["🛡️ Per-file delete policy", "🛡️ ファイル別削除権限", "🛡️ 按文件删除权限", "🛡️ 파일별 삭제 권한"],
+        "تسجيل الدخول": ["Sign In", "ログイン", "登录", "로그인"],
+        "تسجيل الخروج": ["Sign Out", "ログアウト", "退出登录", "로그아웃"],
+        "+ رفع ملف": ["+ Upload", "+ アップロード", "+ 上传", "+ 업로드"],
+        "النطاق:": ["Range:", "範囲:", "范围:", "범위:"],
+        "الأحدث أولاً": ["Newest first", "新しい順", "最新优先", "최신순"],
+        "الأقدم أولاً": ["Oldest first", "古い順", "最早优先", "오래된순"],
+        "الأكبر حجماً": ["Largest first", "大きい順", "体积从大到小", "크기 큰순"],
+        "الأصغر حجماً": ["Smallest first", "小さい順", "体积从小到大", "크기 작은순"],
+        "الاسم (أ – ي)": ["Name (A–Z)", "名前順", "名称排序", "이름순"],
+
+        // Discover
+        "شريط الصيغ السريع": ["Quick Formats Bar", "クイック形式バー", "快捷格式栏", "빠른 형식 바"],
+        "أبرز الملفات المضافة": ["Featured Files", "注目のファイル", "精选文件", "주요 파일"],
+        "عرض الكل": ["Show All", "すべて表示", "显示全部", "전체 보기"],
+        "الكل": ["All", "すべて", "全部", "전체"],
+        "إجمالي الملفات": ["Total Files", "ファイル総数", "文件总数", "전체 파일"],
+        "جاهزة للبحث والتحميل": ["Ready to search & download", "検索・ダウンロード可能", "支持搜索和下载", "검색 및 다운로드 가능"],
+        "الصيغ النشطة": ["Active Formats", "有効な形式", "当前格式数", "활성 형식"],
+        "تقسيم ديناميكي دون تجميد": ["Dynamic grouping, zero lag", "高速動的グループ化", "动态分组不卡顿", "동적 그룹화"],
+        "الحجم الإجمالي": ["Total Size", "合計サイズ", "总大小", "전체 크기"],
+        "ملفات EXE / صور مخصصة": ["EXE / Custom Images", "EXE / カスタム画像", "EXE / 自定义封面", "EXE / 맞춤 이미지"],
+        "صورة الموقع تُستخدم تلقائياً": ["Site logo used automatically", "サイト画像を自動適用", "默认自动使用站点图", "사이트 이미지 자동 적용"],
+        "لا توجد ملفات في هذه الصيغة حالياً.": ["No files in this format yet.", "この形式のファイルはありません。", "该格式下暂无文件。", "이 형식의 파일이 없습니다."],
+        "لا توجد ملفات مطابقة": ["No matching files", "一致するファイルがありません", "没有匹配的文件", "일치하는 파일 없음"],
+        "جرّب تعديل عبارة البحث أو ارفع ملفاً جديداً إلى الخزينة.": ["Try another search term or upload a new file.", "検索語を変更するか新しいファイルをアップロードしてください。", "请尝试其他关键词或上传新文件。", "검색어를 바꾸거나 새 파일을 업로드하세요."],
+
+        // Search
+        "البحث الموحّد الذكي": ["Unified Smart Search", "統合スマート検索", "统一智能搜索", "통합 스마트 검색"],
+        "الكل (صيغة + اسم)": ["All (Format + Name)", "すべて (形式+名前)", "全部 (格式+名称)", "전체 (형식+이름)"],
+        "حسب الصيغة فقط": ["Format Only", "形式のみ", "仅按格式", "형식만"],
+        "حسب اسم الملف فقط": ["Filename Only", "ファイル名のみ", "仅按文件名", "파일명만"],
+        "ملف داخل صيغة": ["File Inside Format", "形式内ファイル", "格式内文件", "형식 내 파일"],
+        "بحث": ["Search", "検索", "搜索", "검색"],
+        "مسح البحث": ["Clear", "クリア", "清除", "초기화"],
+        "أدخل كلمة للبحث أو اضغط «بحث» لعرض جميع الملفات مجمّعة حسب الصيغة.": ["Enter a query or click Search to list all files grouped by format.", "検索語を入力するか「検索」を押して全ファイルを形式別に表示します。", "输入关键词或点击搜索以按格式列出所有文件。", "검색어를 입력하거나 검색을 눌러 모든 파일을 표시하세요."],
+        "يدعم الصيغة المختصرة:": ["Supports shorthand:", "短縮構文対応:", "支持简写语法:", "단축 문법 지원:"],
+        "أو": ["or", "または", "或", "또는"],
+        "التصفية السريعة حسب الصيغة": ["Quick Filter by Format", "形式で絞り込み", "按格式快速筛选", "형식별 빠른 필터"],
+
+        // File Cards
+        "⚠ تنفيذي": ["⚠ Executable", "⚠ 実行形式", "⚠ 可执行", "⚠ 실행파일"],
+        "✓ آمن": ["✓ Safe", "✓ 安全", "✓ 安全", "✓ 안전"],
+        "رفع صورة": ["Upload Image", "画像を登録", "上传封面", "이미지 업로드"],
+        "معاينة": ["Preview", "プレビュー", "预览", "미리보기"],
+        "تحميل": ["Download", "ダウンロード", "下载", "다운로드"],
+        "📜 يتضمن شروط استخدام": ["📜 Has usage terms", "📜 利用規約あり", "📜 含使用条款", "📜 이용약관 포함"],
+        "🔑 PIN": ["🔑 PIN", "🔑 PIN", "🔑 PIN", "🔑 PIN"],
+        "👤 مالك": ["👤 Owner", "👤 所有者", "👤 所有者", "👤 소유자"],
+        "🔓 عام": ["🔓 Public", "🔓 公開", "🔓 公开", "🔓 공개"],
+
+        // Upload View
+        "رفع ملف إلى الخزينة": ["Upload File to Vault", "保管庫へアップロード", "上传文件到保险库", "보관함에 파일 업로드"],
+        "الوجهة: IndexedDB": ["Target: IndexedDB", "保存先: IndexedDB", "目标: IndexedDB", "대상: IndexedDB"],
+        "الوجهة: IndexedDB المحلي": ["Target: Local IndexedDB", "保存先: ローカル IndexedDB", "目标: 本地 IndexedDB", "대상: 로컬 IndexedDB"],
+        "الوجهة: Supabase Storage": ["Target: Supabase Storage", "保存先: Supabase Storage", "目标: Supabase Storage", "대상: Supabase Storage"],
+        "الوجهة: ذاكرة الجلسة": ["Target: Session Memory", "保存先: セッションメモリ", "目标: 会话内存", "대상: 세션 메모리"],
+        "👑 الرفع باسم مستخدم آخر": ["👑 Uploading on behalf of another user", "👑 他ユーザー名義でアップロード", "👑 代其他用户上传", "👑 다른 사용자로 업로드"],
+        "إلغاء": ["Cancel", "キャンセル", "取消", "취소"],
+        "اضغط لاختيار أي ملف أو اسحبه وأفلته هنا": ["Click to choose any file or drag & drop here", "クリックまたはドラッグ＆ドロップでファイル選択", "点击选择任意文件或拖拽至此处", "클릭하거나 파일을 여기로 드래그하세요"],
+        "لم يتم اختيار ملف بعد — يدعم جميع الصيغ": ["No file selected yet — all formats supported", "未選択 — すべての形式に対応", "尚未选择文件 — 支持所有格式", "선택된 파일 없음 — 모든 형식 지원"],
+        "صيغة مخصصة (اختياري)": ["Custom Format (optional)", "カスタム形式 (任意)", "自定义格式 (可选)", "사용자 지정 형식 (선택)"],
+        "اسم الرافع (اختياري)": ["Uploader Name (optional)", "投稿者名 (任意)", "上传者名称 (可选)", "업로더 이름 (선택)"],
+        "وصف مختصر (اختياري)": ["Short Description (optional)", "簡単な説明 (任意)", "简短描述 (可选)", "간단한 설명 (선택)"],
+        "شروط الاستخدام الخاصة بهذا الملف (اختياري)": ["Custom Usage Terms for this file (optional)", "このファイルの利用規約 (任意)", "此文件的专属使用条款 (可选)", "이 파일의 이용약관 (선택)"],
+        "عند تحميل هذا الملف، سيُطلب من المستخدم الموافقة على هذه الشروط الخاصة أولاً.": ["Users must accept these terms before downloading this file.", "ダウンロード前にこの規約への同意が必要になります。", "下载此文件前必须先同意这些条款。", "파일 다운로드 전 이 약관에 동의해야 합니다."],
+        "صورة الملف (اختيارية)": ["File Cover Image (optional)", "ファイル画像 (任意)", "文件封面图片 (可选)", "파일 이미지 (선택)"],
+        "إذا لم ترفع صورة، سيستخدم الموقع صورته الافتراضية تلقائياً.": ["If no image is uploaded, the default site logo is used automatically.", "未設定の場合はサイト既定のロゴが自動適用されます。", "未上传图片时将自动使用站点默认图标。", "이미지가 없으면 사이트 기본 이미지가 자동 적용됩니다."],
+        "إزالة الصورة": ["Remove Image", "画像を削除", "移除图片", "이미지 제거"],
+        "حفظ ورفع الملف الآن": ["Save & Upload File Now", "今すぐ保存・アップロード", "立即保存并上传", "지금 저장 및 업로드"],
+        "إعادة تعيين": ["Reset", "リセット", "重置", "초기화"],
+        "معاينة صورة البطاقة": ["Card Image Preview", "カード画像プレビュー", "卡片封面预览", "카드 이미지 미리보기"],
+        "الصورة الافتراضية للموقع (تُستبدل تلقائياً عند رفع صورة).": ["Default site image (replaced automatically when you upload an image).", "サイト既定の画像（アップロード時に自動置換）。", "站点默认图片（上传后自动替换）。", "사이트 기본 이미지 (업로드 시 자동 교체)."],
+        "فحص الأمان والمراجعة": ["Security & Review Check", "セキュリティチェック", "安全与审核检查", "보안 및 검토 검사"],
+        "تنظيف اسم الملف": ["Filename Sanitization", "ファイル名サニタイズ", "文件名清理", "파일명 정제"],
+        "جاهز": ["Ready", "準備完了", "就绪", "준비됨"],
+        "الامتداد المطبّع": ["Normalized Extension", "正規化拡張子", "规范化扩展名", "정규화 확장자"],
+        "حجم الملف": ["File Size", "ファイルサイズ", "文件大小", "파일 크기"],
+        "تقييم الامتداد": ["Extension Risk", "拡張子評価", "扩展名评估", "확장자 위험도"],
+        "بانتظار ملف": ["Waiting for file", "ファイル待機中", "等待文件", "파일 대기 중"],
+        "ملف تنفيذي (مع تحذير)": ["Executable (Warning)", "実行ファイル (警告)", "可执行文件 (警告)", "실행 파일 (경고)"],
+        "آمن ومقبول": ["Safe & Allowed", "安全・許可済", "安全且允许", "안전 및 허용"],
+        "محظور حسب الإعدادات": ["Blocked by policy", "設定により禁止", "被策略阻止", "설정에 의해 차단됨"],
+        "صلاحية الحذف لهذا الملف فقط": ["Delete Policy for This File Only", "このファイル専用の削除権限", "仅限此文件的删除权限", "이 파일 전용 삭제 권한"],
+        "تُثبّت هذه الإعدادات مع الملف المرفوع فقط ولا تؤثر على بقية الملفات.": ["These settings apply strictly to this file and do not affect others.", "この設定はこのファイルのみに適用されます。", "这些设置仅固定在此文件上，不影响其他文件。", "이 설정은 업로드한 이 파일에만 적용됩니다."],
+        "من يمكنه حذف هذا الملف؟": ["Who can delete this file?", "誰がこのファイルを削除できますか？", "谁可以删除此文件？", "누가 이 파일을 삭제할 수 있나요?"],
+        "رمز PIN فقط": ["PIN Only", "PINのみ", "仅限 PIN", "PIN만"],
+        "المالك فقط": ["Owner Only", "所有者のみ", "仅限所有者", "소유자만"],
+        "المالك أو رمز PIN": ["Owner or PIN", "所有者またはPIN", "所有者或 PIN", "소유자 또는 PIN"],
+        "مفتوح للجميع": ["Public (Anyone)", "全員に公開", "所有人可删", "전체 허용"],
+        "رمز PIN الخاص بهذا الملف": ["PIN for this file", "このファイルのPIN", "此文件的 PIN", "이 파일의 PIN"],
+        "سيُطلب رمز PIN الخاص بهذا الملف عند الحذف.": ["This file's PIN will be required to delete it.", "削除時にこのファイルのPINが必要です。", "删除此文件时需要输入专属 PIN。", "삭제 시 이 파일의 PIN이 필요합니다."],
+        "حدود الرفع والامتدادات المحظورة": ["Upload Limits & Blocked Extensions", "アップロード上限・禁止拡張子", "上传限制与禁用扩展名", "업로드 제한 및 차단 확장자"],
+        "الحد الأقصى لحجم الملف (MB)": ["Max File Size (MB)", "最大ファイルサイズ (MB)", "最大文件大小 (MB)", "최대 파일 크기 (MB)"],
+        "امتدادات محظورة (مفصولة بفاصلة)": ["Blocked Extensions (comma-separated)", "禁止拡張子 (カンマ区切り)", "禁用扩展名 (逗号分隔)", "차단 확장자 (쉼표 구분)"],
+        "حفظ حدود الرفع": ["Save Upload Limits", "上限設定を保存", "保存上传限制", "업로드 제한 저장"],
+
+        // Profile Edit View
+        "تعديل البيانات الشخصية": ["Edit Personal Profile", "プロフィール編集", "编辑个人资料", "개인 프로필 수정"],
+        "حدّث بيانات حسابك الظاهرة للجميع وتحكّم في إظهار صفحتك داخل قائمة المستخدمين. يتطلب الحفظ توثيق كلمة السر الحالية.": ["Update your public profile details and visibility in the Users Directory. Current password required to save.", "公開プロフィールや表示設定を更新します。保存には現在のパスワードが必要です。", "更新您的公开资料和可见性。保存需验证当前密码。", "공개 프로필 정보 및 표시 여부를 수정합니다. 저장 시 현재 비밀번호가 필요합니다."],
+        "اسم المستخدم الظاهر للجميع": ["Public Display Name", "公開表示名", "公开显示名称", "공개 표시 이름"],
+        "اسم المستخدم (للدخول)": ["Username (for login)", "ユーザー名 (ログイン用)", "用户名 (登录用)", "사용자 아이디 (로그인용)"],
+        "نبذة عن صفحتي (اختياري)": ["Profile Bio (optional)", "自己紹介 (任意)", "个人简介 (可选)", "프로필 소개 (선택)"],
+        "رابط أو وسيلة تواصل (اختياري)": ["Contact / Link (optional)", "連絡先 / リンク (任意)", "联系方式 / 链接 (可选)", "연락처 / 링크 (선택)"],
+        "إظهار صفحتي في قائمة المستخدمين للجميع": ["Show my profile in the public Users Directory", "ユーザー一覧に自分のページを表示する", "在用户列表中公开显示我的主页", "사용자 목록에 내 프로필 공개"],
+        "كلمة السر الجديدة (اتركه فارغاً للإبقاء)": ["New Password (leave blank to keep)", "新しいパスワード (空欄で維持)", "新密码 (留空则不修改)", "새 비밀번호 (비워두면 유지)"],
+        "كلمة السر الحالية (إلزامي للتوثيق)": ["Current Password (required to verify)", "現在のパスワード (必須)", "当前密码 (必填验证)", "현재 비밀번호 (필수 확인)"],
+        "حفظ التعديلات": ["Save Changes", "変更を保存", "保存更改", "변경 사항 저장"],
+
+        // Users View & Modal
+        "قائمة المستخدمين": ["Users Directory", "ユーザー一覧", "用户列表", "사용자 목록"],
+        "اضغط على أي مستخدم لعرض معلوماته وجميع الملفات التي رفعها. إذا كنت مسجلاً بحساب الصانع يمكنك الدخول لحسابه، الرفع باسمه، أو حذفه.": ["Click any user to inspect their profile and uploaded files. Authorized accounts can manage users, upload on their behalf, or grant permissions.", "ユーザーをクリックして詳細と投稿ファイルを表示します。権限があれば管理・代理投稿・削除が可能です。", "点击任意用户查看其资料与上传文件。拥有权限的账号可进行管理、代传或授权。", "사용자를 클릭해 정보와 업로드 파일을 확인하세요. 권한이 있으면 관리할 수 있습니다."],
+        "مستخدم": ["User", "ユーザー", "用户", "사용자"],
+        "حساب محمي غير قابل للحذف": ["Protected immutable account", "保護された削除不可アカウント", "受保护的不可删账号", "삭제 불가 보호 계정"],
+        "ملف المستخدم": ["User Profile", "ユーザープロフィール", "用户资料", "사용자 프로필"],
+        "الاسم الظاهر": ["Display Name", "表示名", "显示名称", "표시 이름"],
+        "اسم المستخدم": ["Username", "ユーザー名", "用户名", "사용자명"],
+        "الدور": ["Role", "役割", "角色", "역할"],
+        "تاريخ الإنشاء": ["Created At", "作成日", "创建日期", "생성일"],
+        "عدد الملفات المرفوعة": ["Uploaded Files", "投稿ファイル数", "上传文件数", "업로드된 파일 수"],
+        "النبذة": ["Bio", "自己紹介", "简介", "소개"],
+        "التواصل": ["Contact", "連絡先", "联系方式", "연락처"],
+        "ظهور الصفحة": ["Visibility", "公開設定", "主页可见性", "공개 여부"],
+        "🔒 مخفية عن العامة": ["🔒 Hidden from public", "🔒 非公開", "🔒 对公众隐藏", "🔒 비공개"],
+        "🌍 ظاهرة للجميع": ["🌍 Public", "🌍 公開中", "🌍 对所有人可见", "🌍 공개"],
+        "لم يرفع هذا المستخدم أي ملفات بعد.": ["This user has not uploaded any files yet.", "まだアップロードされたファイルはありません。", "该用户尚未上传任何文件。", "아직 업로드한 파일이 없습니다."],
+        "حذف المستخدم": ["Delete User", "ユーザーを削除", "删除用户", "사용자 삭제"],
+        "رفع ملف باسمه": ["Upload as User", "このユーザー名義で投稿", "代此用户上传", "이 사용자로 업로드"],
+        "الدخول لهذا الحساب": ["Sign in as User", "このアカウントに入る", "切换至此账号", "이 계정으로 전환"],
+
+        // Settings
+        "التخزين السحابي المشترك (Supabase)": ["Shared Cloud Storage (Supabase)", "共有クラウドストレージ (Supabase)", "共享云端存储 (Supabase)", "공유 클라우드 저장소 (Supabase)"],
+        "محلي": ["Local", "ローカル", "本地", "로컬"],
+        "متصل": ["Connected", "接続済", "已连接", "연결됨"],
+        "مؤقت": ["Temporary", "一時", "临时", "임시"],
+        "اربط الخزينة بمشروع Supabase مجاني يدعم CORS لمشاركة الملفات عبر Storage وجدول وصف. عند عدم الإعداد، يعمل التطبيق تلقائياً عبر IndexedDB المحلي.": ["Connect a free CORS-enabled Supabase project for shared Storage and metadata. Falls back automatically to local IndexedDB when unconfigured.", "無料のCORS対応Supabaseプロジェクトを接続してファイルを共有できます。未設定時はIndexedDBで動作します。", "连接免费且支持 CORS 的 Supabase 项目以共享文件与元数据。未配置时自动使用本地 IndexedDB。", "무료 CORS 지원 Supabase 프로젝트를 연결하여 파일을 공유할 수 있습니다. 미설정 시 IndexedDB로 동작합니다."],
+        "اسم Bucket": ["Bucket Name", "バケット名", "存储桶名称", "버킷 이름"],
+        "اسم الجدول": ["Table Name", "テーブル名", "数据表名称", "테이블 이름"],
+        "حفظ وتفعيل Supabase": ["Save & Enable Supabase", "保存して有効化", "保存并启用 Supabase", "저장 및 Supabase 활성화"],
+        "اختبار الاتصال": ["Test Connection", "接続テスト", "测试连接", "연결 테스트"],
+        "العودة للمحلي": ["Switch to Local", "ローカルへ戻す", "切回本地", "로컬로 전환"],
+        "عرض SQL إنشاء الجدول والسياسات": ["View Table & Policy SQL", "SQLスキーマを表示", "查看建表与策略 SQL", "테이블 및 정책 SQL 보기"],
+        "نسخ كود SQL": ["Copy SQL", "SQLをコピー", "复制 SQL", "SQL 복사"],
+        "👑 تحكم الصانع في الموقع": ["👑 Creator Site Control", "👑 作成者サイト管理", "👑 创建者站点控制", "👑 제작자 사이트 관리"],
+        "إدارة شاملة": ["Full Admin", "全体管理", "全局管理", "전체 관리"],
+        "اسم الموقع": ["Site Name", "サイト名", "站点名称", "사이트 이름"],
+        "الوصف الفرعي / الترحيب": ["Subtitle / Tagline", "サブタイトル", "副标题 / 欢迎语", "부제목 / 환영 문구"],
+        "نص شروط الاستخدام المخصص (اختياري)": ["Custom Site Terms Text (optional)", "カスタム利用規約 (任意)", "自定义站点条款 (可选)", "맞춤 이용약관 텍스트 (선택)"],
+        "نص شروط رفع الملفات المخصص (اختياري)": ["Custom Upload Terms Text (optional)", "カスタム投稿規約 (任意)", "自定义上传条款 (可选)", "맞춤 업로드 약관 텍스트 (선택)"],
+        "حفظ إعدادات الموقع": ["Save Site Settings", "サイト設定を保存", "保存站点设置", "사이트 설정 저장"],
+        "اختصارات لوحة المفاتيح": ["Keyboard Shortcuts", "キーボードショートカット", "键盘快捷键", "키보드 단축키"],
+        "التركيز على البحث الموحّد": ["Focus unified search", "統合検索へフォーカス", "聚焦统一搜索", "통합 검색 포커스"],
+        "تنفيذ البحث داخل حقل البحث": ["Run search inside input", "検索を実行", "在输入框中执行搜索", "입력창에서 검색 실행"],
+        "إغلاق المعاينة أو النوافذ المنبثقة": ["Close preview or modals", "モーダルを閉じる", "关闭预览或弹窗", "미리보기 또는 모달 닫기"],
+        "الانتقال إلى ديسكوفر": ["Go to Discover", "ディスカバーへ移動", "前往发现", "탐색으로 이동"],
+        "الانتقال إلى البحث": ["Go to Search", "検索へ移動", "前往搜索", "검색으로 이동"],
+        "الانتقال إلى الصيغ والأقسام": ["Go to Formats", "セクションへ移動", "前往格式分区", "형식 섹션으로 이동"],
+        "الانتقال إلى رفع ملف": ["Go to Upload", "アップロードへ移動", "前往上传", "업로드로 이동"],
+
+        // Modals
+        "معاينة الملف": ["File Preview", "ファイルプレビュー", "文件预览", "파일 미리보기"],
+        "نسخ الكود": ["Copy Code", "コードをコピー", "复制代码", "코드 복사"],
+        "تحميل الملف": ["Download File", "ファイルをダウンロード", "下载文件", "파일 다운로드"],
+        "إغلاق": ["Close", "閉じる", "关闭", "닫기"],
+        "تفاصيل وصورة الملف التنفيذي (EXE)": ["EXE Details & Icon", "EXE詳細・アイコン", "EXE 详情与图标", "EXE 정보 및 아이콘"],
+        "استخراج أيقونة EXE (UPX+BinMod)": ["Extract EXE Icon (UPX+BinMod)", "EXEアイコン抽出 (UPX+BinMod)", "提取 EXE 图标 (UPX+BinMod)", "EXE 아이콘 추출 (UPX+BinMod)"],
+        "تغيير الصورة": ["Change Image", "画像を変更", "更换封面", "이미지 변경"],
+        "تأكيد حذف الملف": ["Confirm File Deletion", "ファイル削除の確認", "确认删除文件", "파일 삭제 확인"],
+        "أدخل رمز PIN للمتابعة": ["Enter PIN to continue", "続行するにはPINを入力", "请输入 PIN 以继续", "계속하려면 PIN을 입력하세요"],
+        "تأكيد الحذف": ["Confirm Delete", "削除を確定", "确认删除", "삭제 확인"],
+        "حسابات خزينة الصيغ الخاصة": ["Vault Private Accounts", "保管庫プライベートアカウント", "保险库专属账号", "보관함 전용 계정"],
+        "صلاحياتي الحالية": ["My Current Permissions", "現在の権限", "我当前的权限", "내 현재 권한"],
+        "مستخدم عادي (بدون صلاحيات إدارية إضافية)": ["Standard user (no extra admin permissions)", "一般ユーザー (追加権限なし)", "普通用户 (无额外管理权限)", "일반 사용자 (추가 권한 없음)"],
+        "👑 جميع الصلاحيات المطلقة": ["👑 All Full Admin Permissions", "👑 全管理者権限", "👑 全部最高权限", "👑 모든 최고 권한"],
+        "👑 العودة إلى حساب الصانع": ["👑 Return to Creator Account", "👑 作成者アカウントへ戻る", "👑 返回创建者账号", "👑 제작자 계정으로 복귀"],
+        "تغيير كلمة المرور": ["Change Password", "パスワード変更", "修改密码", "비밀번호 변경"],
+        "كلمة المرور الحالية (للتوثيق)": ["Current Password (verify)", "現在のパスワード (確認)", "当前密码 (验证)", "현재 비밀번호 (확인)"],
+        "كلمة المرور الجديدة": ["New Password", "新しいパスワード", "新密码", "새 비밀번호"],
+        "تأكيد كلمة المرور الجديدة": ["Confirm New Password", "新しいパスワード確認", "确认新密码", "새 비밀번호 확인"],
+        "حفظ كلمة المرور الجديدة": ["Save New Password", "新しいパスワードを保存", "保存新密码", "새 비밀번호 저장"],
+        "حذف المستخدم (حسابي)": ["Delete My Account", "アカウントを削除", "删除我的账号", "내 계정 삭제"],
+        "أدخل كلمة مرورك الحالية لتأكيد حذف حسابك نهائياً.": ["Enter your current password to permanently delete your account.", "完全に削除するため現在のパスワードを入力してください。", "请输入当前密码以永久删除账号。", "계정을 영구 삭제하려면 현재 비밀번호를 입력하세요."],
+        "تأكيد حذف حسابي": ["Confirm Account Deletion", "アカウント削除を確定", "确认删除账号", "계정 삭제 확인"],
+        "إنشاء حساب جديد": ["Create Account", "新規登録", "注册新账号", "새 계정 만들기"],
+        "كلمة المرور": ["Password", "パスワード", "密码", "비밀번호"],
+        "دخول": ["Sign In", "ログイン", "登录", "로그인"],
+        "اسم المستخدم (فريد)": ["Username (unique)", "ユーザー名 (一意)", "用户名 (唯一)", "사용자명 (고유)"],
+        "تأكيد كلمة المرور": ["Confirm Password", "パスワード確認", "确认密码", "비밀번호 확인"],
+        "إنشاء الحساب والدخول": ["Create Account & Sign In", "登録してログイン", "注册并登录", "계정 생성 및 로그인"],
+        "شروط الاستخدام": ["Terms & Conditions", "利用規約", "服务条款", "이용약관"],
+        "أقر بقراءة الشروط والموافقة عليها": ["I have read and agree to the terms", "規約を読み同意します", "我已阅读并同意条款", "약관을 읽고 동의합니다"],
+        "موافق ومتابعة": ["Accept & Continue", "同意して続行", "同意并继续", "동의하고 계속"],
+        "تاريخ الرفع": ["Upload Date", "アップロード日", "上传日期", "업로드 날짜"],
+        "الرافع": ["Uploader", "投稿者", "上传者", "업로더"],
+        "الحجم": ["Size", "サイズ", "大小", "크기"],
+        "الصيغة": ["Format", "形式", "格式", "형식"],
+        "الوصف": ["Description", "説明", "描述", "설명"],
+        "تحليل PE": ["PE Analysis", "PE解析", "PE 分析", "PE 분석"],
+        "حذف أي ملف (بدون PIN)": ["Delete any file (no PIN)", "任意のファイル削除 (PIN不要)", "删除任意文件 (免 PIN)", "모든 파일 삭제 (PIN 없이)"],
+        "حذف المستخدمين (عدا الصانع)": ["Delete users (except Creator)", "ユーザー削除 (作成者除く)", "删除用户 (创建者除外)", "사용자 삭제 (제작자 제외)"],
+        "تعديل المستخدمين وكلمات مرورهم": ["Edit users & passwords", "ユーザー・PW編集", "编辑用户及密码", "사용자 및 비밀번호 수정"],
+        "الدخول لحسابات الآخرين": ["Switch into other accounts", "他アカウントへ切替", "切换至其他账号", "다른 계정으로 전환"],
+        "الرفع باسم مستخدمين آخرين": ["Upload on behalf of others", "他ユーザー名義で投稿", "代其他用户上传", "다른 사용자 명의로 업로드"],
+        "إعطاء الصلاحيات للآخرين": ["Grant permissions to others", "権限を他者へ付与", "向他人授予权限", "다른 사용자에게 권한 부여"],
+        "إظهار / إخفاء صفحات المستخدمين": ["Show / hide user profiles", "ユーザーページの表示切替", "显示 / 隐藏用户主页", "사용자 프로필 표시/숨김"],
+        "إدارة التخزين السحابي (Supabase)": ["Manage Cloud Storage (Supabase)", "Supabaseクラウド管理", "管理云端存储 (Supabase)", "클라우드 저장소 관리 (Supabase)"],
+        "تعديل حدود الرفع والامتدادات المحظورة": ["Edit upload limits & blocked exts", "上限・禁止拡張子設定", "修改上传限制与禁用格式", "업로드 제한 및 차단 형식 수정"],
+        "تعديل اسم ووصف الموقع": ["Edit site title & subtitle", "サイト名・説明編集", "修改站点名称与副标题", "사이트 이름 및 부제목 수정"],
+        "تعديل نصوص شروط الاستخدام": ["Edit terms text", "利用規約テキスト編集", "编辑服务条款文本", "이용약관 텍스트 수정"]
+      };
+
+      const LANG_IDX = { en: 0, ja: 1, zh: 2, ko: 3 };
+
+      function trPhrase(text, langCode = state.lang) {
+        if (!text || langCode === "ar") return text;
+        const idx = LANG_IDX[langCode];
+        if (idx === undefined) return text;
+        const trimmed = text.trim();
+        if (PHRASE_MAP[trimmed]) return PHRASE_MAP[trimmed][idx];
+        return text;
+      }
+
+      function translateDomTree(root = document.body, langCode = state.lang) {
+        if (!root) return;
+        const idx = LANG_IDX[langCode];
+        const hoverTexts = {
+          en: '"Click to view EXE icon & details"',
+          ja: '"クリックしてEXE画像と詳細を表示"',
+          zh: '"点击查看 EXE 图标与详情"',
+          ko: '"클릭하여 EXE 아이콘 및 정보 보기"',
+          ar: '"اضغط لعرض صورة وتفاصيل EXE"'
+        };
+        document.documentElement.style.setProperty("--exe-hover-text", hoverTexts[langCode] || hoverTexts.en);
+
+        const skipTags = new Set(["SCRIPT", "STYLE", "PRE", "CODE", "TEXTAREA"]);
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        let node;
+        while ((node = walker.nextNode())) {
+          const parent = node.parentElement;
+          if (!parent || skipTags.has(parent.tagName) || parent.closest("#langSelect") || parent.closest("[data-no-i18n]")) continue;
+          const cur = node.nodeValue;
+          if (!cur || !cur.trim()) continue;
+          if (node.__origAr === undefined) {
+            if (/[؀-ۿ]/.test(cur)) node.__origAr = cur;
+            else continue;
+          }
+          const orig = node.__origAr;
+          if (langCode === "ar") {
+            if (node.nodeValue !== orig) node.nodeValue = orig;
+            continue;
+          }
+          const lead = orig.match(/^\s*/)?.[0] || "";
+          const trail = orig.match(/\s*$/)?.[0] || "";
+          const core = orig.trim();
+          if (PHRASE_MAP[core]) {
+            node.nodeValue = lead + PHRASE_MAP[core][idx] + trail;
+          } else {
+            // Dynamic common patterns (counts like "0 ملف", "1 مستخدم", "0 قسم", "تصفية: .ext")
+            let m;
+            if ((m = core.match(/^(\d+)\s+ملف$/))) {
+              const unit = ["files", "件", "个文件", "개 파일"][idx];
+              node.nodeValue = `${lead}${m[1]} ${unit}${trail}`;
+            } else if ((m = core.match(/^(\d+)\s+مستخدم$/))) {
+              const unit = ["users", "ユーザー", "位用户", "명"][idx];
+              node.nodeValue = `${lead}${m[1]} ${unit}${trail}`;
+            } else if ((m = core.match(/^(\d+)\s+قسم$/))) {
+              const unit = ["sections", "セクション", "个分区", "개 섹션"][idx];
+              node.nodeValue = `${lead}${m[1]} ${unit}${trail}`;
+            } else if ((m = core.match(/^(\d+)\s+قسم\s*•\s*(\d+)\s+ملف$/))) {
+              const u1 = ["sections", "セクション", "分区", "섹션"][idx];
+              const u2 = ["files", "件", "文件", "파일"][idx];
+              node.nodeValue = `${lead}${m[1]} ${u1} • ${m[2]} ${u2}${trail}`;
+            } else if ((m = core.match(/^تصفية:\s*(.+)$/))) {
+              const pfx = ["Filter:", "絞り込み:", "筛选:", "필터:"][idx];
+              node.nodeValue = `${lead}${pfx} ${m[1]}${trail}`;
+            } else if ((m = core.match(/^قسم ملفات\s+(.+)$/))) {
+              const pfx = ["Files Section", "ファイル一覧", "文件分区", "파일 섹션"][idx];
+              node.nodeValue = `${lead}${m[1]} ${pfx}${trail}`;
+            } else if ((m = core.match(/^الحد الأقصى:\s*(.+)$/))) {
+              const pfx = ["Max:", "上限:", "上限:", "최대:"][idx];
+              node.nodeValue = `${lead}${pfx} ${m[1]}${trail}`;
+            } else if ((m = core.match(/^يعرض جميع الملفات\s*\((\d+)\).*$/))) {
+              const tpl = [
+                `Showing all files (${m[1]}) grouped dynamically by format.`,
+                `全ファイル (${m[1]}) を形式別に表示中。`,
+                `正在按格式动态显示全部 ${m[1]} 个文件。`,
+                `모든 파일(${m[1]}개)을 형식별로 표시 중입니다.`
+              ];
+              node.nodeValue = `${lead}${tpl[idx]}${trail}`;
+            } else if ((m = core.match(/^معاينة:\s*(.+)$/))) {
+              const pfx = ["Preview:", "プレビュー:", "预览:", "미리보기:"][idx];
+              node.nodeValue = `${lead}${pfx} ${m[1]}${trail}`;
+            } else if ((m = core.match(/^ملف EXE:\s*(.+)$/))) {
+              const pfx = ["EXE File:", "EXEファイル:", "EXE 文件:", "EXE 파일:"][idx];
+              node.nodeValue = `${lead}${pfx} ${m[1]}${trail}`;
+            } else if ((m = core.match(/^صيغة:\s*$/))) {
+              node.nodeValue = `${lead}${["Format:", "形式:", "格式:", "형식:"][idx]}${trail}`;
+            }
+          }
+        }
+
+        // Translate placeholder, title, aria-label attributes
+        root.querySelectorAll("[placeholder], [title], [aria-label]").forEach((el) => {
+          ["placeholder", "title", "aria-label"].forEach((attr) => {
+            const val = el.getAttribute(attr);
+            if (!val) return;
+            const key = `__orig_${attr}`;
+            if (el[key] === undefined) {
+              if (/[؀-ۿ]/.test(val)) el[key] = val;
+              else return;
+            }
+            const orig = el[key];
+            if (langCode === "ar") {
+              el.setAttribute(attr, orig);
+            } else if (PHRASE_MAP[orig.trim()]) {
+              el.setAttribute(attr, PHRASE_MAP[orig.trim()][idx]);
+            }
+          });
+        });
+      }
+
       function getLangPack() {
         return I18N[state.lang] || I18N.en;
       }
@@ -2367,6 +2707,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           if (sideLbl) sideLbl.textContent = t.sidebarLogin;
         }
 
+        translateDomTree(document.body, langCode);
         if (persist) {
           safeLocalSet(STORAGE_LANG_KEY, langCode);
           idbMetaSet(STORAGE_LANG_KEY, langCode);
@@ -3065,6 +3406,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         populateMyProfileForm();
         renderMyPermsBox();
         updateUploadAsBanner();
+        translateDomTree(document.body, state.lang);
         syncDeleteModeOptions();
         updateDeleteModeHint();
       }
@@ -4012,7 +4354,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
                   ${isCr ? "👑" : "👤"}
                 </div>
                 <div style="min-width:0;">
-                  <div style="font-weight:800;font-size:0.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(acc.displayName)}</div>
+                  <div data-no-i18n style="font-weight:800;font-size:0.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(acc.displayName)}</div>
                   <div style="font-size:0.74rem;color:var(--amber-light);font-family:var(--mono);" dir="ltr">@${escapeHtml(acc.username)}</div>
                 </div>
               </div>
@@ -4263,6 +4605,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         renderSearch();
         renderVault();
         renderUsers();
+        translateDomTree(document.body, state.lang);
         requestAnimationFrame(applyAllSnakeGrids);
       }
 
@@ -4310,7 +4653,11 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
          Modals (Preview, EXE Inspector, Delete Confirmation)
       --------------------------------------------------------------- */
       function openModal(id) {
-        document.getElementById(id).classList.add("open");
+        const m = document.getElementById(id);
+        if (m) {
+          m.classList.add("open");
+          translateDomTree(m, state.lang);
+        }
       }
 
       function closeModal(id) {
