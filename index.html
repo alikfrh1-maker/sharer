@@ -2637,6 +2637,49 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
       PHRASE_MAP["تعديل مستخدمين"] = ["Edit Users", "ユーザー編集", "编辑用户", "사용자 수정"];
       PHRASE_MAP["إعطاء صلاحيات"] = ["Grant Perms", "権限付与", "授予权限", "권한 부여"];
       PHRASE_MAP["صلاحية الحذف"] = ["Delete Policy", "削除権限", "删除权限", "삭제 권한"];
+      PHRASE_MAP["الصورة الافتراضية للموقع (تُستخدم تلقائياً إذا لم ترفع صورة)."] = ["Default site image (used automatically if no image is uploaded).", "既定サイト画像（画像未設定時に自動使用）。", "默认站点图片（未上传封面时自动使用）。", "기본 사이트 이미지 (이미지 미업로드 시 자동 사용)."];
+      PHRASE_MAP["اسم الملف"] = ["File Name", "ファイル名", "文件名", "파일명"];
+      PHRASE_MAP["الصيغ والأقسام الديناميكية"] = ["Dynamic Formats & Sections", "動的フォーマットとセクション", "动态格式与分区", "동적 형식 및 섹션"];
+      PHRASE_MAP["رفع ملف جديد إلى الخزينة"] = ["Upload New File to Vault", "金庫に新規アップロード", "上传新文件到保险库", "금고에 새 파일 업로드"];
+      PHRASE_MAP["الحذف مسموح للمالك فقط."] = ["Only the owner can delete this file.", "所有者のみ削除可能です。", "仅所有者可删除。", "소유자만 삭제할 수 있습니다."];
+      PHRASE_MAP["(أدخل رمز PIN الخاص بهذا الملف أو سجّل الدخول كمالك)"] = ["(Enter this file's PIN or sign in as owner)", "(このファイルのPINを入力するか所有者でログイン)", "(输入此文件 PIN 或以所有者身份登录)", "(이 파일의 PIN을 입력하거나 소유자로 로그인)"];
+      PHRASE_MAP["(أدخل رمز PIN الخاص بهذا الملف)"] = ["(Enter this file's PIN)", "(このファイルのPINを入力)", "(输入此文件的 PIN)", "(이 파일의 PIN 입력)"];
+      PHRASE_MAP["(أنت المالك — لا حاجة لرمز PIN)"] = ["(You are the owner — no PIN needed)", "(所有者本人のためPIN不要)", "(您是所有者 — 无需 PIN)", "(소유자이므로 PIN 불필요)"];
+      PHRASE_MAP["صيغة:"] = ["Format:", "形式:", "格式:", "형식:"];
+      PHRASE_MAP[": تم العثور على"] = [": found", ": 該当", ": 共找到", ": 검색됨"];
+      PHRASE_MAP["أدخل اسماً ظاهراً واسم مستخدم (حرفان إنجليزيان/أرقام على الأقل)."] = ["Enter a display name and username (at least 2 letters/digits).", "表示名とユーザー名（2文字以上）を入力してください。", "请输入显示名称和用户名（至少 2 个字符）。", "표시 이름과 사용자 이름(2자 이상)을 입력하세요."];
+      PHRASE_MAP["أدخل اسماً ظاهراً واسم مستخدم صالحاً (حرفان على الأقل)."] = ["Enter a valid display name and username (at least 2 chars).", "有効な表示名とユーザー名（2文字以上）を入力してください。", "请输入有效的显示名称和用户名（至少 2 个字符）。", "유효한 표시 이름과 사용자 이름(2자 이상)을 입력하세요."];
+      PHRASE_MAP["أدخل رمز PIN خاصاً بهذا الملف قبل الرفع."] = ["Enter a PIN for this file before uploading.", "アップロード前にこのファイルのPINを入力してください。", "上传前请输入此文件的 PIN。", "업로드하기 전에 이 파일의 PIN을 입력하세요."];
+      PHRASE_MAP["اختر ملف صورة فقط."] = ["Please choose an image file only.", "画像ファイルのみ選択してください。", "请仅选择图片文件。", "이미지 파일만 선택하세요."];
+      PHRASE_MAP["اختر ملفاً أولاً قبل الحفظ."] = ["Choose a file first before saving.", "保存前にファイルを選択してください。", "保存前请先选择文件。", "저장하기 전에 파일을 먼저 선택하세요."];
+      PHRASE_MAP["اسم المستخدم غير مسجل."] = ["Username is not registered.", "ユーザー名は登録されていません。", "用户名未注册。", "등록되지 않은 사용자 이름입니다."];
+      PHRASE_MAP["اسم المستخدم مستخدم بالفعل — اختر اسماً آخر."] = ["Username is already taken — choose another.", "このユーザー名は既に使用中です。", "用户名已被占用，请更换其他名称。", "이미 사용 중인 사용자 이름입니다."];
+      PHRASE_MAP["اسم المستخدم مستخدم بالفعل."] = ["Username is already taken.", "ユーザー名は既に使用中です。", "用户名已被占用。", "이미 사용 중인 사용자 이름입니다."];
+      PHRASE_MAP["اسم المستخدم يجب أن يكون حرفين على الأقل."] = ["Username must be at least 2 characters.", "ユーザー名は2文字以上にしてください。", "用户名至少需要 2 个字符。", "사용자 이름은 2자 이상이어야 합니다."];
+      PHRASE_MAP["بيانات حساب الصانع غير قابلة للتعديل من أي شخص حتى الصانع نفسه."] = ["The Creator account cannot be edited by anyone, including Creator.", "作成者アカウントは本人を含め誰も編集できません。", "创建者账号不可被任何人（包括创建者本人）修改。", "제작자 계정은 본인을 포함해 누구도 수정할 수 없습니다."];
+      PHRASE_MAP["بيانات حساب الصانع غير قابلة للتعديل نهائياً."] = ["The Creator account is permanently immutable.", "作成者アカウントは永久に変更不可です。", "创建者账号永久不可修改。", "제작자 계정은 영구적으로 수정할 수 없습니다."];
+      PHRASE_MAP["تعذر استخراج أيقونة من هذا الملف."] = ["Could not extract an icon from this file.", "このファイルからアイコンを抽出できませんでした。", "无法从此文件提取图标。", "이 파일에서 아이콘을 추출할 수 없습니다."];
+      PHRASE_MAP["تعذر قراءة الملف المحدد."] = ["Could not read the selected file.", "選択したファイルを読み込めませんでした。", "无法读取所选文件。", "선택한 파일을 읽을 수 없습니다."];
+      PHRASE_MAP["تم حذف حسابك نهائياً."] = ["Your account has been permanently deleted.", "アカウントは完全に削除されました。", "您的账号已永久删除。", "계정이 영구적으로 삭제되었습니다."];
+      PHRASE_MAP["تم حفظ بياناتك الشخصية بنجاح!"] = ["Your profile has been saved!", "プロフィールを保存しました。", "个人资料已保存！", "프로필이 저장되었습니다!"];
+      PHRASE_MAP["تمت العودة إلى حساب الصانع."] = ["Returned to Creator account.", "作成者アカウントに戻りました。", "已返回创建者账号。", "제작자 계정으로 돌아왔습니다."];
+      PHRASE_MAP["حساب الصانع محمي وغير قابل للحذف نهائياً."] = ["The Creator account is protected and cannot be deleted.", "作成者アカウントは保護されており削除できません。", "创建者账号受保护，不可删除。", "제작자 계정은 보호되어 삭제할 수 없습니다."];
+      PHRASE_MAP["رمز PIN غير صحيح لهذا الملف!"] = ["Incorrect PIN for this file!", "このファイルのPINが正しくありません。", "此文件的 PIN 不正确！", "이 파일의 PIN이 올바르지 않습니다!"];
+      PHRASE_MAP["كلمة السر الجديدة يجب أن تكون 4 أحرف على الأقل."] = ["New password must be at least 4 characters.", "新しいパスワードは4文字以上にしてください。", "新密码至少需要 4 个字符。", "새 비밀번호는 4자 이상이어야 합니다."];
+      PHRASE_MAP["كلمة السر الحالية غير صحيحة — تعذر حفظ التعديلات."] = ["Current password is incorrect — changes not saved.", "現在のパスワードが正しくありません。", "当前密码不正确，无法保存更改。", "현재 비밀번호가 올바르지 않습니다."];
+      PHRASE_MAP["كلمة المرور الجديدة يجب أن تكون 4 أحرف على الأقل."] = ["New password must be at least 4 characters.", "新しいパスワードは4文字以上にしてください。", "新密码至少需要 4 个字符。", "새 비밀번호는 4자 이상이어야 합니다."];
+      PHRASE_MAP["كلمة المرور الحالية غير صحيحة."] = ["Current password is incorrect.", "現在のパスワードが正しくありません。", "当前密码不正确。", "현재 비밀번호가 올바르지 않습니다."];
+      PHRASE_MAP["كلمة المرور غير صحيحة — تعذر حذف الحساب."] = ["Incorrect password — account not deleted.", "パスワードが正しくないため削除できません。", "密码不正确，无法删除账号。", "비밀번호가 올바르지 않아 삭제할 수 없습니다."];
+      PHRASE_MAP["كلمة المرور غير صحيحة."] = ["Incorrect password.", "パスワードが正しくありません。", "密码不正确。", "비밀번호가 올바르지 않습니다."];
+      PHRASE_MAP["كلمة المرور يجب أن تكون 4 أحرف على الأقل."] = ["Password must be at least 4 characters.", "パスワードは4文字以上にしてください。", "密码至少需要 4 个字符。", "비밀번호는 4자 이상이어야 합니다."];
+      PHRASE_MAP["كلمتا المرور الجديدتان غير متطابقتين."] = ["New passwords do not match.", "新しいパスワードが一致しません。", "两次输入的新密码不一致。", "새 비밀번호가 일치하지 않습니다."];
+      PHRASE_MAP["كلمتا المرور غير متطابقتين."] = ["Passwords do not match.", "パスワードが一致しません。", "两次输入的密码不一致。", "비밀번호가 일치하지 않습니다."];
+      PHRASE_MAP["لا تملك صلاحية تعديل إعدادات الموقع."] = ["You do not have permission to edit site settings.", "サイト設定を変更する権限がありません。", "您没有权限修改站点设置。", "사이트 설정을 수정할 권한이 없습니다."];
+      PHRASE_MAP["لا يمكن الدخول لحساب الصانع."] = ["Cannot switch into the Creator account.", "作成者アカウントには切り替えできません。", "无法切换至创建者账号。", "제작자 계정으로 전환할 수 없습니다."];
+      PHRASE_MAP["لا يمكن الرفع باسم حساب الصانع."] = ["Cannot upload on behalf of the Creator account.", "作成者名義でのアップロードはできません。", "无法代创建者账号上传。", "제작자 계정 명의로 업로드할 수 없습니다."];
+      PHRASE_MAP["لا يمكن حذف حساب الصانع."] = ["Cannot delete the Creator account.", "作成者アカウントは削除できません。", "无法删除创建者账号。", "제작자 계정은 삭제할 수 없습니다."];
+      PHRASE_MAP["محتوى الملف غير متوفر محلياً لاستخراج الأيقونة."] = ["File content is not available locally to extract icon.", "アイコン抽出に必要なファイル本体がローカルにありません。", "本地无文件内容，无法提取图标。", "아이콘을 추출할 로컬 파일 내용이 없습니다."];
+      PHRASE_MAP["هذا القسم غير متاح لحساب الصانع."] = ["This section is not available for the Creator account.", "このセクションは作成者アカウントでは利用できません。", "此分区不对创建者账号开放。", "이 섹션은 제작자 계정에서 사용할 수 없습니다."];
       PHRASE_MAP["رفع أو تغيير صورة هذا الملف"] = ["Upload or change cover image", "画像を設定・変更", "上传或更换封面", "이미지 업로드/변경"];
       PHRASE_MAP["اضغط على صورة الملف لعرض التفاصيل"] = ["Click image to view EXE details", "画像をクリックして詳細表示", "点击图片查看详情", "이미지를 클릭해 정보 보기"];
       PHRASE_MAP["يتطلب الموافقة على شروط الملف"] = ["Requires accepting file terms", "ファイル規約の同意が必要", "需先同意文件条款", "파일 약관 동의 필요"];
@@ -3437,8 +3480,9 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
 
       function applySiteSettingsToUI() {
         const cfg = state.siteCfg || {};
-        const title = (cfg.title || "").trim() || "خزينة الصيغ والملفات";
-        const sub = (cfg.subtitle || "").trim() || "إصدار السحابة والأمان v2";
+        const lp = getLangPack();
+        const title = (cfg.title || "").trim() || lp.brandTitle;
+        const sub = (cfg.subtitle || "").trim() || lp.brandSub;
         const brandTitle = document.querySelector(".brand-title");
         const brandSub = document.querySelector(".brand-sub");
         if (brandTitle) brandTitle.textContent = title;
@@ -6126,9 +6170,36 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
       /* ---------------------------------------------------------------
          Boot
       --------------------------------------------------------------- */
+      let __i18nBusy = false;
+      const __i18nObserver = new MutationObserver((muts) => {
+        if (__i18nBusy || !state.lang || state.lang === "ar") return;
+        let needsRun = false;
+        for (const m of muts) {
+          if (m.type === "childList" && m.addedNodes.length) {
+            for (const n of m.addedNodes) {
+              if (n.nodeType === 3 && /[؀-ۿ]/.test(n.nodeValue || "")) { needsRun = true; break; }
+              if (n.nodeType === 1 && !n.closest?.("[data-no-i18n]") && /[؀-ۿ]/.test(n.textContent || "")) { needsRun = true; break; }
+            }
+          } else if (m.type === "characterData" && /[؀-ۿ]/.test(m.target.nodeValue || "")) {
+            needsRun = true;
+          }
+          if (needsRun) break;
+        }
+        if (!needsRun) return;
+        __i18nBusy = true;
+        __i18nObserver.disconnect();
+        try { translateDomTree(document.body, state.lang); } finally {
+          __i18nBusy = false;
+          __i18nObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
+        }
+      });
+
       window.addEventListener("resize", () => requestAnimationFrame(applyAllSnakeGrids));
       bindEvents();
-      loadInitialData();
+      loadInitialData().then(() => {
+        if (state.lang && state.lang !== "ar") translateDomTree(document.body, state.lang);
+        __i18nObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
+      });
     })();
   </script>
 </body>
