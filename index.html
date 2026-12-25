@@ -1310,8 +1310,8 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
           </button>
           <h1 class="page-title" id="topbarTitle">ديسكوفر — استكشف الملفات</h1>
-          <span class="range-badge" title="الحد الأقصى لتطبيع الامتدادات الرقمية عبر BigInt">
-            <span class="ar-label">النطاق:</span> a – 999999999999999999999999999
+          <span class="range-badge" title="يدعم كل اللغات والأرقام والرموز والإيموجي بلا استثناء">
+            <span class="ar-label">النطاق:</span> <span data-no-i18n>∞ Unicode</span>
           </span>
         </div>
 
@@ -1456,8 +1456,8 @@
               <div class="form-grid">
                 <div class="field">
                   <label for="customExtInput">صيغة مخصصة (اختياري)</label>
-                  <input type="text" id="customExtInput" class="input" placeholder="مثال: ahk أو 12345 أو zip" dir="ltr" />
-                  <div class="field-hint">تطبيع تلقائي عبر <code>normalizeExt</code> (الحد الرقمي: 27 تسعة)</div>
+                  <input type="text" id="customExtInput" class="input" placeholder="مثال: ahk أو 日本語 أو 🔥 أو ∞ أو 999999999999999999999999999999" dir="ltr" />
+                  <div class="field-hint">يدعم كل اللغات والأرقام والرموز والإيموجي بلا استثناء</div>
                 </div>
                 <div class="field">
                   <label for="uploaderInput">اسم الرافع (اختياري)</label>
@@ -2590,6 +2590,8 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
       PHRASE_MAP["⚙️ تعديل المستخدم بالكامل وصلاحياته"] = ["⚙️ Edit User & Permissions", "⚙️ ユーザー・権限を編集", "⚙️ 编辑用户与权限", "⚙️ 사용자 및 권한 수정"];
       PHRASE_MAP["حفظ التعديلات"] = ["Save Changes", "変更を保存", "保存更改", "변경 사항 저장"];
       PHRASE_MAP["لا يوجد مستخدمون مسجلون حالياً."] = ["No registered users yet.", "登録ユーザーはいません。", "暂无注册用户。", "등록된 사용자가 없습니다."];
+      PHRASE_MAP["يدعم كل اللغات والأرقام والرموز والإيموجي بلا استثناء"] = ["Supports all languages, numbers, symbols & emojis without limit", "全言語・数値・記号・絵文字を制限なくサポート", "无限制支持所有语言、数字、符号和表情符号", "모든 언어, 숫자, 기호, 이모지 무제한 지원"];
+      PHRASE_MAP["مثال: ahk أو 日本語 أو 🔥 أو ∞ أو 999999999999999999999999999999"] = ["e.g. ahk, 日本語, 🔥, ∞, or any-length number", "例: ahk, 日本語, 🔥, ∞, 任意の桁数の数字", "例如: ahk、日本語、🔥、∞ 或任意长度数字", "예: ahk, 日本語, 🔥, ∞ 또는 임의 길이 숫자"];
       PHRASE_MAP["تطبيع تلقائي عبر normalizeExt (الحد الرقمي: 27 تسعة)"] = ["Auto-normalized via normalizeExt (max numeric: 27 nines)", "normalizeExtで自動正規化（最大数値: 9が27桁）", "通过 normalizeExt 自动规范化（最大数字: 27 个 9）", "normalizeExt로 자동 정규화 (최대 숫자: 9가 27개)"];
       PHRASE_MAP["الملفات التنفيذية مثل exe, bat, ps1, msi, vbs تحصل على تحذير أمان تلقائي."] = ["Executable files such as exe, bat, ps1, msi, vbs show an automatic security warning.", "exe, bat, ps1, msi, vbs 等の実行ファイルには自動で警告が表示されます。", "exe、bat、ps1、msi、vbs 等可执行文件会自动显示安全警告。", "exe, bat, ps1, msi, vbs 등의 실행 파일은 자동 보안 경고가 표시됩니다."];
       PHRASE_MAP["جميع الملفات التي ترفعها الآن تُسجّل باسم حسابك، ويمكنك حذف الملفات المحمية بخيار المالك أو المالك أو PIN مباشرة."] = ["All files you upload are linked to your account. You can delete files set to Owner or Owner/PIN directly.", "投稿したファイルはあなたのアカウントに紐付きます。", "您上传的文件将关联至当前账号，可直接删除所有者保护的文件。", "업로드한 파일은 현재 계정에 연결됩니다."];
@@ -3066,20 +3068,15 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
 
       function normalizeExt(raw) {
         if (raw == null) return "other";
-        let s = String(raw).trim().toLowerCase().replace(/^\.+/, "").replace(/\./g, "");
-        if (!s) return "other";
-        // Clamp pure numeric extensions to MAX_NUMERIC_EXT using BigInt
-        if (/^\d+$/.test(s)) {
-          try {
-            let n = BigInt(s);
-            if (n > MAX_NUMERIC_EXT) n = MAX_NUMERIC_EXT;
-            return n.toString();
-          } catch (_) {
-            return MAX_NUMERIC_EXT.toString();
-          }
-        }
-        // Keep safe chars
-        s = s.replace(/[^a-z0-9\u0600-\u06ff_-]/g, "");
+        // Full Unicode support: all languages, arbitrary-length numbers, symbols & emojis
+        // Only strip control characters, path separators, and dots (used as extension delimiter)
+        let s = String(raw)
+          .normalize("NFC")
+          .trim()
+          .toLowerCase()
+          .replace(/^\.+/, "")
+          .replace(/\./g, "")
+          .replace(/[\u0000-\u001f\u007f\/\\]/g, "");
         return s || "other";
       }
 
