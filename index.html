@@ -5563,25 +5563,51 @@ create policy "reports delete" on public.vault_reports for delete using (true);<
               `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;">` +
               PENALTY_DEFS.map((pd) => `<label style="display:flex;align-items:center;gap:6px;font-size:0.8rem;cursor:pointer;"><input type="checkbox" class="pen-check" data-pen="${escapeHtml(pd.key)}" ${curPen[pd.key] ? "checked" : ""} /> <span>${escapeHtml(pd.label)}</span></label>`).join("") +
               `</div>` +
-              `<button type="button" class="btn btn-danger btn-sm" id="savePenaltiesBtn" style="margin-top:10px;">حفظ العقوبات</button>`;
+              `<div style="margin-top:8px;font-size:0.72rem;color:var(--muted);">تُحفظ التغييرات تلقائياً.</div>`;
             profBodyEl.appendChild(penBox);
           penBox.querySelectorAll(".pen-check").forEach((c) => { c.disabled = c.checked ? !canLiftPen : !canImposePen; });
-            penBox.querySelector("#savePenaltiesBtn").addEventListener("click", async () => {
-              const list = getAccounts();
-              const target = list.find((a) => a.username === acc.username);
-              if (!target || isTargetCreator(target)) return;
-              target.penalties = {};
-              penBox.querySelectorAll(".pen-check").forEach((chk) => {
-                if (chk.checked) target.penalties[chk.dataset.pen] = true;
-              });
-              await saveAccountsForever(list);
-              renderAll();
-              openUserProfileModal(target.username);
-              showToast(`تم تحديث عقوبات @${target.username}.`, "ok");
-            });
+            penBox.addEventListener("change", async (e) => {
+            const chk = e.target.closest(".pen-check");
+            if (!chk) return;
+            const list = getAccounts();
+            const target = list.find((a) => a.username === acc.username);
+            const allowed = isCreatorUser() || hasPerm(chk.checked ? "addPenalties" : "liftPenalties");
+            if (!target || isTargetCreator(target) || !allowed) { chk.checked = !chk.checked; return; }
+            target.penalties = target.penalties || {};
+            if (chk.checked) target.penalties[chk.dataset.pen] = true;
+            else delete target.penalties[chk.dataset.pen];
+            chk.disabled = chk.checked ? !canLiftPen : !canImposePen;
+            await saveAccountsForever(list);
+            renderAll();
+            showToast(`تم تحديث عقوبات @${target.username}.`, "ok");
+          });
           }
         }
 
+        document.getElementById("adminEditUserForm")?.addEventListener("change", async (e) => {
+          const chk = e.target.closest("[data-perm-key]");
+          if (!chk) return;
+          const key = chk.dataset.permKey;
+          const list = getAccounts();
+          const target = list.find((a) => a.username === acc.username);
+          const allowed = isCreatorUser() || (acc.username !== state.currentUser?.username && Boolean(getUserPerms()[key]) && hasPerm(chk.checked ? "addPerms" : "removePerms"));
+          if (!target || isTargetCreator(target) || !allowed) { chk.checked = !chk.checked; return; }
+          target.perms = target.perms || {};
+          target.permGrants = target.permGrants || {};
+          let cascaded = 0;
+          if (chk.checked) {
+            target.perms[key] = true;
+            target.permGrants[key] = state.currentUser.username;
+          } else {
+            target.perms[key] = false;
+            delete target.permGrants[key];
+            cascaded = cascadeRevokePermissions(list, [{ username: target.username, permKey: key }]);
+          }
+          chk.disabled = !isCreatorUser() && !hasPerm(chk.checked ? "removePerms" : "addPerms");
+          await saveAccountsForever(list);
+          renderAll();
+          showToast(cascaded ? `تم حفظ الصلاحية، وسُحبت ${cascaded} صلاحية متفرعة.` : "تم حفظ الصلاحية.", "ok");
+        });
         document.getElementById("changeAvatarAdminInput")?.addEventListener("change", async (e) => {
           const file = e.target.files[0];
           if (!file || isTargetCreator(acc) || !(isCreatorUser() || hasPerm("changeAvatars"))) return;
