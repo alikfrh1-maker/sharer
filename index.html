@@ -670,7 +670,6 @@
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
       gap: 10px;
-      direction: rtl;
     }
 
     .file-card {
@@ -1373,7 +1372,7 @@
           <div class="panel-card">
             <div class="panel-title">
               <span>البحث الموحّد الذكي</span>
-              <span style="font-size:0.78rem;color:var(--muted);">يدعم الصيغة المختصرة: <span class="hint-code">pdf:تقرير</span> أو <span class="hint-code">ahk:اختصار</span></span>
+              <span style="font-size:0.78rem;color:var(--muted);"><span>يدعم الصيغة المختصرة:</span> <span class="hint-code" data-no-i18n>pdf:report</span> <span>أو</span> <span class="hint-code" data-no-i18n>ahk:macro</span></span>
             </div>
 
             <form id="unifiedSearchForm" class="search-unified">
@@ -1606,9 +1605,7 @@
               <span>قائمة المستخدمين</span>
               <span style="font-size:0.78rem;color:var(--muted);" id="usersCountLabel">1 مستخدم</span>
             </div>
-            <p style="font-size:0.8rem;color:var(--muted);margin-bottom:14px;">
-              اضغط على أي مستخدم لعرض معلوماته وجميع الملفات التي رفعها. إذا كنت مسجلاً بحساب <strong>الصانع</strong> يمكنك الدخول لحسابه، الرفع باسمه، أو حذفه.
-            </p>
+            <p style="font-size:0.8rem;color:var(--muted);margin-bottom:14px;">اضغط على أي مستخدم لعرض معلوماته وجميع الملفات التي رفعها. إذا كنت مسجلاً بحساب الصانع يمكنك الدخول لحسابه، الرفع باسمه، أو حذفه.</p>
             <div class="files-grid" id="usersGrid" style="grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));"></div>
           </div>
         </section>
@@ -1812,6 +1809,14 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
             <div id="authRoleBadge" style="display:inline-block;margin-top:6px;font-size:0.72rem;font-weight:800;padding:2px 10px;border-radius:99px;background:rgba(245,158,11,0.14);color:var(--amber-light);border:1px solid var(--border-strong);">مستخدم</div>
           </div>
 
+          <div id="multiSessionsBox" style="border:1px solid var(--border);border-radius:11px;padding:10px;margin-bottom:10px;background:var(--bg);">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+              <span style="font-size:0.78rem;font-weight:800;color:var(--amber-light);" id="multiSessionsTitle">Signed-in Accounts</span>
+              <button type="button" class="btn btn-sm" id="addAnotherAccountBtn" style="padding:3px 8px;font-size:0.7rem;">+ Add Account</button>
+            </div>
+            <div id="multiSessionsList" style="display:flex;flex-direction:column;gap:5px;"></div>
+          </div>
+
           <div id="myPermsBox" style="border:1px solid var(--border);border-radius:11px;padding:10px;margin-bottom:10px;background:var(--bg);">
             <div style="font-size:0.78rem;font-weight:800;color:var(--amber-light);margin-bottom:6px;">صلاحياتي الحالية</div>
             <div id="myPermsList" style="display:flex;flex-wrap:wrap;gap:5px;font-size:0.72rem;"></div>
@@ -1851,6 +1856,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         </div>
 
         <div id="authFormsBox">
+          <button type="button" class="btn btn-sm" id="backToSessionsBtn" style="display:none;width:100%;margin-bottom:10px;">← Back to Signed-in Accounts</button>
           <div style="display:flex;gap:8px;margin-bottom:14px;">
             <button type="button" class="btn btn-primary btn-sm" id="tabLoginBtn" style="flex:1;">تسجيل الدخول</button>
             <button type="button" class="btn btn-sm" id="tabRegisterBtn" style="flex:1;">إنشاء حساب جديد</button>
@@ -2500,6 +2506,50 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         "تعديل نصوص شروط الاستخدام": ["Edit terms text", "利用規約テキスト編集", "编辑服务条款文本", "이용약관 텍스트 수정"]
       };
 
+      PHRASE_MAP["اضغط على أي مستخدم لعرض معلوماته وجميع الملفات التي رفعها. إذا كنت مسجلاً بحساب الصانع يمكنك الدخول لحسابه، الرفع باسمه، أو حذفه."] = ["Click any user to inspect their profile and uploaded files. If signed in as Creator, you can switch into their account, upload on their behalf, or delete them.", "ユーザーをクリックして詳細と投稿ファイルを表示します。作成者でログイン中はアカウント切替・代理投稿・削除が可能です。", "点击任意用户查看其资料和上传文件。若以创建者身份登录，可切换账号、代传文件或删除用户。", "사용자를 클릭하여 정보와 업로드 파일을 확인하세요. 제작자 계정이면 전환, 대리 업로드, 삭제가 가능합니다."];
+      PHRASE_MAP["الصانع (صلاحيات مطلقة)"] = ["Creator (Full Admin)", "作成者 (全権限)", "创建者 (最高权限)", "제작자 (최고 권한)"];
+      PHRASE_MAP["👑 الصانع (صلاحيات مطلقة — محمي من الحذف)"] = ["👑 Creator (Full Admin — Protected)", "👑 作成者 (全権限・削除不可)", "👑 创建者 (最高权限・不可删除)", "👑 제작자 (최고 권한・삭제 불가)"];
+      PHRASE_MAP["👑 الصانع — صلاحيات مطلقة"] = ["👑 Creator — Full Admin", "👑 作成者 — 全権限", "👑 创建者 — 最高权限", "👑 제작자 — 최고 권한"];
+      PHRASE_MAP["اضغط للتعديل / منح الصلاحيات"] = ["Click to edit / grant permissions", "クリックして編集・権限付与", "点击编辑 / 授权", "클릭하여 수정 / 권한 부여"];
+      PHRASE_MAP["تعيين كلمة مرور جديدة (اتركه فارغاً للإبقاء على الحالية)"] = ["Set new password (leave blank to keep current)", "新しいパスワード設定 (空欄で維持)", "设置新密码 (留空则保持不变)", "새 비밀번호 설정 (비워두면 유지)"];
+      PHRASE_MAP["منح / سحب الصلاحيات لهذا المستخدم:"] = ["Grant / revoke permissions for this user:", "このユーザーの権限を付与・解除:", "授予 / 撤销此用户权限:", "이 사용자의 권한 부여/회수:"];
+      PHRASE_MAP["منح الصلاحيات التي تملكها فقط (تُسحَب تلقائياً إذا سُحبت منك):"] = ["Grant only permissions you hold (auto-revoked if revoked from you):", "所持権限のみ付与可能（解除時は連動解除）:", "仅可授予您拥有的权限（被撤销时自动联动收回）:", "보유한 권한만 부여 가능 (회수 시 자동 연쇄 회수):"];
+      PHRASE_MAP["⚙️ تعديل المستخدم بالكامل وصلاحياته"] = ["⚙️ Edit User & Permissions", "⚙️ ユーザー・権限を編集", "⚙️ 编辑用户与权限", "⚙️ 사용자 및 권한 수정"];
+      PHRASE_MAP["حفظ التعديلات"] = ["Save Changes", "変更を保存", "保存更改", "변경 사항 저장"];
+      PHRASE_MAP["لا يوجد مستخدمون مسجلون حالياً."] = ["No registered users yet.", "登録ユーザーはいません。", "暂无注册用户。", "등록된 사용자가 없습니다."];
+      PHRASE_MAP["تطبيع تلقائي عبر normalizeExt (الحد الرقمي: 27 تسعة)"] = ["Auto-normalized via normalizeExt (max numeric: 27 nines)", "normalizeExtで自動正規化（最大数値: 9が27桁）", "通过 normalizeExt 自动规范化（最大数字: 27 个 9）", "normalizeExt로 자동 정규화 (최대 숫자: 9가 27개)"];
+      PHRASE_MAP["الملفات التنفيذية مثل exe, bat, ps1, msi, vbs تحصل على تحذير أمان تلقائي."] = ["Executable files such as exe, bat, ps1, msi, vbs show an automatic security warning.", "exe, bat, ps1, msi, vbs 等の実行ファイルには自動で警告が表示されます。", "exe、bat、ps1、msi、vbs 等可执行文件会自动显示安全警告。", "exe, bat, ps1, msi, vbs 등의 실행 파일은 자동 보안 경고가 표시됩니다."];
+      PHRASE_MAP["جميع الملفات التي ترفعها الآن تُسجّل باسم حسابك، ويمكنك حذف الملفات المحمية بخيار المالك أو المالك أو PIN مباشرة."] = ["All files you upload are linked to your account. You can delete files set to Owner or Owner/PIN directly.", "投稿したファイルはあなたのアカウントに紐付きます。", "您上传的文件将关联至当前账号，可直接删除所有者保护的文件。", "업로드한 파일은 현재 계정에 연결됩니다."];
+      PHRASE_MAP["اكتب اسم الملف أو الصيغة أو صيغة:اسم_الملف..."] = ["Type filename, format, or ext:filename...", "ファイル名・形式・ext:ファイル名...", "输入文件名、格式或 ext:文件名...", "파일명, 형식 또는 ext:파일명 입력..."];
+      PHRASE_MAP["مثال: ahk أو 12345 أو zip"] = ["e.g. ahk, 12345, or zip", "例: ahk, 12345, zip", "例如: ahk、12345 或 zip", "예: ahk, 12345 또는 zip"];
+      PHRASE_MAP["مثال: أحمد"] = ["e.g. Alex", "例: 太郎", "例如: 小明", "예: 민수"];
+      PHRASE_MAP["أضف ملاحظة أو وصفاً لهذا الملف..."] = ["Add a note or description for this file...", "ファイルの説明やメモを入力...", "为此文件添加备注或描述...", "이 파일에 대한 메모나 설명 추가..."];
+      PHRASE_MAP["مثال: للاستخدام الشخصي فقط، يُمنع إعادة النشر دون ذكر المصدر..."] = ["e.g. Personal use only. Do not redistribute without credit...", "例: 個人利用のみ。無断転載禁止...", "例如：仅供个人使用，禁止未经授权转载...", "예: 개인 용도로만 사용하세요..."];
+      PHRASE_MAP["أدخل رمز PIN للملف..."] = ["Enter PIN for this file...", "このファイルのPINを入力...", "输入此文件的 PIN...", "이 파일의 PIN 입력..."];
+      PHRASE_MAP["مثال: scr, pif"] = ["e.g. scr, pif", "例: scr, pif", "例如: scr, pif", "예: scr, pif"];
+      PHRASE_MAP["اكتب تعريفاً مختصراً يظهر في صفحتك..."] = ["Write a short bio shown on your profile...", "プロフィールに表示する自己紹介...", "填写显示在主页上的简短介绍...", "프로필에 표시될 짧은 소개..."];
+      PHRASE_MAP["مثال: @telegram أو بريد تواصل"] = ["e.g. @telegram or email", "例: @telegram またはメール", "例如: @telegram 或邮箱", "예: @telegram 또는 이메일"];
+      PHRASE_MAP["كلمة سر جديدة..."] = ["New password...", "新しいパスワード...", "新密码...", "새 비밀번호..."];
+      PHRASE_MAP["أدخل كلمة سرك الحالية..."] = ["Enter your current password...", "現在のパスワードを入力...", "输入当前密码...", "현재 비밀번호 입력..."];
+      PHRASE_MAP["اتركه فارغاً لاستخدام النص الافتراضي..."] = ["Leave blank to use default terms...", "空欄で既定の規約を使用...", "留空则使用默认条款...", "비워두면 기본 약관 사용..."];
+      PHRASE_MAP["رمز PIN..."] = ["PIN code...", "PINコード...", "PIN 码...", "PIN 코드..."];
+      PHRASE_MAP["كلمة المرور للتوثيق..."] = ["Password to verify...", "確認用パスワード...", "验证密码...", "확인용 비밀번호..."];
+      PHRASE_MAP["مثال: ahmed"] = ["e.g. alex", "例: taro", "例如: alex", "예: alex"];
+      PHRASE_MAP["سجّل الدخول بحسابك أولاً لتفعيل خيار المالك فقط."] = ["Sign in first to enable the Owner-only option.", "所有者限定を有効にするにはログインしてください。", "请先登录以启用仅限所有者选项。", "소유자 전용 옵션을 사용하려면 먼저 로그인하세요."];
+      PHRASE_MAP["سجّل الدخول لربط الملكية، ويمكن لغير المالك الحذف برمز PIN."] = ["Sign in to link ownership; others can still delete with the PIN.", "ログインで所有者を紐付け。他者はPINで削除できます。", "登录以绑定所有者；其他人仍可通过 PIN 删除。", "로그인해 소유권을 연결하세요. 타인은 PIN으로 삭제 가능합니다."];
+      PHRASE_MAP["يمكن لأي شخص حذف هذا الملف دون قيد."] = ["Anyone can delete this file without restriction.", "誰でも制限なくこのファイルを削除できます。", "任何人都可以无限制删除此文件。", "누구나 제한 없이 이 파일을 삭제할 수 있습니다."];
+      PHRASE_MAP["لا يوجد"] = ["None", "なし", "无", "없음"];
+      PHRASE_MAP["غير محدد"] = ["Unspecified", "未設定", "未指定", "미지정"];
+      PHRASE_MAP["زائر"] = ["Guest", "ゲスト", "访客", "게스트"];
+      PHRASE_MAP["مستورد"] = ["Imported", "インポート済", "已导入", "가져옴"];
+      PHRASE_MAP["⚠ تنبيه أمني: الملفات التنفيذية (.exe) قد تحتوي على برامج ضارة؛ تحقّق من المصدر قبل التشغيل."] = ["⚠ Security warning: Executable files (.exe) may contain malware. Verify the source before running.", "⚠ セキュリティ警告: 実行ファイル(.exe)には悪意のあるプログラムが含まれる可能性があります。", "⚠ 安全警告：可执行文件 (.exe) 可能包含恶意程序，运行前请核实来源。", "⚠ 보안 경고: 실행 파일(.exe)에는 악성코드가 포함될 수 있습니다. 실행 전 출처를 확인하세요."];
+      PHRASE_MAP["صورة / أيقونة ملف EXE (اختيارية)"] = ["EXE Icon / Image (optional)", "EXEアイコン / 画像 (任意)", "EXE 图标 / 封面 (可选)", "EXE 아이콘 / 이미지 (선택)"];
+      PHRASE_MAP["زر رفع صورة للملف (اختيارية)"] = ["Upload File Image (optional)", "ファイル画像をアップロード (任意)", "上传文件封面图 (可选)", "파일 이미지 업로드 (선택)"];
+      PHRASE_MAP["عند عرض البطاقة، يمكن للمستخدم الضغط على صورة ملف EXE لتكبيرها وعرض التفاصيل."] = ["Users can click the EXE image on the card to enlarge it and view PE details.", "カード上のEXE画像をクリックすると拡大と詳細が表示されます。", "点击卡片上的 EXE 图片即可放大并查看详情。", "카드에서 EXE 이미지를 클릭하면 확대 및 상세 정보를 볼 수 있습니다."];
+      PHRASE_MAP["بما أن الملف ليس EXE، سيظهر أيضاً زر رفع صورة مباشر على البطاقة لاحقاً."] = ["Since this is not an EXE, an upload image button will also appear on the card.", "非EXEファイルにはカード上にも画像アップロードボタンが表示されます。", "由于不是 EXE，卡片上也会显示上传封面按钮。", "EXE가 아니므로 카드에도 이미지 업로드 버튼이 표시됩니다."];
+      PHRASE_MAP["صورة مخصصة مرفوعة لهذا الملف."] = ["Custom image uploaded for this file.", "カスタム画像が設定されています。", "已为此文件上传自定义封面。", "맞춤 이미지가 업로드되었습니다."];
+      PHRASE_MAP["جارٍ الحفظ والرفع..."] = ["Saving & uploading...", "保存・アップロード中...", "正在保存并上传...", "저장 및 업로드 중..."];
+
       const LANG_IDX = { en: 0, ja: 1, zh: 2, ko: 3 };
 
       function trPhrase(text, langCode = state.lang) {
@@ -2719,9 +2769,10 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
       const STORAGE_SEC_KEY = "vault_sec_v2";
       const STORAGE_ACCOUNTS_KEY = "vault_accounts_v1";
       const CREATOR_USERNAME = "creator";
-      const CREATOR_DISPLAY = "الصانع";
+      const CREATOR_DISPLAY = "creator";
       const CREATOR_DEFAULT_PASS = "134679";
       const STORAGE_SESSION_KEY = "vault_session_v1";
+      const STORAGE_SESSIONS_LIST_KEY = "vault_sessions_list_v1";
       const STORAGE_TERMS_USERS_KEY = "vault_terms_accepted_users_v1";
       const STORAGE_UPLOAD_TERMS_KEY = "vault_upload_terms_accepted_v1";
       const DB_NAME = "FormatFilesVaultDB_v2";
@@ -2791,6 +2842,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         security: { maxSizeMb: 25, deleteMode: "pin", deletePin: "", blockedExts: "" },
         siteCfg: { title: "", subtitle: "", customSiteTerms: "", customUploadTerms: "" },
         currentUser: null, // { username, displayName, role }
+        sessions: [], // multi-account signed-in sessions
         impersonatingFromCreator: false,
         uploadAsUser: null, // { username, displayName } when Creator uploads on behalf of someone
         storageBackend: "indexeddb" // "supabase" | "indexeddb" | "memory" 
@@ -3191,7 +3243,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
 
       function normalizeUsername(u) {
         const raw = String(u || "").trim();
-        if (raw === CREATOR_DISPLAY) return CREATOR_USERNAME;
+        if (raw === CREATOR_DISPLAY || raw === "الصانع" || raw.toLowerCase() === "creator") return CREATOR_USERNAME;
         return raw.toLowerCase().replace(/[^a-z0-9_.-]/g, "");
       }
 
@@ -3342,8 +3394,9 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
             createdAt: new Date().toISOString()
           });
           await saveAccountsForever(accounts);
-        } else if (exists.role !== "creator") {
+        } else if (exists.role !== "creator" || exists.displayName !== CREATOR_DISPLAY) {
           exists.role = "creator";
+          exists.displayName = CREATOR_DISPLAY;
           await saveAccountsForever(accounts);
         }
       }
@@ -3404,6 +3457,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         const limSave = document.getElementById("saveSecurityBtn");
         if (limSave) limSave.disabled = !hasPerm("manageUploadLimits") && state.currentUser !== null;
         populateMyProfileForm();
+        renderMultiSessionsList();
         renderMyPermsBox();
         updateUploadAsBanner();
         translateDomTree(document.body, state.lang);
@@ -3485,7 +3539,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         if (!wrap) return;
         const el = document.createElement("div");
         el.className = `toast ${type}`;
-        el.textContent = msg;
+        el.textContent = trPhrase(msg, state.lang);
         wrap.appendChild(el);
         setTimeout(() => {
           el.style.opacity = "0";
@@ -3614,15 +3668,49 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         }
       }
 
+      async function persistSessionsListForever() {
+        safeLocalSet(STORAGE_SESSIONS_LIST_KEY, state.sessions);
+        await idbMetaSet(STORAGE_SESSIONS_LIST_KEY, state.sessions);
+      }
+
       async function persistSessionForever(user) {
         safeLocalSet(STORAGE_SESSION_KEY, user);
         await idbMetaSet(STORAGE_SESSION_KEY, user);
-        // Request persistent storage quota from browser so restarts never wipe login/data
+        if (user && user.username) {
+          const idx = state.sessions.findIndex((s) => s.username === user.username);
+          if (idx >= 0) state.sessions[idx] = { ...state.sessions[idx], ...user };
+          else state.sessions.push({ ...user });
+          await persistSessionsListForever();
+        }
         try {
           if (navigator.storage && navigator.storage.persist) {
             navigator.storage.persist().catch(() => {});
           }
         } catch (_) {}
+      }
+
+      function renderMultiSessionsList() {
+        const listEl = document.getElementById("multiSessionsList");
+        if (!listEl) return;
+        if (!state.sessions.length) {
+          listEl.innerHTML = "";
+          return;
+        }
+        listEl.innerHTML = state.sessions.map((s) => {
+          const active = state.currentUser && state.currentUser.username === s.username;
+          const isCr = s.role === "creator" || s.username === CREATOR_USERNAME;
+          return `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px;border-radius:8px;border:1px solid ${active ? "var(--border-strong)" : "var(--border)"};background:${active ? "rgba(245,158,11,0.12)" : "var(--card)"};">
+              <button type="button" data-action="switch-session" data-username="${escapeHtml(s.username)}" style="flex:1;background:none;border:none;color:var(--text);text-align:start;cursor:pointer;display:flex;align-items:center;gap:6px;font-size:0.8rem;font-weight:${active ? "800" : "600"};">
+                <span>${isCr ? "👑" : "👤"}</span>
+                <span data-no-i18n>${escapeHtml(s.displayName)}</span>
+                <span data-no-i18n style="font-size:0.7rem;color:var(--amber-light);font-family:var(--mono);">@${escapeHtml(s.username)}</span>
+                ${active ? `<span style="margin-inline-start:auto;font-size:0.65rem;color:#86efac;">●</span>` : ""}
+              </button>
+              <button type="button" class="btn btn-sm" data-action="remove-session" data-username="${escapeHtml(s.username)}" style="padding:2px 6px;font-size:0.68rem;" title="Sign out this account">✕</button>
+            </div>
+          `;
+        }).join("");
       }
 
       async function saveAccountsForever(arr) {
@@ -3939,6 +4027,15 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         }
         await ensureCreatorAccount();
 
+        let savedSessions = safeLocalGet(STORAGE_SESSIONS_LIST_KEY, null);
+        if (!Array.isArray(savedSessions)) {
+          savedSessions = await idbMetaGet(STORAGE_SESSIONS_LIST_KEY, []);
+        }
+        state.sessions = Array.isArray(savedSessions) ? savedSessions.map((s) => {
+          if (s && s.username === CREATOR_USERNAME) return { ...s, displayName: CREATOR_DISPLAY, role: "creator" };
+          return s;
+        }) : [];
+
         let savedSession = safeLocalGet(STORAGE_SESSION_KEY, null);
         if (!savedSession || !savedSession.username) {
           savedSession = await idbMetaGet(STORAGE_SESSION_KEY, null);
@@ -3947,7 +4044,15 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           }
         }
         if (savedSession && savedSession.username) {
+          if (savedSession.username === CREATOR_USERNAME) {
+            savedSession.displayName = CREATOR_DISPLAY;
+            savedSession.role = "creator";
+          }
           state.currentUser = savedSession;
+          if (!state.sessions.some((s) => s.username === savedSession.username)) {
+            state.sessions.push({ ...savedSession });
+            await persistSessionsListForever();
+          }
         }
         updateAuthUI();
         // Sync Terms acceptance maps from IndexedDB if localStorage was cleared
@@ -4195,6 +4300,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
             </section>
           `;
         }).join("");
+        translateDomTree(document.getElementById("view-users"), state.lang);
       }
 
       function renderDiscover() {
@@ -4469,6 +4575,17 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
               ${!isCr ? `<tr><td>ظهور الصفحة</td><td>${acc.isPublic === false ? "🔒 مخفية عن العامة" : "🌍 ظاهرة للجميع"}</td></tr>` : ""}
             </tbody>
           </table>
+          ${(!state.currentUser || state.currentUser.username !== acc.username) ? `
+            <div style="border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:16px;background:var(--bg);">
+              <div style="font-size:0.84rem;font-weight:800;color:var(--amber-light);margin-bottom:8px;">
+                Sign in to @${escapeHtml(acc.username)}
+              </div>
+              <form id="quickProfileLoginForm" style="display:flex;gap:8px;flex-wrap:wrap;">
+                <input id="quickProfilePassInput" type="password" class="input" style="flex:1;min-width:160px;" placeholder="Enter password for @${escapeHtml(acc.username)}..." required />
+                <button type="submit" class="btn btn-primary btn-sm">Sign In</button>
+              </form>
+            </div>
+          ` : ""}
           ${editorHtml}
           <div style="font-weight:800;font-size:0.9rem;margin-bottom:10px;">الملفات التي رفعها (${userFiles.length})</div>
           ${userFiles.length
@@ -4595,6 +4712,32 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           });
         }
 
+        const qLoginForm = document.getElementById("quickProfileLoginForm");
+        if (qLoginForm) {
+          qLoginForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const pass = document.getElementById("quickProfilePassInput").value;
+            const passHash = await hashSecret(pass);
+            if (passHash !== acc.passHash) {
+              showToast("Incorrect password!", "err");
+              return;
+            }
+            state.currentUser = {
+              username: acc.username,
+              displayName: acc.username === CREATOR_USERNAME ? CREATOR_DISPLAY : acc.displayName,
+              role: acc.role || "user",
+              perms: acc.perms || {}
+            };
+            state.impersonatingFromCreator = false;
+            await persistSessionForever(state.currentUser);
+            updateAuthUI();
+            renderAll();
+            closeModal("userProfileModal");
+            showToast(`Signed in to @${acc.username}!`, "ok");
+            showSiteTermsIfNeeded();
+          });
+        }
+
         openModal("userProfileModal");
       }
 
@@ -4642,6 +4785,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         document.getElementById("sidebar").classList.remove("open");
         document.getElementById("sidebarBackdrop").classList.remove("open");
 
+        translateDomTree(document.body, state.lang);
         if (viewName === "search") {
           setTimeout(() => document.getElementById("searchInput").focus(), 60);
         }
@@ -5148,6 +5292,29 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
             else if (action === "download-terms") {
               const target = state.files.find((f) => f.id === id);
               triggerFileDownloadWithTerms(target);
+            } else if (action === "switch-session") {
+              const uname = actionEl.dataset.username;
+              const liveAcc = getAccounts().find((a) => a.username === uname);
+              const targetSess = state.sessions.find((s) => s.username === uname);
+              if (!targetSess && !liveAcc) return;
+              state.currentUser = liveAcc
+                ? { username: liveAcc.username, displayName: liveAcc.username === CREATOR_USERNAME ? CREATOR_DISPLAY : liveAcc.displayName, role: liveAcc.role || "user", perms: liveAcc.perms || {} }
+                : { ...targetSess };
+              state.impersonatingFromCreator = false;
+              persistSessionForever(state.currentUser);
+              updateAuthUI();
+              renderAll();
+              showToast(`Switched to @${state.currentUser.username}`, "ok");
+            } else if (action === "remove-session") {
+              const uname = actionEl.dataset.username;
+              state.sessions = state.sessions.filter((s) => s.username !== uname);
+              persistSessionsListForever();
+              if (state.currentUser && state.currentUser.username === uname) {
+                state.currentUser = state.sessions.length ? { ...state.sessions[0] } : null;
+                persistSessionForever(state.currentUser);
+              }
+              updateAuthUI();
+              renderAll();
             } else if (action === "view-user") {
               openUserProfileModal(actionEl.dataset.username);
             } else if (action === "creator-impersonate") {
@@ -5655,16 +5822,32 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           showToast("تم حذف حسابك نهائياً.", "ok");
         });
 
-        // Logout
+        // Add Another Account (keeps existing sessions signed in!)
+        document.getElementById("addAnotherAccountBtn").addEventListener("click", () => {
+          document.getElementById("authLoggedInBox").style.display = "none";
+          document.getElementById("authFormsBox").style.display = "block";
+          document.getElementById("backToSessionsBtn").style.display = "inline-flex";
+        });
+        document.getElementById("backToSessionsBtn").addEventListener("click", () => {
+          document.getElementById("backToSessionsBtn").style.display = "none";
+          updateAuthUI();
+        });
+
+        // Logout (removes active session; switches to another signed-in account if available)
         document.getElementById("logoutBtn").addEventListener("click", () => {
-          state.currentUser = null;
+          if (state.currentUser) {
+            state.sessions = state.sessions.filter((s) => s.username !== state.currentUser.username);
+            persistSessionsListForever();
+          }
+          state.currentUser = state.sessions.length ? { ...state.sessions[0] } : null;
           state.impersonatingFromCreator = false;
           state.uploadAsUser = null;
-          persistSessionForever(null);
+          persistSessionForever(state.currentUser);
+          document.getElementById("backToSessionsBtn").style.display = "none";
           updateAuthUI();
           renderAll();
-          closeModal("authModal");
-          showToast("تم تسجيل الخروج.", "ok");
+          if (!state.currentUser) closeModal("authModal");
+          showToast(state.currentUser ? `Switched to @${state.currentUser.username}` : "Signed out.", "ok");
         });
 
 
