@@ -2550,6 +2550,48 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
       PHRASE_MAP["صورة مخصصة مرفوعة لهذا الملف."] = ["Custom image uploaded for this file.", "カスタム画像が設定されています。", "已为此文件上传自定义封面。", "맞춤 이미지가 업로드되었습니다."];
       PHRASE_MAP["جارٍ الحفظ والرفع..."] = ["Saving & uploading...", "保存・アップロード中...", "正在保存并上传...", "저장 및 업로드 중..."];
 
+      PHRASE_MAP["PE قياسي"] = ["Standard PE", "標準PE", "标准 PE", "표준 PE"];
+      PHRASE_MAP["UPX / BinMod (محتمَل)"] = ["UPX / BinMod (Likely)", "UPX / BinMod (推定)", "UPX / BinMod (疑似)", "UPX / BinMod (추정)"];
+      PHRASE_MAP["لم يتم العثور على جدول الموارد (.rsrc) داخل الملف التنفيذي"] = ["Resource table (.rsrc) not found inside executable", "リソーステーブル(.rsrc)が見つかりません", "可执行文件中未找到资源表 (.rsrc)", "실행 파일에서 리소스 테이블(.rsrc)을 찾을 수 없습니다"];
+      PHRASE_MAP["لا يحتوي الملف على موارد أيقونة (RT_ICON)"] = ["File contains no icon resources (RT_ICON)", "アイコンリソース(RT_ICON)がありません", "文件中没有图标资源 (RT_ICON)", "아이콘 리소스(RT_ICON)가 없습니다"];
+      PHRASE_MAP["تعذر فك أيقونات PE (قد تكون مشفرة بالكامل)"] = ["Could not decode PE icons (may be fully encrypted)", "PEアイコンを復号できません", "无法解析 PE 图标（可能已完全加密）", "PE 아이콘을 해석할 수 없습니다"];
+      PHRASE_MAP["كلمة مرور جديدة..."] = ["New password...", "新しいパスワード...", "新密码...", "새 비밀번호..."];
+      PHRASE_MAP["لا تملك هذه الصلاحية لمنحها"] = ["You do not hold this permission", "この権限を持っていません", "您没有此权限可授予", "이 권한이 없어 부여할 수 없습니다"];
+      PHRASE_MAP["حذف ملفات"] = ["Delete Files", "ファイル削除", "删除文件", "파일 삭제"];
+      PHRASE_MAP["حذف مستخدمين"] = ["Delete Users", "ユーザー削除", "删除用户", "사용자 삭제"];
+      PHRASE_MAP["دخول لحسابات"] = ["Switch Accounts", "アカウント切替", "切换账号", "계정 전환"];
+      PHRASE_MAP["رفع بالنيابة"] = ["Upload as Others", "代理投稿", "代他人上传", "대리 업로드"];
+      PHRASE_MAP["تعديل مستخدمين"] = ["Edit Users", "ユーザー編集", "编辑用户", "사용자 수정"];
+      PHRASE_MAP["إعطاء صلاحيات"] = ["Grant Perms", "権限付与", "授予权限", "권한 부여"];
+      PHRASE_MAP["صلاحية الحذف"] = ["Delete Policy", "削除権限", "删除权限", "삭제 권한"];
+      PHRASE_MAP["رفع أو تغيير صورة هذا الملف"] = ["Upload or change cover image", "画像を設定・変更", "上传或更换封面", "이미지 업로드/변경"];
+      PHRASE_MAP["اضغط على صورة الملف لعرض التفاصيل"] = ["Click image to view EXE details", "画像をクリックして詳細表示", "点击图片查看详情", "이미지를 클릭해 정보 보기"];
+      PHRASE_MAP["يتطلب الموافقة على شروط الملف"] = ["Requires accepting file terms", "ファイル規約の同意が必要", "需先同意文件条款", "파일 약관 동의 필요"];
+      PHRASE_MAP["حذف الملف"] = ["Delete file", "ファイルを削除", "删除文件", "파일 삭제"];
+      PHRASE_MAP["أقر بقراءة شروط رفع الملفات والموافقة عليها"] = ["I agree to the file upload terms", "投稿規約に同意します", "我同意文件上传条款", "파일 업로드 약관에 동의합니다"];
+      PHRASE_MAP["أوافق على شروط استخدام هذا الملف وأرغب بتحميله"] = ["I agree to this file's terms and wish to download it", "このファイルの規約に同意してダウンロード", "我同意此文件条款并下载", "이 파일의 약관에 동의하고 다운로드"];
+      PHRASE_MAP["شكراً لموافقتك — لن تظهر لك هذه الشروط مجدداً في هذا الحساب."] = ["Thank you — these terms will not appear again for this account.", "同意しました。今後は表示されません。", "感谢同意，此账号不再重复提示。", "동의하셨습니다. 다시 표시되지 않습니다."];
+      PHRASE_MAP["تمت الموافقة على شروط الاستخدام."] = ["Terms & Conditions accepted.", "利用規約に同意しました。", "已同意服务条款。", "이용약관에 동의했습니다."];
+      PHRASE_MAP["تمت إضافة"] = ["Added", "追加しました", "已添加", "추가됨"];
+      PHRASE_MAP["أدوات"] = ["Tools", "ツール", "工具", "도구"];
+      PHRASE_MAP["حسابات"] = ["Accounts", "アカウント", "账号", "계정"];
+      PHRASE_MAP["المعاينة المباشرة غير مدعومة لهذا النوع، يمكنك تحميل الملف مباشرة."] = ["Live preview is not supported for this file type. You can download it directly.", "この形式はプレビュー非対応です。ダウンロードしてください。", "此文件类型不支持在线预览，请直接下载。", "이 형식은 미리보기를 지원하지 않습니다. 직접 다운로드하세요."];
+      PHRASE_MAP["(محتوى الملف مخزّن كرابط سحابي أو فارغ — يمكنك تحميله لعرضه)"] = ["(File content is stored as a cloud link or empty — download to view)", "(クラウド保存または空ファイル — ダウンロードして確認)", "(文件内容存储为云端链接或为空 — 请下载查看)", "(클라우드 링크이거나 빈 파일입니다 — 다운로드하여 확인하세요)"];
+      PHRASE_MAP["الحذف متاح للجميع"] = ["Anyone can delete", "誰でも削除可能", "所有人可删除", "누구나 삭제 가능"];
+      PHRASE_MAP["الحذف يتطلب رمز PIN الخاص بهذا الملف"] = ["Requires this file's PIN to delete", "削除にはこのファイルのPINが必要", "删除需要此文件的 PIN", "삭제하려면 이 파일의 PIN이 필요합니다"];
+      PHRASE_MAP["أقر بقراءة الشروط والأحكام والموافقة عليها"] = ["I have read and agree to the Terms & Conditions", "利用規約を読み同意します", "我已阅读并同意服务条款", "이용약관을 읽었으며 동의합니다"];
+      PHRASE_MAP["تم حفظ التعديلات"] = ["Changes saved", "変更を保存しました", "更改已保存", "변경 사항이 저장되었습니다"];
+      PHRASE_MAP["تم تسجيل الخروج."] = ["Signed out.", "ログアウトしました。", "已退出登录。", "로그아웃되었습니다."];
+      PHRASE_MAP["تم تغيير كلمة المرور بنجاح!"] = ["Password changed successfully!", "パスワードを変更しました。", "密码修改成功！", "비밀번호가 변경되었습니다!"];
+      PHRASE_MAP["تم حفظ إعدادات الموقع بنجاح!"] = ["Site settings saved!", "サイト設定を保存しました。", "站点设置已保存！", "사이트 설정이 저장되었습니다!"];
+      PHRASE_MAP["تم حفظ حدود الرفع والامتدادات المحظورة."] = ["Upload limits & blocked extensions saved.", "上限と禁止拡張子を保存しました。", "上传限制和禁用格式已保存。", "업로드 제한 및 차단 형식이 저장되었습니다."];
+      PHRASE_MAP["تم نسخ المحتوى إلى الحافظة."] = ["Copied to clipboard.", "クリップボードにコピーしました。", "已复制到剪贴板。", "클립보드에 복사되었습니다."];
+      PHRASE_MAP["تم نسخ كود SQL."] = ["SQL copied to clipboard.", "SQLをコピーしました。", "SQL 已复制。", "SQL이 복사되었습니다."];
+      PHRASE_MAP["الاتصال بـ Supabase ناجح!"] = ["Supabase connection successful!", "Supabase接続成功！", "Supabase 连接成功！", "Supabase 연결 성공!"];
+      PHRASE_MAP["تم الاتصال بـ Supabase وتفعيله بنجاح!"] = ["Connected and enabled Supabase!", "Supabaseに接続して有効化しました。", "已连接并启用 Supabase！", "Supabase 연결 및 활성화 완료!"];
+      PHRASE_MAP["تم التحويل إلى التخزين المحلي (IndexedDB)."] = ["Switched to local storage (IndexedDB).", "ローカル保存 (IndexedDB) に切替えました。", "已切换为本地存储 (IndexedDB)。", "로컬 저장소(IndexedDB)로 전환됨."];
+      PHRASE_MAP["لا توجد صلاحيات"] = ["No permissions", "権限なし", "无权限", "권한 없음"];
+
       const LANG_IDX = { en: 0, ja: 1, zh: 2, ko: 3 };
 
       function trPhrase(text, langCode = state.lang) {
@@ -2636,6 +2678,44 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
               node.nodeValue = `${lead}${pfx} ${m[1]}${trail}`;
             } else if ((m = core.match(/^صيغة:\s*$/))) {
               node.nodeValue = `${lead}${["Format:", "形式:", "格式:", "형식:"][idx]}${trail}`;
+            } else if ((m = core.match(/^الملفات التي رفعها\s*\((\d+)\)$/))) {
+              const tpl = [`Uploaded Files (${m[1]})`, `投稿ファイル (${m[1]})`, `上传的文件 (${m[1]})`, `업로드된 파일 (${m[1]})`];
+              node.nodeValue = `${lead}${tpl[idx]}${trail}`;
+            } else if ((m = core.match(/^(\d+)\s+ملف\s*\((.+)\)$/))) {
+              const u = ["files", "件", "个文件", "개 파일"][idx];
+              node.nodeValue = `${lead}${m[1]} ${u} (${m[2]})${trail}`;
+            } else if ((m = core.match(/^صلاحيات:\s*(.+)$/))) {
+              const pfx = ["Permissions:", "権限:", "权限:", "권한:"][idx];
+              const mapped = m[1].split("•").map((part) => trPhrase(part.trim(), langCode)).join(" • ");
+              node.nodeValue = `${lead}${pfx} ${mapped}${trail}`;
+            } else if ((m = core.match(/^\(من\s+(@[^)]+)\)$/))) {
+              const tpl = [`(from ${m[1]})`, `(${m[1]}から)`, `(来自 ${m[1]})`, `(${m[1]} 부여)`];
+              node.nodeValue = `${lead}${tpl[idx]}${trail}`;
+            } else if ((m = core.match(/^سيُسمح بالحذف لحسابك فقط\s*\((@[^)]+)\)\.$/))) {
+              const tpl = [`Only your account (${m[1]}) can delete this file.`, `削除可能: ${m[1]} のみ。`, `仅允许您的账号 (${m[1]}) 删除。`, `${m[1]} 계정만 삭제할 수 있습니다.`];
+              node.nodeValue = `${lead}${tpl[idx]}${trail}`;
+            } else if ((m = core.match(/^يمكن لحسابك\s*\((@[^)]+)\).*$/))) {
+              const tpl = [`Your account (${m[1]}) can delete directly, or anyone with this file's PIN.`, `${m[1]}は直接削除可能、他者はPINが必要です。`, `您的账号 (${m[1]}) 可直接删除，其他人需输入 PIN。`, `${m[1]} 계정은 바로 삭제 가능하며 타인은 PIN이 필요합니다.`];
+              node.nodeValue = `${lead}${tpl[idx]}${trail}`;
+            } else if ((m = core.match(/^👑\s*ترفع هذا الملف الآن باسم:\s*(.+)$/))) {
+              const pfx = ["👑 Uploading as:", "👑 代理投稿:", "👑 代传身份:", "👑 대리 업로드:"][idx];
+              node.nodeValue = `${lead}${pfx} ${m[1]}${trail}`;
+            } else if ((m = core.match(/^الحذف للمالك فقط(.*)$/))) {
+              const pfx = ["Owner only", "所有者のみ", "仅所有者可删", "소유자만 삭제 가능"][idx];
+              node.nodeValue = `${lead}${pfx}${m[1]}${trail}`;
+            } else if ((m = core.match(/^الحذف للمالك(.*)$/))) {
+              const pfx = ["Owner or PIN", "所有者またはPIN", "所有者或 PIN", "소유자 또는 PIN"][idx];
+              node.nodeValue = `${lead}${pfx}${m[1]}${trail}`;
+            } else if ((m = core.match(/^شروط استخدام الملف:\s*(.+)$/))) {
+              const pfx = ["File Terms:", "ファイル規約:", "文件条款:", "파일 약관:"][idx];
+              node.nodeValue = `${lead}${pfx} ${m[1]}${trail}`;
+            } else if ((m = core.match(/^نتائج البحث عن\s*$/))) {
+              node.nodeValue = `${lead}${["Search results for ", "検索結果: ", "搜索结果: ", "검색 결과: "][idx]}${trail}`;
+            } else if ((m = core.match(/^:\s*تم العثور على\s*$/))) {
+              node.nodeValue = `${lead}${[": found ", ": 見つかった件数 ", ": 共找到 ", ": 검색됨 "][idx]}${trail}`;
+            } else if ((m = core.match(/^•\s*(\d+)\s+أيقونة\s*\((.+)\)$/))) {
+              const tpl = [`• ${m[1]} icons (${m[2]})`, `• アイコン${m[1]}個 (${m[2]})`, `• ${m[1]} 个图标 (${m[2]})`, `• 아이콘 ${m[1]}개 (${m[2]})`];
+              node.nodeValue = `${lead}${tpl[idx]}${trail}`;
             }
           }
         }
@@ -3329,7 +3409,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           return;
         }
         listEl.innerHTML = active.map((d) =>
-          `<span style="padding:2px 7px;border-radius:99px;background:var(--ok-soft);color:#86efac;border:1px solid rgba(34,197,94,0.35);">✓ ${escapeHtml(d.label)}</span>`
+          `<span style="padding:2px 7px;border-radius:99px;background:var(--ok-soft);color:#86efac;border:1px solid rgba(34,197,94,0.35);"><span>✓ </span><span>${escapeHtml(d.label)}</span></span>`
         ).join("");
       }
 
@@ -3881,6 +3961,8 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
 
         const delInd = document.getElementById("deleteLockIndicator");
         if (delInd) delInd.textContent = "🛡️ صلاحيات الحذف لكل ملف";
+        translateDomTree(document.getElementById('sidebar'), state.lang);
+        translateDomTree(document.getElementById('view-upload'), state.lang);
       }
 
       /* ---------------------------------------------------------------
@@ -3899,7 +3981,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
 
         document.getElementById("termsModalTitle").textContent = title;
         document.getElementById("termsModalBody").innerHTML = htmlBody;
-        document.getElementById("termsAgreeLabel").textContent = agreeText || "أقر بقراءة الشروط والموافقة عليها";
+        document.getElementById("termsAgreeLabel").textContent = trPhrase(agreeText || "أقر بقراءة الشروط والموافقة عليها", state.lang);
         const chk = document.getElementById("termsAgreeCheck");
         const acceptBtn = document.getElementById("termsAcceptBtn");
         const closeBtn = document.getElementById("termsCloseBtn");
@@ -4923,7 +5005,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           extraNote = " (أدخل رمز PIN الخاص بهذا الملف)";
         }
 
-        document.getElementById("deleteModalText").textContent = `هل أنت متأكد من حذف الملف «${file.name}»؟${extraNote}`;
+        document.getElementById("deleteModalText").textContent = state.lang === 'ar' ? `هل أنت متأكد من حذف الملف «${file.name}»؟${extraNote}` : `Delete "${file.name}"?`;
         openModal("deleteModal");
       }
 
@@ -5044,6 +5126,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         state.pendingUploadFile = file;
         document.getElementById("selectedFileLabel").textContent = `${sanitizeFileName(file.name)} (${formatSize(file.size)})`;
         updateUploadSecurityPanel();
+        translateDomTree(document.getElementById('view-upload'), state.lang);
 
         const reader = new FileReader();
         reader.onload = () => {
@@ -5096,6 +5179,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         document.getElementById("selectedFileLabel").textContent = "لم يتم اختيار ملف بعد — يدعم جميع الصيغ";
         updateUploadPreview();
         updateUploadSecurityPanel();
+        translateDomTree(document.getElementById('view-upload'), state.lang);
       }
 
       async function commitUpload() {
@@ -5567,6 +5651,7 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           };
           safeLocalSet(STORAGE_SEC_KEY, state.security);
           updateUploadSecurityPanel();
+        translateDomTree(document.getElementById('view-upload'), state.lang);
           renderAll();
           showToast("تم حفظ حدود الرفع والامتدادات المحظورة.", "ok");
         });
