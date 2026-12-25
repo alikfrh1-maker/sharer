@@ -1348,6 +1348,13 @@
             </div>
           </div>
 
+          <form class="panel-card section-search-bar" data-section-search="discoverSearchInput" style="padding:10px 12px;margin-bottom:14px;display:flex;gap:8px;align-items:center;">
+            <input type="text" id="discoverSearchInput" class="input" style="flex:1;padding:8px 11px;font-size:0.84rem;" placeholder="Search files in Discover..." autocomplete="off" />
+            <button type="submit" id="discoverSearchBtn" class="btn btn-primary btn-sm" style="padding:8px 14px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <span>Search</span>
+            </button>
+          </form>
           <div class="stats-grid" id="discoverStats"></div>
 
           <div class="panel-card" style="padding:14px 16px;">
@@ -1408,6 +1415,14 @@
 
         <!-- VIEW 3: VAULT (Dynamic sections by format) -->
         <section class="view" id="view-vault" aria-label="قائمة الصيغ والأقسام">
+          <form class="panel-card section-search-bar" data-section-search="vaultSearchInput" style="padding:10px 12px;margin-bottom:14px;display:flex;gap:8px;align-items:center;">
+            <input type="text" id="vaultSearchInput" class="input" style="flex:1;padding:8px 11px;font-size:0.84rem;" placeholder="Search formats or files..." autocomplete="off" />
+            <button type="submit" id="vaultSearchBtn" class="btn btn-primary btn-sm" style="padding:8px 14px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <span>Search</span>
+            </button>
+          </form>
+
           <div class="panel-card" style="padding:14px 16px;">
             <div class="panel-title" style="margin-bottom:8px;">
               <span>التصفية السريعة حسب الصيغة</span>
@@ -1545,6 +1560,14 @@
 
         <!-- VIEW: EDIT MY PROFILE (Hidden for Creator & Guests) -->
         <section class="view" id="view-profile" aria-label="تعديل البيانات الشخصية">
+          <form class="panel-card section-search-bar" data-section-search="profileSearchInput" style="padding:10px 12px;margin-bottom:14px;display:flex;gap:8px;align-items:center;">
+            <input type="text" id="profileSearchInput" class="input" style="flex:1;padding:8px 11px;font-size:0.84rem;" placeholder="Search profile fields..." autocomplete="off" />
+            <button type="submit" id="profileSearchBtn" class="btn btn-primary btn-sm" style="padding:8px 14px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <span>Search</span>
+            </button>
+          </form>
+
           <div class="panel-card" style="max-width:680px;">
             <div class="panel-title">
               <span>تعديل البيانات الشخصية</span>
@@ -1600,6 +1623,14 @@
 
         <!-- VIEW: USERS LIST -->
         <section class="view" id="view-users" aria-label="قائمة المستخدمين">
+          <form class="panel-card section-search-bar" data-section-search="usersSearchInput" style="padding:10px 12px;margin-bottom:14px;display:flex;gap:8px;align-items:center;">
+            <input type="text" id="usersSearchInput" class="input" style="flex:1;padding:8px 11px;font-size:0.84rem;" placeholder="Search users by name or @username..." autocomplete="off" />
+            <button type="submit" id="usersSearchBtn" class="btn btn-primary btn-sm" style="padding:8px 14px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <span>Search</span>
+            </button>
+          </form>
+
           <div class="panel-card">
             <div class="panel-title">
               <span>قائمة المستخدمين</span>
@@ -1612,6 +1643,14 @@
 
         <!-- VIEW 5: SETTINGS / CLOUD & SECURITY -->
         <section class="view" id="view-settings" aria-label="إعدادات السحابة والأمان">
+          <form class="panel-card section-search-bar" data-section-search="settingsSearchInput" style="padding:10px 12px;margin-bottom:14px;display:flex;gap:8px;align-items:center;">
+            <input type="text" id="settingsSearchInput" class="input" style="flex:1;padding:8px 11px;font-size:0.84rem;" placeholder="Search settings..." autocomplete="off" />
+            <button type="submit" id="settingsSearchBtn" class="btn btn-primary btn-sm" style="padding:8px 14px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <span>Search</span>
+            </button>
+          </form>
+
           <div class="settings-grid">
             <!-- Language Selector (5 Languages — Default English) -->
             <div class="panel-card" style="margin-bottom:0;">
@@ -2910,6 +2949,11 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         activeExtVault: "all",
         sortMode: "date_desc",
         searchQuery: "",
+        discoverQuery: "",
+        vaultQuery: "",
+        usersQuery: "",
+        settingsQuery: "",
+        profileQuery: "", 
         searchMode: "all",
         searchPerformed: false,
         pendingUploadFile: null,
@@ -4425,6 +4469,15 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         if (state.activeExtDiscover !== "all") {
           filtered = filtered.filter((f) => normalizeExt(f.ext) === state.activeExtDiscover);
         }
+        if (state.discoverQuery && state.discoverQuery.trim()) {
+          const dq = state.discoverQuery.trim().toLowerCase();
+          filtered = filtered.filter((f) =>
+            f.name.toLowerCase().includes(dq) ||
+            normalizeExt(f.ext).includes(dq) ||
+            (f.uploader || "").toLowerCase().includes(dq) ||
+            (f.description || "").toLowerCase().includes(dq)
+          );
+        }
 
         document.getElementById("discoverCountLabel").textContent = `${filtered.length} ملف`;
         document.getElementById("discoverFilterInfo").textContent =
@@ -4461,6 +4514,15 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
         let filtered = sortFiles(state.files);
         if (state.activeExtVault !== "all") {
           filtered = filtered.filter((f) => normalizeExt(f.ext) === state.activeExtVault);
+        }
+        if (state.vaultQuery && state.vaultQuery.trim()) {
+          const vq = state.vaultQuery.trim().toLowerCase();
+          filtered = filtered.filter((f) =>
+            f.name.toLowerCase().includes(vq) ||
+            normalizeExt(f.ext).includes(vq) ||
+            (f.uploader || "").toLowerCase().includes(vq) ||
+            (f.description || "").toLowerCase().includes(vq)
+          );
         }
 
         const groupsCount = groupByExt(filtered).length;
@@ -4529,6 +4591,13 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           if (state.currentUser && acc.username === state.currentUser.username) return true;
           if (canSeeHidden) return true;
           return acc.isPublic !== false;
+        }).filter((acc) => {
+          if (!state.usersQuery || !state.usersQuery.trim()) return true;
+          const uq = state.usersQuery.trim().toLowerCase().replace(/^@/, "");
+          return (acc.displayName || "").toLowerCase().includes(uq) ||
+            (acc.username || "").toLowerCase().includes(uq) ||
+            (acc.bio || "").toLowerCase().includes(uq) ||
+            (acc.role || "").toLowerCase().includes(uq);
         });
         if (lbl) lbl.textContent = `${visibleAccounts.length} مستخدم`;
         grid.innerHTML = visibleAccounts.map((acc) => {
@@ -5355,6 +5424,51 @@ create policy "public delete" on public.vault_items for delete using (true);</pr
           renderSearch();
           requestAnimationFrame(applyAllSnakeGrids);
         });
+        // Inline section search bars (Discover, Vault, Profile, Users, Settings — NOT Upload)
+        const bindSectionSearch = (inputId, stateKey, onApply) => {
+          const inp = document.getElementById(inputId);
+          if (!inp) return;
+          const form = inp.closest("form");
+          const run = () => {
+            state[stateKey] = inp.value;
+            onApply();
+          };
+          if (form) form.addEventListener("submit", (e) => { e.preventDefault(); run(); });
+          inp.addEventListener("input", run);
+        };
+        bindSectionSearch("discoverSearchInput", "discoverQuery", () => { renderDiscover(); translateDomTree(document.getElementById("view-discover"), state.lang); requestAnimationFrame(applyAllSnakeGrids); });
+        bindSectionSearch("vaultSearchInput", "vaultQuery", () => { renderVault(); translateDomTree(document.getElementById("view-vault"), state.lang); requestAnimationFrame(applyAllSnakeGrids); });
+        bindSectionSearch("usersSearchInput", "usersQuery", () => { renderUsers(); });
+        bindSectionSearch("settingsSearchInput", "settingsQuery", () => {
+          const q = (state.settingsQuery || "").trim().toLowerCase();
+          document.querySelectorAll("#view-settings .settings-grid > .panel-card").forEach((card) => {
+            if (!q) {
+              if (card.id === "siteControlCard") {
+                const can = isCreatorUser() || hasPerm("manageSiteInfo") || hasPerm("manageSiteTerms");
+                card.style.display = can ? "block" : "none";
+              } else {
+                card.style.display = "block";
+              }
+              return;
+            }
+            const txt = (card.textContent || "").toLowerCase();
+            if (card.id === "siteControlCard") {
+              const can = isCreatorUser() || hasPerm("manageSiteInfo") || hasPerm("manageSiteTerms");
+              card.style.display = (can && txt.includes(q)) ? "block" : "none";
+            } else {
+              card.style.display = txt.includes(q) ? "block" : "none";
+            }
+          });
+        });
+        bindSectionSearch("profileSearchInput", "profileQuery", () => {
+          const q = (state.profileQuery || "").trim().toLowerCase();
+          document.querySelectorAll("#myProfileEditForm .field, #myProfileEditForm label").forEach((el) => {
+            if (!q) { el.style.outline = ""; el.style.opacity = ""; return; }
+            const hit = (el.textContent || "").toLowerCase().includes(q);
+            el.style.opacity = hit ? "1" : "0.35";
+          });
+        });
+
         document.getElementById("clearSearchBtn").addEventListener("click", () => {
           document.getElementById("searchInput").value = "";
           state.searchQuery = "";
