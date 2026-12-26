@@ -2046,7 +2046,18 @@ create table if not exists public.vault_messages (
 alter table public.vault_messages enable row level security;
 create policy "messages read" on public.vault_messages for select using (true);
 create policy "messages insert" on public.vault_messages for insert with check (true);
-create policy "messages update" on public.vault_messages for update using (true) with check (true);</pre>
+create policy "messages update" on public.vault_messages for update using (true) with check (true);
+
+create table if not exists public.vault_kv (
+  key text primary key,
+  data jsonb not null,
+  updated_at timestamptz default now()
+);
+alter table public.vault_kv enable row level security;
+create policy "kv read" on public.vault_kv for select using (true);
+create policy "kv insert" on public.vault_kv for insert with check (true);
+create policy "kv update" on public.vault_kv for update using (true) with check (true);
+create policy "kv delete" on public.vault_kv for delete using (true);</pre>
                 <button class="btn btn-sm" id="copySqlBtn" style="margin-top:6px;">نسخ كود SQL</button>
               </details>
             </div>
@@ -3543,6 +3554,64 @@ create policy "messages update" on public.vault_messages for update using (true)
       });
 
       const STORAGE_CFG_KEY = "vault_cfg_v2";
+      const KV_TABLE = "vault_kv";
+      const remoteKvCache = new Map();
+      let remoteKvLoaded = false;
+      const SHARED_KV_KEYS = new Set([
+        "vault_accounts_v1",
+        "vault_sec_v2",
+        "vault_site_cfg_v1",
+        "vault_visibility_v1",
+        "vault_terms_accepted_users_v1",
+        "vault_upload_terms_accepted_v1"
+      ]);
+
+      async function sbKvGetAll() {
+        const base = sbCleanUrl();
+        if (!base || !state.sbConfig.key) return {};
+        const res = await fetch(`${base}/rest/v1/${KV_TABLE}?select=key,data&limit=200`, {
+          method: "GET",
+          headers: sbHeaders(),
+          cache: "no-store"
+        });
+        if (!res.ok) throw new Error(`KV read failed (${res.status})`);
+        const rows = await res.json();
+        const out = {};
+        if (Array.isArray(rows)) {
+          for (const row of rows) {
+            if (row && row.key) {
+              remoteKvCache.set(row.key, row.data);
+              out[row.key] = row.data;
+            }
+          }
+        }
+        remoteKvLoaded = true;
+        return out;
+      }
+
+      async function sbKvSet(key, val) {
+        remoteKvCache.set(key, val);
+        const base = sbCleanUrl();
+        if (!base || !state.sbConfig.key) return false;
+        try {
+          const res = await fetch(`${base}/rest/v1/${KV_TABLE}`, {
+            method: "POST",
+            headers: sbHeaders({
+              "Content-Type": "application/json",
+              Prefer: "resolution=merge-duplicates,return=minimal"
+            }),
+            body: JSON.stringify({
+              key,
+              data: val,
+              updated_at: new Date().toISOString()
+            })
+          });
+          return res.ok;
+        } catch (err) {
+          console.warn("sbKvSet failed", key, err);
+          return false;
+        }
+      }
       const STORAGE_SEC_KEY = "vault_sec_v2";
       const STORAGE_ACCOUNTS_KEY = "vault_accounts_v1";
       const CREATOR_USERNAME = "creator";
@@ -4631,6 +4700,13 @@ create policy "messages update" on public.vault_messages for update using (true)
       }
 
       function safeLocalGet(key, fallback) {
+        if (SHARED_KV_KEYS.has(key)) {
+          if (remoteKvCache.has(key)) {
+            const v = remoteKvCache.get(key);
+            return v === undefined || v === null ? fallback : v;
+          }
+          if (remoteKvLoaded) return fallback;
+        }
         try {
           const v = localStorage.getItem(key);
           return v ? JSON.parse(v) : fallback;
@@ -4640,6 +4716,12 @@ create policy "messages update" on public.vault_messages for update using (true)
       }
 
       function safeLocalSet(key, val) {
+        if (SHARED_KV_KEYS.has(key)) {
+          remoteKvCache.set(key, val);
+          try { sbKvSet(key, val); } catch (_) { /* noop */ }
+          try { localStorage.removeItem(key); } catch (_) { /* noop */ }
+          return true;
+        }
         try {
           localStorage.setItem(key, JSON.stringify(val));
           return true;
@@ -4782,20 +4864,35 @@ create policy "messages update" on public.vault_messages for update using (true)
         }
       }
 
+      function toMinimalCred(user) {
+        if (!user || !user.username) return null;
+        const uname = String(user.username);
+        const liveAcc = getAccounts().find((a) => a.username === uname);
+        const passHash = String(user.passHash || (liveAcc && liveAcc.passHash) || "");
+        return { username: uname, passHash };
+      }
+
       async function persistSessionsListForever() {
-        safeLocalSet(STORAGE_SESSIONS_LIST_KEY, state.sessions);
-        await idbMetaSet(STORAGE_SESSIONS_LIST_KEY, state.sessions);
+        const creds = (Array.isArray(state.sessions) ? state.sessions : [])
+          .map(toMinimalCred)
+          .filter((c) => c && c.username && c.passHash);
+        safeLocalSet(STORAGE_SESSIONS_LIST_KEY, creds);
+        await idbMetaSet(STORAGE_SESSIONS_LIST_KEY, creds);
       }
 
       async function persistSessionForever(user) {
-        safeLocalSet(STORAGE_SESSION_KEY, user);
-        await idbMetaSet(STORAGE_SESSION_KEY, user);
-        if (user && user.username) {
-          const idx = state.sessions.findIndex((s) => s.username === user.username);
-          if (idx >= 0) state.sessions[idx] = { ...state.sessions[idx], ...user };
-          else state.sessions.push({ ...user });
-          await persistSessionsListForever();
+        const cred = toMinimalCred(user);
+        if (!cred) {
+          try { localStorage.removeItem(STORAGE_SESSION_KEY); } catch (_) { /* noop */ }
+          await idbMetaSet(STORAGE_SESSION_KEY, null);
+          return;
         }
+        safeLocalSet(STORAGE_SESSION_KEY, cred);
+        await idbMetaSet(STORAGE_SESSION_KEY, cred);
+        const idx = state.sessions.findIndex((s) => s.username === cred.username);
+        if (idx >= 0) state.sessions[idx] = { ...state.sessions[idx], ...user, passHash: cred.passHash };
+        else state.sessions.push({ ...user, passHash: cred.passHash });
+        await persistSessionsListForever();
         try {
           if (navigator.storage && navigator.storage.persist) {
             navigator.storage.persist().catch(() => {});
@@ -5146,52 +5243,71 @@ create policy "messages update" on public.vault_messages for update using (true)
       async function loadInitialData() {
         state.sbConfig = LOCKED_SUPABASE_CONFIG;
 
+        // Pull all shared app state (accounts, passwords, settings, visibility, terms) from Supabase KV first
+        let kvOk = false;
+        try {
+          await sbKvGetAll();
+          kvOk = true;
+        } catch (err) {
+          console.warn("Supabase KV load failed:", err);
+        }
+
         const savedSec = safeLocalGet(STORAGE_SEC_KEY, null);
         if (savedSec) state.security = { ...state.security, ...savedSec };
 
-        const savedSiteCfg = safeLocalGet(STORAGE_SITE_CFG_KEY, null) || await idbMetaGet(STORAGE_SITE_CFG_KEY, null);
+        const savedSiteCfg = safeLocalGet(STORAGE_SITE_CFG_KEY, null);
         if (savedSiteCfg) state.siteCfg = { ...state.siteCfg, ...savedSiteCfg };
-        const savedVis = safeLocalGet(STORAGE_VISIBILITY_KEY, null) || await idbMetaGet(STORAGE_VISIBILITY_KEY, null);
+        const savedVis = safeLocalGet(STORAGE_VISIBILITY_KEY, null);
         if (savedVis && typeof savedVis === "object") state.visibility = savedVis;
         const savedLang = safeLocalGet(STORAGE_LANG_KEY, null) || await idbMetaGet(STORAGE_LANG_KEY, null) || "en";
         applyLanguage(savedLang, false);
         applySiteSettingsToUI();
 
-        // Restore accounts & session permanently (localStorage + IndexedDB fallback)
-        const idbAccounts = await idbMetaGet(STORAGE_ACCOUNTS_KEY, null);
-        const lsAccounts = safeLocalGet(STORAGE_ACCOUNTS_KEY, null);
-        if ((!lsAccounts || !lsAccounts.length) && Array.isArray(idbAccounts) && idbAccounts.length) {
-          safeLocalSet(STORAGE_ACCOUNTS_KEY, idbAccounts);
+        // Only ensure creator & migrate perms against loaded Supabase accounts
+        if (kvOk) {
+          await ensureCreatorAccount();
+          await migratePermKeys();
         }
-        await ensureCreatorAccount();
-        await migratePermKeys();
+
+        // Validate saved browser credentials ({ username, passHash }) against Supabase accounts
+        const sbAccounts = getAccounts();
+        const matchCred = (cred) => {
+          if (!cred || !cred.username || !cred.passHash) return null;
+          const acc = sbAccounts.find((a) => a.username === cred.username);
+          if (!acc || !acc.passHash || acc.passHash !== cred.passHash) return null;
+          return {
+            username: acc.username,
+            displayName: acc.username === CREATOR_USERNAME ? CREATOR_DISPLAY : (acc.displayName || acc.username),
+            role: acc.username === CREATOR_USERNAME ? "creator" : (acc.role || "user"),
+            avatarUrl: acc.avatarUrl || "",
+            passHash: acc.passHash
+          };
+        };
 
         let savedSessions = safeLocalGet(STORAGE_SESSIONS_LIST_KEY, null);
         if (!Array.isArray(savedSessions)) {
           savedSessions = await idbMetaGet(STORAGE_SESSIONS_LIST_KEY, []);
         }
-        state.sessions = Array.isArray(savedSessions) ? savedSessions.map((s) => {
-          if (s && s.username === CREATOR_USERNAME) return { ...s, displayName: CREATOR_DISPLAY, role: "creator" };
-          return s;
-        }) : [];
+        state.sessions = Array.isArray(savedSessions)
+          ? savedSessions.map(matchCred).filter(Boolean)
+          : [];
 
         let savedSession = safeLocalGet(STORAGE_SESSION_KEY, null);
         if (!savedSession || !savedSession.username) {
           savedSession = await idbMetaGet(STORAGE_SESSION_KEY, null);
-          if (savedSession && savedSession.username) {
-            safeLocalSet(STORAGE_SESSION_KEY, savedSession);
-          }
         }
-        if (savedSession && savedSession.username) {
-          if (savedSession.username === CREATOR_USERNAME) {
-            savedSession.displayName = CREATOR_DISPLAY;
-            savedSession.role = "creator";
+        const verified = kvOk ? matchCred(savedSession) : null;
+        if (verified) {
+          state.currentUser = verified;
+          if (!state.sessions.some((s) => s.username === verified.username)) {
+            state.sessions.push({ ...verified });
           }
-          state.currentUser = savedSession;
-          if (!state.sessions.some((s) => s.username === savedSession.username)) {
-            state.sessions.push({ ...savedSession });
-            await persistSessionsListForever();
-          }
+          await persistSessionsListForever();
+        } else {
+          state.currentUser = null;
+          try { localStorage.removeItem(STORAGE_SESSION_KEY); } catch (_) { /* noop */ }
+          await idbMetaSet(STORAGE_SESSION_KEY, null);
+          await persistSessionsListForever();
         }
         updateAuthUI();
         // Sync Terms acceptance maps from IndexedDB if localStorage was cleared
