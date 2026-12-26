@@ -230,6 +230,9 @@
     #sidebarAuthBtn {
       text-align: start;
       min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
+      box-sizing: border-box;
     }
 
     #sidebarAuthLabel {
@@ -1220,12 +1223,20 @@
         position: fixed;
         top: 0;
         right: 0;
+        left: auto;
         height: 100vh;
         height: 100dvh;
         overflow-y: auto;
+        overflow-x: hidden;
         transform: translateX(100%);
         transition: transform 0.22s ease;
         width: min(270px, 84vw);
+      }
+
+      html[dir="rtl"] .sidebar {
+        right: 0;
+        left: auto;
+        transform: translateX(100%);
       }
 
       html[dir="ltr"] .sidebar {
@@ -1235,6 +1246,7 @@
       }
 
       .sidebar.open,
+      html[dir="rtl"] .sidebar.open,
       html[dir="ltr"] .sidebar.open {
         transform: translateX(0);
       }
@@ -3085,7 +3097,14 @@ create policy "kv delete" on public.vault_kv for delete using (true);</pre>
         "منع رفع الملفات التنفيذية": ["Block uploading executable files", "実行ファイルのアップロード禁止", "禁止上传可执行文件", "실행 파일 업로드 차단"],
         "تحديد الرفع بـ 1MB للملف": ["Limit upload size to 1MB per file", "1ファイル1MBに制限", "限制单文件上传不超过 1MB", "파일당 업로드 1MB로 제한"],
         "منع استخدام البحث": ["Block using search", "検索の利用を禁止", "禁止使用搜索", "검색 사용 차단"],
-        "إخفاء صفحته من قائمة المستخدمين": ["Hide profile from users list", "ユーザー一覧から非表示", "在用户列表中隐藏主页", "사용자 목록에서 프로필 숨김"]
+        "إخفاء صفحته من قائمة المستخدمين": ["Hide profile from users list", "ユーザー一覧から非表示", "在用户列表中隐藏主页", "사용자 목록에서 프로필 숨김"],
+        "حذف ملفات": ["Delete files", "ファイル削除", "删除文件", "파일 삭제"],
+        "حذف مستخدمين": ["Delete users", "ユーザー削除", "删除用户", "사용자 삭제"],
+        "دخول لحسابات": ["Switch accounts", "アカウント切替", "切换账号", "계정 전환"],
+        "رفع بالنيابة": ["Upload as others", "代理アップロード", "代为上传", "대리 업로드"],
+        "تعديل مستخدمين": ["Edit users", "ユーザー編集", "编辑用户", "사용자 편집"],
+        "إضافة صلاحيات": ["Add permissions", "権限付与", "添加权限", "권한 추가"],
+        "إزالة صلاحيات": ["Remove permissions", "権限削除", "移除权限", "권한 제거"]
       };
 
       PHRASE_MAP["اضغط على أي مستخدم لعرض معلوماته وجميع الملفات التي رفعها. إذا كنت مسجلاً بحساب الصانع يمكنك الدخول لحسابه، الرفع باسمه، أو حذفه."] = ["Click any user to inspect their profile and uploaded files. If signed in as Creator, you can switch into their account, upload on their behalf, or delete them.", "ユーザーをクリックして詳細と投稿ファイルを表示します。作成者でログイン中はアカウント切替・代理投稿・削除が可能です。", "点击任意用户查看其资料和上传文件。若以创建者身份登录，可切换账号、代传文件或删除用户。", "사용자를 클릭하여 정보와 업로드 파일을 확인하세요. 제작자 계정이면 전환, 대리 업로드, 삭제가 가능합니다."];
@@ -3551,6 +3570,9 @@ create policy "kv delete" on public.vault_kv for delete using (true);</pre>
         }
 
         if (typeof refreshDefaultSiteImages === "function") refreshDefaultSiteImages(langCode);
+        if (typeof renderMyPermsBox === "function") renderMyPermsBox();
+        if (typeof renderUsersView === "function" && state.view === "users") renderUsersView();
+        if (typeof renderVisibilityControlPanel === "function" && state.view === "settings") renderVisibilityControlPanel();
         translateDomTree(document.body, langCode);
         if (persist) {
           safeLocalSet(STORAGE_LANG_KEY, langCode);
@@ -4433,7 +4455,7 @@ create policy "kv delete" on public.vault_kv for delete using (true);</pre>
         if (!canManage) return;
 
         const rules = state.visibility || {};
-        const permOptionsHtml = PERM_DEFS.map((p) => `<option value="${escapeHtml(p.key)}">${escapeHtml(p.label)}</option>`).join("");
+        const permOptionsHtml = PERM_DEFS.map((p) => `<option value="${escapeHtml(p.key)}">${escapeHtml(trPhrase(p.label, state.lang))}</option>`).join("");
         listEl.innerHTML = VISIBILITY_ITEMS.map((item) => {
           const r = rules[item.key] || { mode: "all", perm: item.defaultPerm || PERM_DEFS[0].key };
           const mode = r.mode || "all";
@@ -4482,9 +4504,9 @@ create policy "kv delete" on public.vault_kv for delete using (true);</pre>
         const listEl = document.getElementById("myPermsList");
         if (!listEl || !state.currentUser) return;
         if (isCreatorUser()) {
-          listEl.innerHTML = GOLDEN_CREATOR_PERMS.map((g) => `<span class="gold-badge">${escapeHtml(g.label)}</span>`).join("") +
+          listEl.innerHTML = GOLDEN_CREATOR_PERMS.map((g) => `<span class="gold-badge">${escapeHtml(trPhrase(g.label, state.lang))}</span>`).join("") +
             `<span class="hint-code"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18l2-11 5 4 3-6 3 6 5-4 2 11H2z"/><path d="M4 21h16"/></svg> جميع الصلاحيات المطلقة</span>` +
-            PERM_DEFS.map((d) => `<span style="padding:2px 7px;border-radius:99px;background:var(--ok-soft);color:#86efac;border:1px solid rgba(34,197,94,0.35);">${escapeHtml(d.label)}</span>`).join("");
+            PERM_DEFS.map((d) => `<span style="padding:2px 7px;border-radius:99px;background:var(--ok-soft);color:#86efac;border:1px solid rgba(34,197,94,0.35);">${escapeHtml(trPhrase(d.label, state.lang))}</span>`).join("");
           return;
         }
         const perms = getUserPerms();
@@ -4492,7 +4514,7 @@ create policy "kv delete" on public.vault_kv for delete using (true);</pre>
         const pen = getUserPenalties();
         const activePen = PENALTY_DEFS.filter((d) => Boolean(pen[d.key]));
         let html = active.length
-          ? active.map((d) => `<span style="padding:2px 7px;border-radius:99px;background:var(--ok-soft);color:#86efac;border:1px solid rgba(34,197,94,0.35);"><span></span><span>${escapeHtml(d.label)}</span></span>`).join("")
+          ? active.map((d) => `<span style="padding:2px 7px;border-radius:99px;background:var(--ok-soft);color:#86efac;border:1px solid rgba(34,197,94,0.35);"><span></span><span>${escapeHtml(trPhrase(d.label, state.lang))}</span></span>`).join("")
           : `<span style="color:var(--dim);">مستخدم عادي (بدون صلاحيات إدارية إضافية)</span>`;
         if (activePen.length) {
           html += `<div style="width:100%;margin-top:6px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;"><span style="color:#fca5a5;font-weight:700;font-size:0.72rem;"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> العقوبات المفروضة عليك:</span>` +
@@ -6014,8 +6036,11 @@ create policy "kv delete" on public.vault_kv for delete using (true);</pre>
                 if (p.editUsers) tags.push("تعديل مستخدمين");
                 if (p.addPerms) tags.push("إضافة صلاحيات");
                 if (p.removePerms) tags.push("إزالة صلاحيات");
-                return `${penHtml}` + (tags.length
-                  ? `<div style="font-size:0.68rem;color:#86efac;margin-top:auto;">صلاحيات: ${escapeHtml(tags.join(" • "))}</div>`
+                const permPfxMap = { en: "Permissions:", ja: "権限:", zh: "权限:", ko: "권한:", ar: "صلاحيات:" };
+                const permPfx = permPfxMap[state.lang] || "Permissions:";
+                const trTags = tags.map((tg) => trPhrase(tg, state.lang));
+                return `${penHtml}` + (trTags.length
+                  ? `<div style="font-size:0.68rem;color:#86efac;margin-top:auto;">${escapeHtml(permPfx)} ${escapeHtml(trTags.join(" • "))}</div>`
                   : (amCreator ? `<div style="font-size:0.7rem;color:var(--amber-light);margin-top:auto;">اضغط للتعديل / منح الصلاحيات</div>` : ""))
                   + `<button type="button" class="btn btn-sm" data-action="report-user" data-username="${escapeHtml(acc.username)}" style="align-self:flex-start;margin-top:4px;"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> <span>إبلاغ عن المستخدم</span></button>`;
               })()}
@@ -6079,12 +6104,12 @@ create policy "kv delete" on public.vault_kv for delete using (true);</pre>
                       if (!canToggleThis) {
                         return `<label style="display:flex;align-items:center;gap:7px;opacity:0.42;cursor:not-allowed;" title="لا تملك صلاحية تغيير هذا الخيار">
                           <input type="checkbox" disabled ${p[d.key] ? "checked" : ""} />
-                          <span>${escapeHtml(d.label)}${byNote}</span>
+                          <span>${escapeHtml(trPhrase(d.label, state.lang))}${byNote}</span>
                         </label>`;
                       }
                       return `<label style="display:flex;align-items:center;gap:7px;cursor:pointer;">
                         <input type="checkbox" data-perm-key="${d.key}" ${p[d.key] ? "checked" : ""} />
-                        <span>${escapeHtml(d.label)}${byNote}</span>
+                        <span>${escapeHtml(trPhrase(d.label, state.lang))}${byNote}</span>
                       </label>`;
                     }).join("")}
                   </div>
@@ -6296,7 +6321,7 @@ create policy "kv delete" on public.vault_kv for delete using (true);</pre>
             const curPen = acc.penalties || {};
             penBox.innerHTML = `<div style="font-weight:800;font-size:0.86rem;color:#fca5a5;margin-bottom:8px;"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg> إدارة العقوبات على @${escapeHtml(acc.username)}</div>` +
               `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;">` +
-              PENALTY_DEFS.map((pd) => `<label style="display:flex;align-items:center;gap:6px;font-size:0.8rem;cursor:pointer;"><input type="checkbox" class="pen-check" data-pen="${escapeHtml(pd.key)}" ${curPen[pd.key] ? "checked" : ""} /> <span>${escapeHtml(pd.label)}</span></label>`).join("") +
+              PENALTY_DEFS.map((pd) => `<label style="display:flex;align-items:center;gap:6px;font-size:0.8rem;cursor:pointer;"><input type="checkbox" class="pen-check" data-pen="${escapeHtml(pd.key)}" ${curPen[pd.key] ? "checked" : ""} /> <span>${escapeHtml(trPhrase(pd.label, state.lang))}</span></label>`).join("") +
               `</div>` +
               `<div style="margin-top:8px;font-size:0.72rem;color:var(--muted);">تُحفظ التغييرات تلقائياً.</div>`;
             profBodyEl.appendChild(penBox);
@@ -7646,7 +7671,11 @@ create policy "kv delete" on public.vault_kv for delete using (true);</pre>
 
         // Auth modal open buttons
         document.getElementById("authTopBtn").addEventListener("click", () => openModal("authModal"));
-        document.getElementById("sidebarAuthBtn").addEventListener("click", () => openModal("authModal"));
+        document.getElementById("sidebarAuthBtn").addEventListener("click", () => {
+          document.getElementById("sidebar").classList.remove("open");
+          document.getElementById("sidebarBackdrop").classList.remove("open");
+          openModal("authModal");
+        });
 
         // Auth tabs
         document.getElementById("tabLoginBtn").addEventListener("click", () => {
@@ -8020,10 +8049,95 @@ create policy "kv delete" on public.vault_kv for delete using (true);</pre>
         setTimeout(() => el.remove(), 260);
       };
       setTimeout(hideAppLoader, 8000);
+      let sbLiveTimer = null;
+      let sbLiveBusy = false;
+      let sbLastKvSig = "";
+      let sbLastFilesSig = "";
+
+      function startSupabaseLiveSync() {
+        if (sbLiveTimer) return;
+        const tick = async () => {
+          if (sbLiveBusy || document.hidden || !state.sbConfig || !state.sbConfig.enabled || !state.sbConfig.url || !state.sbConfig.key) return;
+          sbLiveBusy = true;
+          try {
+            const [kvRes, filesRes] = await Promise.allSettled([
+              sbKvGetAll(),
+              sbFetchAll(),
+              typeof syncReports === "function" ? syncReports() : Promise.resolve(),
+              typeof syncMessages === "function" ? syncMessages() : Promise.resolve()
+            ]);
+
+            let needRender = false;
+            if (kvRes.status === "fulfilled" && kvRes.value) {
+              const kvSig = JSON.stringify(kvRes.value);
+              if (kvSig !== sbLastKvSig) {
+                sbLastKvSig = kvSig;
+                const nextSec = kvRes.value[STORAGE_SEC_KEY];
+                if (nextSec && typeof nextSec === "object") state.security = { ...state.security, ...nextSec };
+                const nextSiteCfg = kvRes.value[STORAGE_SITE_CFG_KEY];
+                if (nextSiteCfg && typeof nextSiteCfg === "object") {
+                  state.siteCfg = { ...state.siteCfg, ...nextSiteCfg };
+                  if (typeof applySiteSettingsToUI === "function") applySiteSettingsToUI();
+                }
+                const nextVis = kvRes.value[STORAGE_VISIBILITY_KEY];
+                if (nextVis && typeof nextVis === "object") {
+                  state.visibility = nextVis;
+                  if (typeof applyVisibilityRules === "function") applyVisibilityRules();
+                }
+                // Re-verify signed-in user credentials against latest Supabase accounts
+                if (state.currentUser && state.currentUser.username) {
+                  const accs = Array.isArray(kvRes.value[STORAGE_ACCOUNTS_KEY]) ? kvRes.value[STORAGE_ACCOUNTS_KEY] : [];
+                  const acc = accs.find((a) => a.username === state.currentUser.username);
+                  if (!acc || !acc.passHash || (state.currentUser.passHash && acc.passHash !== state.currentUser.passHash)) {
+                    state.currentUser = null;
+                    try { localStorage.removeItem(STORAGE_SESSION_KEY); } catch (_) { /* noop */ }
+                    idbMetaSet(STORAGE_SESSION_KEY, null);
+                    updateAuthUI();
+                  } else {
+                    state.currentUser = {
+                      username: acc.username,
+                      displayName: acc.username === CREATOR_USERNAME ? CREATOR_DISPLAY : (acc.displayName || acc.username),
+                      role: acc.username === CREATOR_USERNAME ? "creator" : (acc.role || "user"),
+                      avatarUrl: acc.avatarUrl || "",
+                      passHash: acc.passHash
+                    };
+                    updateAuthUI();
+                  }
+                }
+                needRender = true;
+              }
+            }
+
+            if (filesRes.status === "fulfilled" && Array.isArray(filesRes.value)) {
+              const filesSig = JSON.stringify(filesRes.value.map((f) => [f.id, f.name, f.ext, f.size, f.coverUrl, f.description, f.uploader]));
+              if (filesSig !== sbLastFilesSig) {
+                sbLastFilesSig = filesSig;
+                state.files = filesRes.value;
+                state.storageBackend = "supabase";
+                updateStorageBadge();
+                needRender = true;
+              }
+            }
+
+            if (needRender) {
+              if (typeof renderAll === "function") renderAll();
+              if (typeof renderUsersView === "function" && state.view === "users") renderUsersView();
+              if (typeof renderVisibilityControlPanel === "function" && state.view === "settings") renderVisibilityControlPanel();
+            }
+          } catch (_) {
+            /* ignore transient poll error */
+          } finally {
+            sbLiveBusy = false;
+          }
+        };
+        sbLiveTimer = setInterval(tick, 250);
+      }
+
       loadInitialData().then(() => {
         if (state.lang && state.lang !== "ar") translateDomTree(document.body, state.lang);
         __i18nObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
         requestAnimationFrame(hideAppLoader);
+        startSupabaseLiveSync();
       }).catch(hideAppLoader);
     })();
   </script>
