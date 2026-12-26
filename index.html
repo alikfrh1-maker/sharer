@@ -722,13 +722,18 @@
     }
 
     .section-card {
-      content-visibility: auto;
-      contain-intrinsic-size: auto 320px;
+      contain: layout style;
     }
 
     .file-card {
-      content-visibility: auto;
-      contain-intrinsic-size: 132px 190px;
+      contain: layout style;
+    }
+
+    @supports (content-visibility: auto) {
+      .section-card,
+      .file-card {
+        content-visibility: auto;
+      }
     }
 
     .file-card.is-virtual-offscreen {
@@ -1400,8 +1405,6 @@
       gap: 8px;
       padding: 12px 18px;
       border-top: 1px solid var(--border);
-    }
-    .report-card {
     }
       .file-card .file-actions { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 4px; }
     .file-card .file-actions > * { width: 100%; min-width: 0; margin: 0; padding: 6px 2px; justify-content: center; text-align: center; }
@@ -2698,7 +2701,6 @@ create policy "messages update" on public.vault_messages for update using (true)
             upload: "رفع ملف جديد إلى الخزينة",
             profile: "تعديل البيانات الشخصية",
             users: "قائمة المستخدمين",
-        reports: "قائمة الإبلاغات",
             reports: "قائمة الإبلاغات",
             settings: "إعدادات السحابة والأمان واللغة"
           },
@@ -3595,6 +3597,18 @@ create policy "messages update" on public.vault_messages for update using (true)
 
       const SITE_SVG = buildSiteSvg("en", "sharer");
       let SITE_DEFAULT_IMAGE = getSiteDefaultImage("en", "sharer");
+
+      (function applyIntrinsicSizeSupport() {
+        try {
+          if (typeof CSS !== "undefined" && CSS.supports && CSS.supports("contain-intrinsic-size", "1px 1px")) {
+            const st = document.createElement("style");
+            st.textContent = ".section-card{contain-intrinsic-size:auto 320px;}.file-card{contain-intrinsic-size:132px 190px;}";
+            document.head.appendChild(st);
+          }
+        } catch (err) {
+          void err;
+        }
+      })();
 
       function refreshDefaultSiteImages(langCode = (typeof state !== "undefined" && state.lang) || "en") {
         const nextUrl = getSiteDefaultImage(langCode);
