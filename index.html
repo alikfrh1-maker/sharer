@@ -4889,7 +4889,9 @@ create policy "messages update" on public.vault_messages for update using (true)
         let coverUrl = item.coverUrl || "";
 
         if (fileBlob) {
-          storagePath = `${item.ext}/${item.id}_${item.name}`;
+          const safeExt = String(item.ext || "bin").toLowerCase().replace(/[^a-z0-9_-]/g, "") || "bin";
+          const safeName = String(item.name || "file").replace(/[^a-zA-Z0-9._-]/g, "_").replace(/_+/g, "_").slice(-80) || "file";
+          storagePath = `${safeExt}/${item.id}_${safeName}`;
           const upRes = await fetch(`${base}/storage/v1/object/${bucket}/${storagePath.split("/").map(encodeURIComponent).join("/")}`, {
             method: "POST",
             headers: sbHeaders({
@@ -4898,7 +4900,23 @@ create policy "messages update" on public.vault_messages for update using (true)
             }),
             body: fileBlob
           });
-          if (!upRes.ok) throw new Error(`فشل رفع الملف إلى Storage (${upRes.status})`);
+          if (!upRes.ok) {
+            let errDetail = "";
+            try {
+              const raw = await upRes.text();
+              if (raw) {
+                try {
+                  const parsed = JSON.parse(raw);
+                  errDetail = parsed.message || parsed.error || raw;
+                } catch {
+                  errDetail = raw;
+                }
+              }
+            } catch {
+              errDetail = "";
+            }
+            throw new Error(`فشل رفع الملف إلى Storage (${upRes.status})${errDetail ? ": " + String(errDetail).slice(0, 160) : ""}`);
+          }
           fileUrl = `${base}/storage/v1/object/public/${bucket}/${storagePath.split("/").map(encodeURIComponent).join("/")}`;
         }
 
