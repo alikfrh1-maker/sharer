@@ -2985,7 +2985,80 @@ create policy "messages update" on public.vault_messages for update using (true)
         "إعدادات السحابة والأمان": ["Cloud & Security Settings", "クラウドとセキュリティ設定", "云端与安全设置", "클라우드 및 보안 설정"],
         "اتركه فارغاً لاستخدام النص الافتراضي...": ["Leave empty to use default text...", "空欄の場合は既定のテキストを使用...", "留空以使用默认文本...", "비워두면 기본 텍스트 사용..."],
         "رمز PIN...": ["PIN code...", "PINコード...", "PIN 码...", "PIN 코드..."],
-        "كلمة المرور للتوثيق...": ["Password to verify...", "確認用パスワード...", "用于验证的密码...", "확인용 비밀번호..."]
+        "كلمة المرور للتوثيق...": ["Password to verify...", "確認用パスワード...", "用于验证的密码...", "확인용 비밀번호..."],
+        "المراسلة": ["Messages", "メッセージ", "消息", "메시지"],
+        "الرسائل العامة": ["Public Messages", "公開メッセージ", "公开消息", "공개 메시지"],
+        "الرسائل الخاصة": ["Private Messages", "プライベートメッセージ", "私信", "개인 메시지"],
+        "إرسال": ["Send", "送信", "发送", "전송"],
+        "إرسال الرسالة": ["Send Message", "メッセージを送信", "发送消息", "메시지 보내기"],
+        "اكتب رسالتك...": ["Write your message...", "メッセージを入力...", "输入您的消息...", "메시지를 입력하세요..."],
+        "وضع القراءة فقط: إرسال الرسائل محصور على من يمتلك صلاحية الإرسال.": ["Read-only mode: sending messages is restricted to users with send permission.", "閲覧専用モード：メッセージ送信は送信権限を持つユーザーに限定されています。", "只读模式：仅拥有发送权限的用户可以发送消息。", "읽기 전용 모드: 메시지 전송은 전송 권한이 있는 사용자만 가능합니다."],
+        "إرسال الرسائل في قسم المراسلة": ["Send messages in Messages", "メッセージ欄で送信", "在消息板块发送消息", "메시지 섹션에서 메시지 보내기"],
+        "منع رؤية الرسائل العامة": ["Block viewing public messages", "公開メッセージの閲覧禁止", "禁止查看公开消息", "공개 메시지 보기 차단"],
+        "منع رؤية الرسائل الخاصة": ["Block viewing private messages", "プライベートメッセージの閲覧禁止", "禁止查看私信", "개인 메시지 보기 차단"],
+        "منع المراسلة": ["Block messaging", "メッセージ禁止", "禁止发消息", "메시지 차단"],
+        "التحكم في إظهار وإخفاء الأزرار والقوائم والأشرطة": ["Show / Hide Buttons, Menus & Bars", "ボタン・メニュー・バーの表示制御", "控制按钮、菜单和栏的显示与隐藏", "버튼·메뉴·바 표시/숨김 제어"],
+        "إظهار الكل للجميع": ["Show all to everyone", "すべて全員に表示", "向所有人显示全部", "모두에게 전체 표시"],
+        "حدّد لكل زر أو قائمة أو شريط إن كان ظاهراً للجميع، أو مخفياً عمّن لا يمتلك صلاحية معينة، أو مخفياً بالكامل إلا عن الصانع وأصحاب صلاحية إدارة الإظهار.": ["Choose for each button, menu, or bar whether it is visible to everyone, hidden from users without a specific permission, or hidden from everyone except the creator and visibility managers.", "各ボタン・メニュー・バーについて、全員に表示するか、特定権限のないユーザーに非表示にするか、作成者と表示管理権限保持者以外に非表示にするかを設定できます。", "为每个按钮、菜单或栏设置对所有人可见、对缺少特定权限的用户隐藏，或仅对创建者和显示管理权限持有者可见。", "각 버튼, 메뉴 또는 바를 모두에게 표시할지, 특정 권한이 없는 사용자에게 숨길지, 생성자 및 표시 관리 권한자 외에 숨길지 설정하세요."],
+        "إخفاء وإظهار الأزرار والقوائم والأشرطة": ["Show / hide buttons, menus & bars", "ボタン・メニュー・バーの表示切替", "隐藏和显示按钮、菜单和栏", "버튼·메뉴·바 숨김 및 표시"],
+        "قائمة ديسكوفر (استكشاف)": ["Discover menu", "発見メニュー", "发现菜单", "탐색 메뉴"],
+        "قائمة البحث الموحّد": ["Unified Search menu", "統合検索メニュー", "统一搜索菜单", "통합 검색 메뉴"],
+        "قائمة المستخدمون": ["Users menu", "ユーザーメニュー", "用户菜单", "사용자 메뉴"],
+        "قائمة الإبلاغات": ["Reports List", "報告一覧", "举报列表", "신고 목록"],
+        "قائمة المراسلة": ["Messages menu", "メッセージメニュー", "消息菜单", "메시지 메뉴"],
+        "قائمة السحابة والأمان": ["Cloud & Security menu", "クラウド＆セキュリティメニュー", "云端与安全菜单", "클라우드 및 보안 메뉴"],
+        "زر (+ رفع ملف) العلوي": ["Top (+ Upload File) button", "上部（+ アップロード）ボタン", "顶部 (+ 上传文件) 按钮", "상단 (+ 파일 업로드) 버튼"],
+        "زر (إبلاغ) العلوي": ["Top (Report) button", "上部（報告）ボタン", "顶部 (举报) 按钮", "상단 (신고) 버튼"],
+        "شريط ترتيب الملفات": ["File sort bar", "ファイル並び替えバー", "文件排序栏", "파일 정렬 바"],
+        "شريط الصيغ السريع في ديسكوفر": ["Quick formats bar in Discover", "発見のクイック形式バー", "发现页快捷格式栏", "탐색 빠른 형식 바"],
+        "شريط الصيغ السريع في الأقسام": ["Quick formats bar in Sections", "セクションのクイック形式バー", "分区页快捷格式栏", "섹션 빠른 형식 바"],
+        "شريط البحث في ديسكوفر": ["Search bar in Discover", "発見の検索バー", "发现页搜索栏", "탐색 검색 바"],
+        "شريط البحث في الأقسام": ["Search bar in Sections", "セクションの検索バー", "分区页搜索栏", "섹션 검색 바"],
+        "شريط البحث في المستخدمين": ["Search bar in Users", "ユーザーの検索バー", "用户页搜索栏", "사용자 검색 바"],
+        "شريط البحث في الإبلاغات": ["Search bar in Reports", "報告の検索バー", "举报页搜索栏", "신고 검색 바"],
+        "شريط البحث في الإعدادات": ["Search bar in Settings", "設定の検索バー", "设置页搜索栏", "설정 검색 바"],
+        "زر (إرسال إبلاغ جديد)": ["New Report button", "新規報告ボタン", "(提交新举报) 按钮", "새 신고 보내기 버튼"],
+        "شريط إرسال الرسائل في المراسلة": ["Message send bar", "メッセージ送信バー", "消息发送栏", "메시지 전송 바"],
+        "أزرار حذف الملفات": ["File delete buttons", "ファイル削除ボタン", "文件删除按钮", "파일 삭제 버튼"],
+        "أزرار الإبلاغ عن الملفات": ["Report file buttons", "ファイル報告ボタン", "举报文件按钮", "파일 신고 버튼"],
+        "أزرار الإبلاغ عن المستخدمين": ["Report user buttons", "ユーザー報告ボタン", "举报用户按钮", "사용자 신고 버튼"],
+        "إبلاغ": ["Report", "報告", "举报", "신고"],
+        "إبلاغ عام": ["General Report", "一般報告", "一般举报", "일반 신고"],
+        "إبلاغ عن مستخدم": ["Report User", "ユーザーを報告", "举报用户", "사용자 신고"],
+        "إبلاغ عن ملف": ["Report File", "ファイルを報告", "举报文件", "파일 신고"],
+        "إرسال إبلاغ": ["Submit Report", "報告を送信", "提交举报", "신고 보내기"],
+        "إرسال إبلاغ جديد": ["Submit New Report", "新規報告を送信", "提交新举报", "새 신고 보내기"],
+        "إرسال الإبلاغ": ["Send Report", "報告を送信", "发送举报", "신고 전송"],
+        "اختر المستخدم المبلّغ عنه": ["Select reported user", "対象ユーザーを選択", "选择被举报用户", "신고 대상 사용자 선택"],
+        "اختر الملف المبلّغ عنه": ["Select reported file", "対象ファイルを選択", "选择被举报文件", "신고 대상 파일 선택"],
+        "الإبلاغات": ["Reports", "報告", "举报", "신고"],
+        "الإبلاغات العامة": ["Public Reports", "公開報告", "公开举报", "공개 신고"],
+        "الإبلاغات عليّ": ["Reports Against Me", "自分への報告", "针对我的举报", "나에 대한 신고"],
+        "الردود على إبلاغاتي": ["Replies to My Reports", "自分の報告への返信", "对我举报的回复", "내 신고에 대한 답변"],
+        "السؤال / الرد على الإبلاغ": ["Question / Reply to Report", "報告への質問・返信", "举报提问 / 回复", "신고 질문 / 답변"],
+        "تفاصيل الإبلاغ": ["Report Details", "報告の詳細", "举报详情", "신고 상세"],
+        "رسالتك أو سؤالك عن الإبلاغ": ["Your message or question about this report", "この報告に関するメッセージや質問", "关于此举报的消息或问题", "이 신고에 대한 메시지 또는 질문"],
+        "عنوان الإبلاغ": ["Report Title", "報告タイトル", "举报标题", "신고 제목"],
+        "نوع الإبلاغ": ["Report Type", "報告の種類", "举报类型", "신고 유형"],
+        "ابحث في الإبلاغات...": ["Search reports...", "報告を検索...", "搜索举报...", "신고 검색..."],
+        "اشرح المشكلة أو سبب الإبلاغ بوضوح...": ["Clearly explain the issue or reason for reporting...", "問題や報告理由を明確に説明してください...", "请清楚说明问题或举报原因...", "문제나 신고 사유를 명확히 설명하세요..."],
+        "اكتب سؤالك أو توضيحك حول هذا الإبلاغ...": ["Write your question or clarification about this report...", "この報告に関する質問や補足を記入...", "输入您关于此举报的问题或说明...", "이 신고에 대한 질문이나 설명을 입력하세요..."],
+        "مثال: ملف تالف أو مخالفة أو مشكلة...": ["e.g. broken file, violation, or issue...", "例：破損ファイル、規約違反、不具合...", "例如：文件损坏、违规或问题...", "예: 손상된 파일, 위반 또는 문제..."],
+        "+ إضافة حساب": ["+ Add Account", "+ アカウント追加", "+ 添加账号", "+ 계정 추가"],
+        "اختر صورة": ["Choose Image", "画像を選択", "选择图片", "이미지 선택"],
+        "الحسابات المسجّل دخولها": ["Signed-in Accounts", "ログイン中のアカウント", "已登录账号", "로그인된 계정"],
+        "← العودة إلى الحسابات المسجّل دخولها": ["← Back to signed-in accounts", "← ログイン中のアカウントに戻る", "← 返回已登录账号", "← 로그인된 계정으로 돌아가기"],
+        "رابط مشروع Supabase": ["Supabase Project URL", "Supabase プロジェクトURL", "Supabase 项目 URL", "Supabase 프로젝트 URL"],
+        "مفتاح Supabase العام (Anon)": ["Supabase Public (Anon) Key", "Supabase 公開 (Anon) キー", "Supabase 公共 (Anon) 密钥", "Supabase 공개(Anon) 키"],
+        "0 = بلا حد": ["0 = Unlimited", "0 = 無制限", "0 = 无限制", "0 = 무제한"],
+        "ابحث عن مستخدم بالاسم أو @username...": ["Search user by name or @username...", "名前または@usernameで検索...", "按名称或 @username 搜索用户...", "이름 또는 @username으로 사용자 검색..."],
+        "ابحث في الإعدادات...": ["Search settings...", "設定を検索...", "搜索设置...", "설정 검색..."],
+        "ابحث في الصيغ أو الملفات...": ["Search formats or files...", "形式・ファイルを検索...", "搜索格式或文件...", "형식 또는 파일 검색..."],
+        "ابحث في حقول البيانات الشخصية...": ["Search profile fields...", "プロフィール項目を検索...", "搜索个人资料字段...", "프로필 항목 검색..."],
+        "ابحث في ملفات ديسكوفر...": ["Search Discover files...", "発見のファイルを検索...", "搜索发现页文件...", "탐색 파일 검색..."],
+        "يدعم كل اللغات والأرقام والرموز والإيموجي بلا استثناء": ["Supports all languages, numbers, symbols, and emoji", "すべての言語・数字・記号・絵文字に対応", "支持所有语言、数字、符号和表情", "모든 언어, 숫자, 기호 및 이모지 지원"],
+        "مثال: ahk أو 日本語 أو ★ أو ∞ أو 999999999999999999999999999999": ["e.g. ahk, 日本語, ★, ∞, or 999999999999999999999999999999", "例: ahk, 日本語, ★, ∞, 999999999999999999999999999999", "例如: ahk, 日本語, ★, ∞ 或 999999999999999999999999999999", "예: ahk, 日本語, ★, ∞ 또는 999999999999999999999999999999"],
+        "مرحباً بك في sharer": ["Welcome to sharer", "sharerへようこそ", "欢迎使用 sharer", "sharer에 오신 것을 환영합니다"]
       };
 
       PHRASE_MAP["اضغط على أي مستخدم لعرض معلوماته وجميع الملفات التي رفعها. إذا كنت مسجلاً بحساب الصانع يمكنك الدخول لحسابه، الرفع باسمه، أو حذفه."] = ["Click any user to inspect their profile and uploaded files. If signed in as Creator, you can switch into their account, upload on their behalf, or delete them.", "ユーザーをクリックして詳細と投稿ファイルを表示します。作成者でログイン中はアカウント切替・代理投稿・削除が可能です。", "点击任意用户查看其资料和上传文件。若以创建者身份登录，可切换账号、代传文件或删除用户。", "사용자를 클릭하여 정보와 업로드 파일을 확인하세요. 제작자 계정이면 전환, 대리 업로드, 삭제가 가능합니다."];
@@ -3450,6 +3523,7 @@ create policy "messages update" on public.vault_messages for update using (true)
           if (sideLbl) sideLbl.textContent = t.sidebarLogin;
         }
 
+        if (typeof refreshDefaultSiteImages === "function") refreshDefaultSiteImages(langCode);
         translateDomTree(document.body, langCode);
         if (persist) {
           safeLocalSet(STORAGE_LANG_KEY, langCode);
@@ -3472,7 +3546,33 @@ create policy "messages update" on public.vault_messages for update using (true)
       const DB_STORE = "files";
       const DB_META_STORE = "meta";
 
-      const SITE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" width="400" height="260">
+      const SITE_ICON_SUBTITLES = {
+        en: "SHARE & EXPLORE",
+        ja: "共有と探索",
+        zh: "分享与探索",
+        ko: "공유 및 탐색",
+        ar: "مشاركة واستكشاف"
+      };
+      const DEFAULT_SITE_IMG_URLS = new Set();
+
+      function escapeSvgText(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&apos;");
+      }
+
+      function buildSiteSvg(langCode = (typeof state !== "undefined" && state.lang) || "en", customTitle = "") {
+        const safeLang = SITE_ICON_SUBTITLES[langCode] ? langCode : "en";
+        const rawTitle = (customTitle && customTitle.trim()) ||
+          (typeof state !== "undefined" && state.siteCfg && state.siteCfg.title && state.siteCfg.title.trim()) ||
+          (typeof I18N !== "undefined" && I18N[safeLang] && I18N[safeLang].brandTitle) ||
+          "sharer";
+        const sub = SITE_ICON_SUBTITLES[safeLang];
+        const letterSpacing = safeLang === "en" ? "3" : "1";
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" width="400" height="260">
         <rect width="400" height="260" fill="#1d2024"/>
         <rect x="24" y="24" width="352" height="212" rx="14" fill="#24282e" stroke="#3a414b" stroke-width="2"/>
         <g transform="translate(152, 56)">
@@ -3482,11 +3582,36 @@ create policy "messages update" on public.vault_messages for update using (true)
           <circle cx="74" cy="18" r="13" fill="#6894bf"/>
           <circle cx="74" cy="78" r="13" fill="#6894bf"/>
         </g>
-        <text x="200" y="192" text-anchor="middle" fill="#eef0f3" font-family="system-ui, Segoe UI, Arial, sans-serif" font-size="30" font-weight="800" letter-spacing="1">sharer</text>
-        <text x="200" y="216" text-anchor="middle" fill="#b0b8c2" font-family="system-ui, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="3">SHARE &amp; EXPLORE</text>
+        <text x="200" y="192" text-anchor="middle" fill="#eef0f3" font-family="system-ui, Segoe UI, Arial, sans-serif" font-size="30" font-weight="800" letter-spacing="1">${escapeSvgText(rawTitle)}</text>
+        <text x="200" y="216" text-anchor="middle" fill="#b0b8c2" font-family="system-ui, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="${letterSpacing}">${escapeSvgText(sub)}</text>
       </svg>`;
+      }
 
-      const SITE_DEFAULT_IMAGE = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(SITE_SVG);
+      function getSiteDefaultImage(langCode = (typeof state !== "undefined" && state.lang) || "en", customTitle = "") {
+        const url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(buildSiteSvg(langCode, customTitle));
+        DEFAULT_SITE_IMG_URLS.add(url);
+        return url;
+      }
+
+      const SITE_SVG = buildSiteSvg("en", "sharer");
+      let SITE_DEFAULT_IMAGE = getSiteDefaultImage("en", "sharer");
+
+      function refreshDefaultSiteImages(langCode = (typeof state !== "undefined" && state.lang) || "en") {
+        const nextUrl = getSiteDefaultImage(langCode);
+        SITE_DEFAULT_IMAGE = nextUrl;
+        const brandImg = document.getElementById("brandLogoImg");
+        if (brandImg) brandImg.src = nextUrl;
+        const heroImg = document.getElementById("heroEmblemImg");
+        if (heroImg) heroImg.src = nextUrl;
+        const upImg = document.getElementById("uploadPreviewImg");
+        if (upImg && (typeof state === "undefined" || !state.pendingCoverDataUrl)) upImg.src = nextUrl;
+        document.querySelectorAll("img").forEach((img) => {
+          const cur = img.getAttribute("src") || "";
+          if (DEFAULT_SITE_IMG_URLS.has(cur) || cur.startsWith("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20260%22")) {
+            img.src = nextUrl;
+          }
+        });
+      }
 
       const RISKY_EXTS = new Set(["exe", "msi", "bat", "cmd", "ps1", "vbs", "js", "jse", "scr", "pif", "com", "reg", "hta", "dll", "sh"]);
       const TEXT_EXTS = new Set(["txt", "ahk", "js", "ts", "json", "html", "htm", "css", "py", "md", "xml", "csv", "ini", "cfg", "conf", "log", "bat", "cmd", "ps1", "sh", "sql", "yaml", "yml", "c", "cpp", "h", "cs", "java", "php", "rb", "go", "rs", "toml", "env", "svg"]);
