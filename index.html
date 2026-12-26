@@ -8256,17 +8256,23 @@ create policy "kv delete" on public.vault_kv for delete using (true);</pre>
           });
         }
 
+        const SITE_URL = "https://alikfrh1-maker.github.io/sharer/";
+        const APP_URL = SITE_URL + "?mode=app";
+
         const apkBtn = document.getElementById("downloadApkChoiceBtn");
         if (apkBtn) {
-          apkBtn.addEventListener("click", () => {
+          apkBtn.addEventListener("click", async () => {
             closeModal("downloadAppModal");
-            const a = document.createElement("a");
-            a.href = "https://github.com/alikfrh1-maker/sharer/releases/latest/download/sharer.apk";
-            a.download = "sharer.apk";
-            a.rel = "noopener noreferrer";
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
+            if (deferredInstallPrompt) {
+              deferredInstallPrompt.prompt();
+              try { await deferredInstallPrompt.userChoice; } catch (_) { /* noop */ }
+              deferredInstallPrompt = null;
+              return;
+            }
+            if (typeof downloadBuilderPackage === "function") {
+              downloadBuilderPackage();
+            }
+            showToast("من قائمة المتصفح اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».", "warn");
           });
         }
 
@@ -8274,13 +8280,23 @@ create policy "kv delete" on public.vault_kv for delete using (true);</pre>
         if (exeBtn) {
           exeBtn.addEventListener("click", () => {
             closeModal("downloadAppModal");
+            const bat = [
+              "@echo off",
+              "setlocal",
+              `set "APP_URL=${APP_URL}"`,
+              'where msedge >nul 2>nul && (start "" msedge --app="%APP_URL%" & exit /b 0)',
+              'where chrome >nul 2>nul && (start "" chrome --app="%APP_URL%" & exit /b 0)',
+              'start "" "%APP_URL%"',
+              "endlocal"
+            ].join("\r\n");
+            const blob = new Blob([bat], { type: "application/octet-stream" });
             const a = document.createElement("a");
-            a.href = "https://github.com/alikfrh1-maker/sharer/releases/latest/download/sharer.exe";
-            a.download = "sharer.exe";
-            a.rel = "noopener noreferrer";
+            a.href = URL.createObjectURL(blob);
+            a.download = "sharer.bat";
             document.body.appendChild(a);
             a.click();
             a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1500);
           });
         }
       }
