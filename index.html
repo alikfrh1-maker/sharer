@@ -721,6 +721,23 @@
       transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
     }
 
+    .section-card {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 320px;
+    }
+
+    .file-card {
+      content-visibility: auto;
+      contain-intrinsic-size: 132px 190px;
+    }
+
+    .file-card.is-virtual-offscreen {
+      background: var(--card);
+      border-color: var(--border);
+      contain: strict;
+      pointer-events: auto;
+    }
+
     .file-card:hover {
       border-color: var(--amber);
     }
@@ -1032,7 +1049,7 @@
 
     .modal {
       width: min(820px, 100%);
-      max-height: 90vh;
+      max-height: calc(100dvh - 32px);
       overflow-y: auto;
       background: var(--bg-elev);
       border: 1px solid var(--border-strong);
@@ -1055,6 +1072,7 @@
       top: 0;
       background: var(--bg-elev);
       z-index: 2;
+      flex-shrink: 0;
     }
 
     .modal-title {
@@ -1076,6 +1094,7 @@
       padding: 14px 20px;
       border-top: 1px solid var(--border);
       background: rgba(11, 10, 9, 0.55);
+      flex-shrink: 0;
     }
 
     .code-viewer {
@@ -1397,9 +1416,37 @@
     .msg.public-msg { max-width: 100%; border-color: rgba(212, 155, 56, 0.35); }
     .msg-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
     .msg-readonly-notice { font-size: 0.8rem; color: var(--muted); background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 10px; padding: 8px 11px; margin-top: 8px; }
+
+    #appLoader {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.22s ease;
+    }
+    #appLoader.done {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #appLoader::after {
+      content: "";
+      width: 30px;
+      height: 30px;
+      border: 3px solid #262626;
+      border-top-color: #d49b38;
+      border-radius: 50%;
+      animation: appSpin 0.75s linear infinite;
+    }
+    @keyframes appSpin {
+      to { transform: rotate(360deg); }
+    }
 </style>
 </head>
 <body>
+  <div id="appLoader" aria-hidden="true"></div>
   <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
   <div class="app-shell">
@@ -1745,7 +1792,7 @@
                   <summary style="cursor:pointer;font-weight:700;color:var(--amber-light);margin-bottom:8px;">حدود الرفع والامتدادات المحظورة</summary>
                   <div class="field" style="margin-bottom:8px;">
                     <label for="maxSizeMb">الحد الأقصى لحجم الملف (MB)</label>
-                    <input id="maxSizeMb" type="number" min="1" max="500" class="input" value="25" />
+                    <input id="maxSizeMb" type="number" min="0" class="input" value="0" placeholder="0 = بلا حد" />
                   </div>
                   <div class="field" style="margin-bottom:10px;">
                     <label for="blockedExtsInput">امتدادات محظورة (مفصولة بفاصلة)</label>
@@ -2290,8 +2337,8 @@ create policy "messages update" on public.vault_messages for update using (true)
         <div class="modal-title" id="termsModalTitle">شروط الاستخدام</div>
         <button class="btn btn-sm btn-icon" id="termsCloseBtn" aria-label="إغلاق" style="display:none;"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> </button>
       </div>
-      <div class="modal-body">
-        <div id="termsModalBody" style="font-size:0.86rem;color:var(--muted);line-height:1.7;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;max-height:290px;overflow-y:auto;margin-bottom:12px;"></div>
+      <div class="modal-body" style="display:flex;flex-direction:column;min-height:0;">
+        <div id="termsModalBody" style="font-size:0.86rem;color:var(--muted);line-height:1.7;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;max-height:290px;min-height:0;flex:1 1 auto;overflow-y:auto;margin-bottom:12px;"></div>
         <label style="display:flex;align-items:center;gap:8px;font-size:0.84rem;font-weight:700;cursor:pointer;">
           <input type="checkbox" id="termsAgreeCheck" />
           <span id="termsAgreeLabel">أقر بقراءة الشروط والموافقة عليها</span>
@@ -3476,7 +3523,7 @@ create policy "messages update" on public.vault_messages for update using (true)
         deleteTargetId: null,
         exeTargetId: null,
         sbConfig: { url: "", key: "", bucket: "vault-files", table: "vault_items", enabled: false },
-        security: { maxSizeMb: 25, deleteMode: "pin", deletePin: "", blockedExts: "" },
+        security: { maxSizeMb: 0, deleteMode: "pin", deletePin: "", blockedExts: "" },
         siteCfg: { title: "", subtitle: "", customSiteTerms: "", customUploadTerms: "" },
         currentUser: null, // { username, displayName, role }
         sessions: [], // multi-account signed-in sessions
@@ -5043,7 +5090,7 @@ create policy "messages update" on public.vault_messages for update using (true)
         document.getElementById("sbBucket").value = state.sbConfig.bucket || "vault-files";
         document.getElementById("sbTable").value = state.sbConfig.table || "vault_items";
 
-        document.getElementById("maxSizeMb").value = state.security.maxSizeMb || 25;
+        document.getElementById("maxSizeMb").value = Number(state.security.maxSizeMb) > 0 ? Number(state.security.maxSizeMb) : 0;
         if (state.security.deleteMode === "hidden") state.security.deleteMode = "pin";
         document.getElementById("deleteModeSelect").value = state.security.deleteMode || "pin";
         document.getElementById("deletePinInput").value = state.security.deletePin || "";
@@ -5151,7 +5198,10 @@ create policy "messages update" on public.vault_messages for update using (true)
         });
       }
 
-      function renderFileCardHtml(file) {
+      const cardLastHeights = new Map();
+      let virtualCardObserver = null;
+
+      function renderFileCardInnerHtml(file) {
         const ext = normalizeExt(file.ext);
         const isExe = ext === "exe";
         const isRisky = RISKY_EXTS.has(ext);
@@ -5160,9 +5210,8 @@ create policy "messages update" on public.vault_messages for update using (true)
         const showDelete = true;
 
         return `
-          <article class="file-card" data-id="${escapeHtml(file.id)}">
             <div class="file-cover ${isExe || canPreview ? "exe-clickable" : ""}" ${isExe ? `data-action="exe-inspect" data-id="${escapeHtml(file.id)}" title="اضغط على صورة الملف لعرض التفاصيل"` : canPreview ? `data-action="preview" data-id="${escapeHtml(file.id)}" title="اضغط على صورة الملف لمعاينته"` : ""}>
-              <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(file.name)}" loading="lazy" />
+              <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(file.name)}" loading="lazy" decoding="async" />
               <div class="cover-top-badges">
                 <span class="cover-ext-tag">.${escapeHtml(ext)}</span>
                 <span class="cover-sec-tag ${isRisky ? "risk" : "safe"}">${isRisky ? "تنفيذي" : "آمن"}</span>
@@ -5188,7 +5237,7 @@ create policy "messages update" on public.vault_messages for update using (true)
               <div class="file-actions">
                 ${file.terms && file.terms.trim()
                   ? `<button type="button" class="btn btn-primary btn-sm" data-action="download-terms" data-id="${escapeHtml(file.id)}" title="يتطلب الموافقة على شروط الملف">تحميل</button>`
-                  : `<a class="btn btn-primary btn-sm" href="${escapeHtml(file.dataUrl || "#")}" download="${escapeHtml(sanitizeFileName(file.name))}">تحميل</a>`}
+                  : `<button type="button" class="btn btn-primary btn-sm" data-action="download-direct" data-id="${escapeHtml(file.id)}">تحميل</button>`}
                 <button type="button" class="btn btn-sm" data-action="report-file" data-id="${escapeHtml(file.id)}" title="إبلاغ عن هذا الملف"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></button>
                 ${showDelete ? `
                   <button type="button" class="btn btn-danger btn-sm btn-icon-del" data-action="delete" data-id="${escapeHtml(file.id)}" title="حذف الملف">
@@ -5197,8 +5246,57 @@ create policy "messages update" on public.vault_messages for update using (true)
                 ` : ""}
               </div>
             </div>
-          </article>
         `;
+      }
+
+      function renderFileCardHtml(file) {
+        const lastH = cardLastHeights.get(file.id) || 190;
+        return `<article class="file-card is-virtual-offscreen" data-id="${escapeHtml(file.id)}" style="min-height:${lastH}px;"></article>`;
+      }
+
+      function mountVirtualCard(card) {
+        if (!card || !card.classList.contains("is-virtual-offscreen")) return;
+        const id = card.dataset.id;
+        const file = state.files.find((f) => f.id === id);
+        if (!file) return;
+        card.innerHTML = renderFileCardInnerHtml(file);
+        card.classList.remove("is-virtual-offscreen");
+        card.style.minHeight = "";
+        translateDomTree(card, state.lang);
+      }
+
+      function unmountVirtualCard(card) {
+        if (!card || card.classList.contains("is-virtual-offscreen")) return;
+        const h = Math.round(card.getBoundingClientRect().height);
+        if (h > 40) {
+          cardLastHeights.set(card.dataset.id, h);
+          card.style.minHeight = h + "px";
+        }
+        // Remove all inner DOM nodes and decoded media data, keeping only position & last height
+        card.textContent = "";
+        card.classList.add("is-virtual-offscreen");
+      }
+
+      function observeVirtualCards() {
+        if (virtualCardObserver) {
+          virtualCardObserver.disconnect();
+        }
+        const cards = document.querySelectorAll(".file-card");
+        if (!cards.length) return;
+        if (!("IntersectionObserver" in window)) {
+          cards.forEach(mountVirtualCard);
+          return;
+        }
+        virtualCardObserver = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              mountVirtualCard(entry.target);
+            } else {
+              unmountVirtualCard(entry.target);
+            }
+          }
+        }, { rootMargin: "120px 0px", threshold: 0 });
+        cards.forEach((c) => virtualCardObserver.observe(c));
       }
 
       function renderSectionCards(container, files) {
@@ -5257,7 +5355,7 @@ create policy "messages update" on public.vault_messages for update using (true)
           <div class="stat-card">
             <span class="stat-label">الحجم الإجمالي</span>
             <span class="stat-val">${escapeHtml(formatSize(totalSize))}</span>
-            <span class="stat-sub">الحد الأقصى: ${escapeHtml(state.security.maxSizeMb)} MB/ملف</span>
+            ${Number(state.security.maxSizeMb) > 0 ? `<span class="stat-sub">الحد الأقصى: ${escapeHtml(state.security.maxSizeMb)} MB/ملف</span>` : ""}
           </div>
           <div class="stat-card">
             <span class="stat-label">ملفات EXE / صور مخصصة</span>
@@ -5366,6 +5464,7 @@ create policy "messages update" on public.vault_messages for update using (true)
 
       function applyAllSnakeGrids() {
         document.querySelectorAll(".files-grid").forEach(applySnakeGridOrder);
+        observeVirtualCards();
       }
 
       function updateUploadAsBanner() {
@@ -6469,7 +6568,8 @@ create policy "messages update" on public.vault_messages for update using (true)
 
         const sizeEl = document.getElementById("chkSize");
         const riskEl = document.getElementById("chkRisk");
-        const maxBytes = (Number(state.security.maxSizeMb) || 25) * 1024 * 1024;
+        const maxMb = Number(state.security.maxSizeMb) || 0;
+        const maxBytes = maxMb > 0 ? maxMb * 1024 * 1024 : Infinity;
         const blocked = getBlockedSet();
 
         if (!file) {
@@ -6481,7 +6581,7 @@ create policy "messages update" on public.vault_messages for update using (true)
         }
 
         sizeEl.textContent = formatSize(file.size);
-        sizeEl.className = file.size > maxBytes ? "tag-err" : "tag-ok";
+        sizeEl.className = (maxMb > 0 && file.size > maxBytes) ? "tag-err" : "tag-ok";
 
         if (blocked.has(ext)) {
           riskEl.textContent = "محظور حسب الإعدادات";
@@ -6497,9 +6597,10 @@ create policy "messages update" on public.vault_messages for update using (true)
 
       function handleSelectedUploadFile(file) {
         if (!file) return;
-        const maxBytes = (Number(state.security.maxSizeMb) || 25) * 1024 * 1024;
-        if (file.size > maxBytes && !hasPerm("bypassUploadLimits")) {
-          showToast(`حجم الملف يتجاوز الحد المسموح (${state.security.maxSizeMb} MB).`, "err");
+        const maxMb = Number(state.security.maxSizeMb) || 0;
+        const maxBytes = maxMb > 0 ? maxMb * 1024 * 1024 : Infinity;
+        if (maxMb > 0 && file.size > maxBytes && !hasPerm("bypassUploadLimits")) {
+          showToast(`حجم الملف يتجاوز الحد المسموح (${maxMb} MB).`, "err");
           return;
         }
         state.pendingUploadFile = file;
@@ -6576,7 +6677,8 @@ create policy "messages update" on public.vault_messages for update using (true)
           return;
         }
 
-        const maxBytes = (Number(state.security.maxSizeMb) || 25) * 1024 * 1024;
+        const maxMb = Number(state.security.maxSizeMb) || 0;
+        const maxBytes = maxMb > 0 ? maxMb * 1024 * 1024 : Infinity;
         if (hasPenalty("noExeUpload") && /\.(exe|msi|bat|cmd|com|scr|ps1|vbs|ahk|jar|apk)$/i.test(file.name)) {
             showToast("حسابك معاقَب: ممنوع رفع الملفات التنفيذية.", "err");
             return;
@@ -6585,8 +6687,8 @@ create policy "messages update" on public.vault_messages for update using (true)
             showToast("حسابك معاقَب: الحد الأقصى للملف 1MB.", "err");
             return;
           }
-          if (file.size > maxBytes && !hasPerm("bypassUploadLimits")) {
-          showToast(`حجم الملف يتجاوز الحد الأقصى (${state.security.maxSizeMb} MB).`, "err");
+          if (maxMb > 0 && file.size > maxBytes && !hasPerm("bypassUploadLimits")) {
+          showToast(`حجم الملف يتجاوز الحد الأقصى (${maxMb} MB).`, "err");
           return;
         }
 
@@ -6801,6 +6903,14 @@ create policy "messages update" on public.vault_messages for update using (true)
         });
 
         // Card delegated actions (Preview, EXE inspect, Cover upload, Delete)
+        document.body.addEventListener("pointerenter", (e) => {
+          const c = e.target.closest?.(".file-card.is-virtual-offscreen");
+          if (c) mountVirtualCard(c);
+        }, true);
+        document.body.addEventListener("focusin", (e) => {
+          const c = e.target.closest?.(".file-card.is-virtual-offscreen");
+          if (c) mountVirtualCard(c);
+        });
         document.body.addEventListener("click", (e) => {
           const actionEl = e.target.closest("[data-action]");
           if (actionEl) {
@@ -6809,7 +6919,7 @@ create policy "messages update" on public.vault_messages for update using (true)
             if (action === "preview") openPreviewModal(id);
             else if (action === "exe-inspect") openExeModal(id);
             else if (action === "delete") requestDelete(id);
-            else if (action === "download-terms") {
+            else if (action === "download-terms" || action === "download-direct") {
               const target = state.files.find((f) => f.id === id);
               triggerFileDownloadWithTerms(target);
             }
@@ -7090,7 +7200,7 @@ create policy "messages update" on public.vault_messages for update using (true)
         document.getElementById("saveSecurityBtn").addEventListener("click", () => {
           state.security = {
             ...state.security,
-            maxSizeMb: Math.max(1, Math.min(500, Number(document.getElementById("maxSizeMb").value) || 25)),
+            maxSizeMb: Math.max(0, Number(document.getElementById("maxSizeMb").value) || 0),
             blockedExts: document.getElementById("blockedExtsInput").value.trim()
           };
           safeLocalSet(STORAGE_SEC_KEY, state.security);
@@ -7621,10 +7731,18 @@ create policy "messages update" on public.vault_messages for update using (true)
 
       window.addEventListener("resize", () => requestAnimationFrame(applyAllSnakeGrids));
       bindEvents();
+      const hideAppLoader = () => {
+        const el = document.getElementById("appLoader");
+        if (!el || el.classList.contains("done")) return;
+        el.classList.add("done");
+        setTimeout(() => el.remove(), 260);
+      };
+      setTimeout(hideAppLoader, 8000);
       loadInitialData().then(() => {
         if (state.lang && state.lang !== "ar") translateDomTree(document.body, state.lang);
         __i18nObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
-      });
+        requestAnimationFrame(hideAppLoader);
+      }).catch(hideAppLoader);
     })();
   </script>
 </body>
