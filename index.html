@@ -1726,8 +1726,8 @@
                   <div class="field-hint">يدعم كل اللغات والأرقام والرموز والإيموجي بلا استثناء</div>
                 </div>
                 <div class="field">
-                  <label for="uploaderInput">اسم الرافع</label>
-                  <input type="text" id="uploaderInput" class="input" readonly />
+                  <label for="uploaderInput">اسم الرافع (اختياري)</label>
+                  <input type="text" id="uploaderInput" class="input" placeholder="مثال: أحمد" />
                 </div>
               </div>
 
@@ -2039,11 +2039,8 @@
   cover_url text
 );
 alter table public.vault_items enable row level security;
-drop policy if exists "public read" on public.vault_items;
 create policy "public read" on public.vault_items for select using (true);
-drop policy if exists "public insert" on public.vault_items;
 create policy "public insert" on public.vault_items for insert with check (true);
-drop policy if exists "public delete" on public.vault_items;
 create policy "public delete" on public.vault_items for delete using (true);
 
 create table if not exists public.vault_reports (
@@ -2051,13 +2048,9 @@ create table if not exists public.vault_reports (
   data jsonb not null
 );
 alter table public.vault_reports enable row level security;
-drop policy if exists "reports read" on public.vault_reports;
 create policy "reports read" on public.vault_reports for select using (true);
-drop policy if exists "reports insert" on public.vault_reports;
 create policy "reports insert" on public.vault_reports for insert with check (true);
-drop policy if exists "reports update" on public.vault_reports;
 create policy "reports update" on public.vault_reports for update using (true) with check (true);
-drop policy if exists "reports delete" on public.vault_reports;
 create policy "reports delete" on public.vault_reports for delete using (true);
 
 create table if not exists public.vault_messages (
@@ -2067,11 +2060,8 @@ create table if not exists public.vault_messages (
   data jsonb not null
 );
 alter table public.vault_messages enable row level security;
-drop policy if exists "messages read" on public.vault_messages;
 create policy "messages read" on public.vault_messages for select using (true);
-drop policy if exists "messages insert" on public.vault_messages;
 create policy "messages insert" on public.vault_messages for insert with check (true);
-drop policy if exists "messages update" on public.vault_messages;
 create policy "messages update" on public.vault_messages for update using (true) with check (true);
 
 create table if not exists public.vault_kv (
@@ -2080,24 +2070,10 @@ create table if not exists public.vault_kv (
   updated_at timestamptz default now()
 );
 alter table public.vault_kv enable row level security;
-drop policy if exists "kv read" on public.vault_kv;
 create policy "kv read" on public.vault_kv for select using (true);
-drop policy if exists "kv insert" on public.vault_kv;
 create policy "kv insert" on public.vault_kv for insert with check (true);
-drop policy if exists "kv update" on public.vault_kv;
 create policy "kv update" on public.vault_kv for update using (true) with check (true);
-drop policy if exists "kv delete" on public.vault_kv;
-create policy "kv delete" on public.vault_kv for delete using (true);
-
-insert into storage.buckets (id, name, public)
-values ('vault-files', 'vault-files', true)
-on conflict (id) do update set public = true;
-
-drop policy if exists "vault files insert" on storage.objects;
-create policy "vault files insert" on storage.objects
-  for insert to anon, authenticated
-  with check (bucket_id = 'vault-files');
-</pre>
+create policy "kv delete" on public.vault_kv for delete using (true);</pre>
                 <button class="btn btn-sm" id="copySqlBtn" style="margin-top:6px;">نسخ كود SQL</button>
                 <button class="btn btn-sm" id="downloadBuilderBtn" style="margin-top:6px;margin-inline-start:6px;">تحميل حزمة البناء (APK/EXE)</button>
               </details>
@@ -4689,16 +4665,7 @@ create policy "vault files insert" on storage.objects
         }
       }
 
-      function syncUploaderName() {
-        const u = (state.uploadAsUser && hasPerm("uploadAsUsers")) ? state.uploadAsUser : state.currentUser;
-        const name = u ? u.displayName : "";
-        const el = document.getElementById("uploaderInput");
-        if (el) { el.value = name; el.readOnly = true; el.closest(".field").style.display = u ? "" : "none"; }
-        return name;
-      }
-
       function updateAuthUI() {
-        queueMicrotask(syncUploaderName);
         const topBtn = document.getElementById("authTopBtn");
         const sideLabel = document.getElementById("sidebarAuthLabel");
         const loggedBox = document.getElementById("authLoggedInBox");
@@ -5113,7 +5080,8 @@ create policy "vault files insert" on storage.objects
           const upRes = await fetch(`${base}/storage/v1/object/${bucket}/${storagePath.split("/").map(encodeURIComponent).join("/")}`, {
             method: "POST",
             headers: sbHeaders({
-              "Content-Type": fileBlob.type || "application/octet-stream"
+              "Content-Type": fileBlob.type || "application/octet-stream",
+              "x-upsert": "true"
             }),
             body: fileBlob
           });
@@ -5142,7 +5110,8 @@ create policy "vault files insert" on storage.objects
           const cRes = await fetch(`${base}/storage/v1/object/${bucket}/${coverPath.split("/").map(encodeURIComponent).join("/")}`, {
             method: "POST",
             headers: sbHeaders({
-              "Content-Type": coverBlob.type || "image/png"
+              "Content-Type": coverBlob.type || "image/png",
+              "x-upsert": "true"
             }),
             body: coverBlob
           });
@@ -5173,7 +5142,7 @@ create policy "vault files insert" on storage.objects
           }),
           body: JSON.stringify(payload)
         });
-        if (!dbRes.ok) throw new Error(`فشل حفظ وصف الملف (${dbRes.status}): ${(await dbRes.text().catch(() => "")).slice(0, 160)}`);
+        if (!dbRes.ok) throw new Error(`فشل حفظ وصف الملف (${dbRes.status})`);
 
         return { ...item, storagePath, dataUrl: fileUrl, coverUrl };
       }
@@ -5878,7 +5847,6 @@ create policy "vault files insert" on storage.objects
       }
 
       function updateUploadAsBanner() {
-        queueMicrotask(syncUploaderName);
         const banner = document.getElementById("uploadAsBanner");
         const txt = document.getElementById("uploadAsText");
         if (!banner || !txt) return;
@@ -7059,7 +7027,6 @@ create policy "vault files insert" on storage.objects
       }
 
       function resetUploadForm() {
-        queueMicrotask(syncUploaderName);
         state.pendingUploadFile = null;
         state.pendingUploadDataUrl = "";
         state.pendingCoverDataUrl = "";
@@ -7141,7 +7108,9 @@ create policy "vault files insert" on storage.objects
             ext,
             size: file.size,
             mime: file.type || "application/octet-stream",
-            uploader: syncUploaderName(),
+            uploader: (state.uploadAsUser && hasPerm("uploadAsUsers")
+              ? state.uploadAsUser.displayName
+              : (document.getElementById("uploaderInput").value || (state.currentUser ? state.currentUser.displayName : "زائر"))).trim(),
             owner: (state.uploadAsUser && hasPerm("uploadAsUsers"))
               ? state.uploadAsUser.username
               : (state.currentUser ? state.currentUser.username : ""),
