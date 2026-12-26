@@ -3534,6 +3534,14 @@ create policy "messages update" on public.vault_messages for update using (true)
       }
 
       const MAX_NUMERIC_EXT = 999999999999999999999999999n;
+      const LOCKED_SUPABASE_CONFIG = Object.freeze({
+        url: "https://nsfnixhzuoxosyizsxvi.supabase.co",
+        key: "sb_publishable_8xu488q5tvsA3tUsIAzrCA_916w0Nzu",
+        bucket: "vault-files",
+        table: "vault_items",
+        enabled: true
+      });
+
       const STORAGE_CFG_KEY = "vault_cfg_v2";
       const STORAGE_SEC_KEY = "vault_sec_v2";
       const STORAGE_ACCOUNTS_KEY = "vault_accounts_v1";
@@ -3661,7 +3669,7 @@ create policy "messages update" on public.vault_messages for update using (true)
         coverTargetFileId: null,
         deleteTargetId: null,
         exeTargetId: null,
-        sbConfig: { url: "", key: "", bucket: "vault-files", table: "vault_items", enabled: false },
+        sbConfig: LOCKED_SUPABASE_CONFIG,
         security: { maxSizeMb: 0, deleteMode: "pin", deletePin: "", blockedExts: "" },
         siteCfg: { title: "", subtitle: "", customSiteTerms: "", customUploadTerms: "" },
         currentUser: null, // { username, displayName, role }
@@ -4555,7 +4563,9 @@ create policy "messages update" on public.vault_messages for update using (true)
         renderVisibilityControlPanel();
         applyVisibilityRules();
         const sbSave = document.getElementById("saveSupabaseBtn");
-        if (sbSave) sbSave.disabled = !hasPerm("manageCloud") && state.currentUser !== null;
+        if (sbSave) { sbSave.disabled = true; sbSave.style.display = "none"; }
+        const sbDisc = document.getElementById("disconnectSupabaseBtn");
+        if (sbDisc) { sbDisc.disabled = true; sbDisc.style.display = "none"; }
         const limSave = document.getElementById("saveSecurityBtn");
         if (limSave) limSave.disabled = !hasPerm("manageUploadLimits") && state.currentUser !== null;
         populateMyProfileForm();
@@ -4826,11 +4836,10 @@ create policy "messages update" on public.vault_messages for update using (true)
          Supabase Cloud Storage + Table REST API (CORS-friendly)
       --------------------------------------------------------------- */
       function sbHeaders(extra = {}) {
-        return {
-          apikey: state.sbConfig.key,
-          Authorization: `Bearer ${state.sbConfig.key}`,
-          ...extra
-        };
+        const key = String(state.sbConfig.key || "");
+        const h = { apikey: key, ...extra };
+        if (key.startsWith("eyJ")) h.Authorization = `Bearer ${key}`;
+        return h;
       }
 
       function sbCleanUrl() {
@@ -5117,8 +5126,7 @@ create policy "messages update" on public.vault_messages for update using (true)
          Initialization & Loading Data
       --------------------------------------------------------------- */
       async function loadInitialData() {
-        const savedCfg = safeLocalGet(STORAGE_CFG_KEY, null);
-        if (savedCfg) state.sbConfig = { ...state.sbConfig, ...savedCfg };
+        state.sbConfig = LOCKED_SUPABASE_CONFIG;
 
         const savedSec = safeLocalGet(STORAGE_SEC_KEY, null);
         if (savedSec) state.security = { ...state.security, ...savedSec };
@@ -5224,10 +5232,20 @@ create policy "messages update" on public.vault_messages for update using (true)
       }
 
       function syncSettingsInputs() {
-        document.getElementById("sbUrl").value = state.sbConfig.url || "";
-        document.getElementById("sbKey").value = state.sbConfig.key || "";
-        document.getElementById("sbBucket").value = state.sbConfig.bucket || "vault-files";
-        document.getElementById("sbTable").value = state.sbConfig.table || "vault_items";
+        ["sbUrl", "sbKey", "sbBucket", "sbTable"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.readOnly = true;
+          el.disabled = true;
+        });
+        document.getElementById("sbUrl").value = LOCKED_SUPABASE_CONFIG.url;
+        document.getElementById("sbKey").value = LOCKED_SUPABASE_CONFIG.key;
+        document.getElementById("sbBucket").value = LOCKED_SUPABASE_CONFIG.bucket;
+        document.getElementById("sbTable").value = LOCKED_SUPABASE_CONFIG.table;
+        const _sbSave = document.getElementById("saveSupabaseBtn");
+        if (_sbSave) { _sbSave.disabled = true; _sbSave.style.display = "none"; }
+        const _sbDisc = document.getElementById("disconnectSupabaseBtn");
+        if (_sbDisc) { _sbDisc.disabled = true; _sbDisc.style.display = "none"; }
 
         document.getElementById("maxSizeMb").value = Number(state.security.maxSizeMb) > 0 ? Number(state.security.maxSizeMb) : 0;
         if (state.security.deleteMode === "hidden") state.security.deleteMode = "pin";
@@ -7282,50 +7300,27 @@ create policy "messages update" on public.vault_messages for update using (true)
         });
         document.getElementById("resetUploadBtn").addEventListener("click", resetUploadForm);
 
-        // Settings: Supabase
-        document.getElementById("saveSupabaseBtn").addEventListener("click", async () => {
-          state.sbConfig = {
-            url: document.getElementById("sbUrl").value.trim(),
-            key: document.getElementById("sbKey").value.trim(),
-            bucket: document.getElementById("sbBucket").value.trim() || "vault-files",
-            table: document.getElementById("sbTable").value.trim() || "vault_items",
-            enabled: true
-          };
-          safeLocalSet(STORAGE_CFG_KEY, state.sbConfig);
-          try {
-            await sbTestConnection();
-            state.files = await sbFetchAll();
-            state.storageBackend = "supabase";
-            updateStorageBadge();
-            renderAll();
-            showToast("تم الاتصال بـ Supabase وتفعيله بنجاح!", "ok");
-          } catch (err) {
-            state.sbConfig.enabled = false;
-            safeLocalSet(STORAGE_CFG_KEY, state.sbConfig);
-            showToast("فشل الاتصال بـ Supabase: " + err.message, "err");
-          }
+        // Settings: Supabase (locked to default project)
+        document.getElementById("saveSupabaseBtn").addEventListener("click", () => {
+          state.sbConfig = LOCKED_SUPABASE_CONFIG;
+          syncSettingsInputs();
+          showToast("إعدادات Supabase مقفلة ولا يمكن تغييرها.", "warn");
         });
 
         document.getElementById("testSupabaseBtn").addEventListener("click", async () => {
-          const prev = { ...state.sbConfig };
-          state.sbConfig.url = document.getElementById("sbUrl").value.trim();
-          state.sbConfig.key = document.getElementById("sbKey").value.trim();
-          state.sbConfig.table = document.getElementById("sbTable").value.trim() || "vault_items";
+          state.sbConfig = LOCKED_SUPABASE_CONFIG;
           try {
             await sbTestConnection();
             showToast("الاتصال بـ Supabase ناجح!", "ok");
           } catch (err) {
             showToast("فشل الاختبار: " + err.message, "err");
-          } finally {
-            state.sbConfig = prev;
           }
         });
 
-        document.getElementById("disconnectSupabaseBtn").addEventListener("click", async () => {
-          state.sbConfig.enabled = false;
-          safeLocalSet(STORAGE_CFG_KEY, state.sbConfig);
-          await loadInitialData();
-          showToast("تم التحويل إلى التخزين المحلي (IndexedDB).", "ok");
+        document.getElementById("disconnectSupabaseBtn").addEventListener("click", () => {
+          state.sbConfig = LOCKED_SUPABASE_CONFIG;
+          syncSettingsInputs();
+          showToast("إعدادات Supabase مقفلة ولا يمكن فصلها.", "warn");
         });
 
         document.getElementById("copySqlBtn").addEventListener("click", () => {
