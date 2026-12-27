@@ -1431,6 +1431,16 @@
     .msg.public-msg { max-width: 100%; border-color: rgba(212, 155, 56, 0.35); }
     .msg-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
     .msg-readonly-notice { font-size: 0.8rem; color: var(--muted); background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 10px; padding: 8px 11px; margin-top: 8px; }
+    .msg-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
+    .msg-meta { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 0.68rem; color: var(--muted); flex-wrap: wrap; }
+    .msg-policy-badge { font-size: 0.64rem; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); background: rgba(255,255,255,0.03); }
+    .msg-del-btn { background: transparent; border: 1px solid rgba(239,68,68,0.35); color: #fca5a5; border-radius: 6px; padding: 2px 6px; font-size: 0.68rem; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; transition: background 0.15s, border-color 0.15s; flex-shrink: 0; }
+    .msg-del-btn:hover { background: rgba(220,38,38,0.22); border-color: #ef4444; color: #fff; }
+    .msg-delete-policy { margin-top: 2px; padding: 9px 11px; border: 1px solid var(--border); border-radius: 10px; background: rgba(255,255,255,0.02); display: flex; flex-direction: column; gap: 7px; }
+    .msg-delete-policy-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .msg-delete-policy-row label { font-size: 0.78rem; color: var(--muted); white-space: nowrap; }
+    .msg-delete-policy-row .select, .msg-delete-policy-row .input { flex: 1; min-width: 140px; padding: 6px 9px; font-size: 0.8rem; }
+    .msg-form-row { display: flex; gap: 8px; }
 
     #appLoader {
       position: fixed;
@@ -1928,9 +1938,27 @@
             </div>
             <div class="msg-thread" id="msgThread"></div>
             <div id="msgReadonlyNotice" class="msg-readonly-notice" style="display:none;">وضع القراءة فقط: إرسال الرسائل محصور على من يمتلك صلاحية الإرسال.</div>
-            <form id="msgForm" style="display:flex;gap:8px;">
-              <input id="msgText" class="input" placeholder="اكتب رسالتك..." maxlength="2000" autocomplete="off" style="flex:1;" />
-              <button type="submit" class="btn btn-primary btn-sm">إرسال</button>
+            <form id="msgForm" style="display:flex;flex-direction:column;gap:8px;">
+              <div class="msg-form-row">
+                <input id="msgText" class="input" placeholder="اكتب رسالتك..." maxlength="2000" autocomplete="off" style="flex:1;" />
+                <button type="submit" class="btn btn-primary btn-sm">إرسال</button>
+              </div>
+              <div class="msg-delete-policy">
+                <div class="msg-delete-policy-row">
+                  <label for="msgDeleteModeSelect">من يمكنه حذف هذه الرسالة؟</label>
+                  <select id="msgDeleteModeSelect" class="select">
+                    <option value="pin" selected>رمز PIN فقط</option>
+                    <option value="owner">المالك فقط</option>
+                    <option value="owner_pin">المالك أو رمز PIN</option>
+                    <option value="senders">أصحاب صلاحيات الإرسال</option>
+                  </select>
+                </div>
+                <div class="msg-delete-policy-row" id="msgDeletePinWrap">
+                  <label for="msgDeletePinInput">رمز PIN للرسالة</label>
+                  <input type="password" id="msgDeletePinInput" class="input" placeholder="أدخل رمز PIN للرسالة..." autocomplete="off" />
+                </div>
+                <div class="field-hint" id="msgDeleteModeHint" style="margin:0;">سيُطلب رمز PIN الخاص بهذه الرسالة عند الحذف (لأصحاب صلاحيات الإرسال فقط).</div>
+              </div>
             </form>
           </div>
         </section>
@@ -3397,6 +3425,38 @@ create policy "vault files insert" on storage.objects
       PHRASE_MAP["ظاهر للجميع"] = ["Visible to All", "全員に表示", "对所有人可见", "전체 공개"];
       PHRASE_MAP["لأصحاب الصلاحية فقط"] = ["Permission Required", "権限保持者のみ", "仅限有权限者", "권한 보유자만"];
       PHRASE_MAP["مخفي عن الجميع"] = ["Hidden from All", "全員に非表示", "对所有人隐藏", "전체 숨김"];
+      PHRASE_MAP["حذف رسائل الدردشة (بدون PIN)"] = ["Delete chat messages (no PIN)", "チャットメッセージ削除 (PIN不要)", "删除聊天消息（无需PIN）", "채팅 메시지 삭제 (PIN 불필요)"];
+      PHRASE_MAP["أزرار حذف الرسائل"] = ["Message delete buttons", "メッセージ削除ボタン", "消息删除按钮", "메시지 삭제 버튼"];
+      PHRASE_MAP["من يمكنه حذف هذه الرسالة؟"] = ["Who can delete this message?", "このメッセージを削除できる人", "谁可以删除此消息？", "이 메시지를 삭제할 수 있는 사람"];
+      PHRASE_MAP["أصحاب صلاحيات الإرسال"] = ["Users with send permission", "送信権限を持つユーザー", "拥有发送权限的用户", "전송 권한 보유 사용자"];
+      PHRASE_MAP["رمز PIN للرسالة"] = ["Message PIN", "メッセージのPIN", "消息 PIN", "메시지 PIN"];
+      PHRASE_MAP["أدخل رمز PIN للرسالة..."] = ["Enter message PIN...", "メッセージのPINを入力...", "输入消息 PIN...", "메시지 PIN 입력..."];
+      PHRASE_MAP["سيُطلب رمز PIN الخاص بهذه الرسالة عند الحذف (لأصحاب صلاحيات الإرسال فقط)."] = ["This message's PIN will be required to delete (send permission holders only).", "削除にはこのメッセージのPINが必要です（送信権限保持者のみ）。", "删除时需要输入此消息的 PIN（仅限拥有发送权限的用户）。", "삭제 시 이 메시지의 PIN이 필요합니다 (전송 권한 보유자만)."];
+      PHRASE_MAP["الحذف متاح لأصحاب صلاحيات الإرسال."] = ["Send permission holders can delete.", "送信権限を持つユーザーが削除できます。", "拥有发送权限的用户可删除。", "전송 권한이 있는 사용자가 삭제할 수 있습니다."];
+      PHRASE_MAP["سجّل الدخول بحسابك أولاً لتفعيل خيار المالك أو الإرسال."] = ["Sign in first to enable owner or sender delete options.", "所有者・送信者削除を使うにはログインしてください。", "请先登录以启用所有者或发送者删除选项。", "소유자 또는 전송자 삭제 옵션을 쓰려면 먼저 로그인하세요."];
+      PHRASE_MAP["يرجى إدخال رمز PIN للرسالة قبل الإرسال."] = ["Please enter a PIN for the message before sending.", "送信前にメッセージのPINを入力してください。", "发送前请先输入消息的 PIN。", "전송하기 전에 메시지 PIN을 입력하세요."];
+      PHRASE_MAP["حذف الرسالة"] = ["Delete message", "メッセージを削除", "删除消息", "메시지 삭제"];
+      PHRASE_MAP["تأكيد حذف الرسالة"] = ["Confirm Message Deletion", "メッセージ削除の確認", "确认删除消息", "메시지 삭제 확인"];
+      PHRASE_MAP["تم حذف الرسالة بنجاح."] = ["Message deleted successfully.", "メッセージを削除しました。", "消息已成功删除。", "메시지가 삭제되었습니다."];
+      PHRASE_MAP["لا تملك صلاحية حذف هذه الرسالة."] = ["You don't have permission to delete this message.", "このメッセージを削除する権限がありません。", "您没有权限删除此消息。", "이 메시지를 삭제할 권한이 없습니다."];
+      PHRASE_MAP["حذف الرسالة برمز PIN محصور على أصحاب صلاحيات الإرسال فقط."] = ["PIN-based message deletion is restricted to users with send permission.", "PINによるメッセージ削除は送信権限保持者のみ可能です。", "使用 PIN 删除消息仅限拥有发送权限的用户。", "PIN으로 메시지 삭제는 전송 권한 보유자만 가능합니다."];
+      PHRASE_MAP["حذف هذه الرسالة محصور على أصحاب صلاحيات الإرسال أو المالك فقط."] = ["Deleting this message is restricted to the owner or users with send permission.", "このメッセージの削除は所有者または送信権限保持者のみ可能です。", "此消息仅限所有者或拥有发送权限的用户删除。", "이 메시지는 소유자 또는 전송 권한 보유자만 삭제할 수 있습니다."];
+      PHRASE_MAP["يرجى إدخال رمز PIN الخاص بهذه الرسالة."] = ["Please enter this message's PIN.", "このメッセージのPINを入力してください。", "请输入此消息的 PIN。", "이 메시지의 PIN을 입력하세요."];
+      PHRASE_MAP["رمز PIN غير صحيح لهذه الرسالة!"] = ["Incorrect PIN for this message!", "このメッセージのPINが正しくありません！", "此消息的 PIN 不正确！", "이 메시지의 PIN이 올바르지 않습니다!"];
+      PHRASE_MAP["حذف"] = ["Delete", "削除", "删除", "삭제"];
+      PHRASE_MAP["إرسال"] = ["Send", "送信", "发送", "전송"];
+      PHRASE_MAP["حذف للمرسلين"] = ["Senders", "送信者可", "发送者", "전송자"];
+      PHRASE_MAP["الحذف متاح لأصحاب صلاحيات الإرسال فقط"] = ["Only users with send permission can delete", "送信権限保持者のみ削除可能", "仅拥有发送权限的用户可删除", "전송 권한 보유자만 삭제 가능"];
+      PHRASE_MAP["الحذف يتطلب رمز PIN (لأصحاب صلاحيات الإرسال فقط)"] = ["Requires PIN to delete (send permission holders only)", "削除にはPINが必要（送信権限保持者のみ）", "删除需 PIN（仅限拥有发送权限的用户）", "삭제하려면 PIN 필요 (전송 권한 보유자만)"];
+      PHRASE_MAP["وضع القراءة فقط: لا تملك صلاحية إرسال الرسائل."] = ["Read-only mode: you don't have permission to send messages.", "閲覧専用: メッセージ送信権限がありません。", "只读模式：您没有发送消息的权限。", "읽기 전용: 메시지 전송 권한이 없습니다."];
+      PHRASE_MAP["وضع القراءة فقط: إرسال الرسائل محصور على من يمتلك صلاحية الإرسال."] = ["Read-only mode: sending messages is restricted to users with send permission.", "閲覧専用: 送信は権限保持者のみ可能です。", "只读模式：仅拥有发送权限的用户可发送消息。", "읽기 전용: 전송 권한 보유자만 메시지를 보낼 수 있습니다."];
+      PHRASE_MAP["لا توجد رسائل عامة حالياً."] = ["No public messages yet.", "全体メッセージはまだありません。", "暂无公开消息。", "아직 전체 메시지가 없습니다."];
+      PHRASE_MAP["سجّل الدخول لعرض الرسائل الخاصة."] = ["Sign in to view private messages.", "個別メッセージを見るにはログインしてください。", "请登录以查看私信。", "개인 메시지를 보려면 로그인하세요."];
+      PHRASE_MAP["اختر مستخدماً لبدء المحادثة الخاصة."] = ["Select a user to start a private chat.", "個別チャットを始めるユーザーを選択してください。", "请选择用户开始私信。", "개인 대화를 시작할 사용자를 선택하세요."];
+      PHRASE_MAP["اكتب رسالتك..."] = ["Type your message...", "メッセージを入力...", "输入消息...", "메시지를 입력하세요..."];
+      PHRASE_MAP["(لم تُرسل بعد)"] = ["(not sent yet)", "(未送信)", "(尚未发送)", "(미전송)"];
+      PHRASE_MAP["الحذف مسموح للمالك فقط."] = ["Only the owner can delete this.", "所有者のみ削除できます。", "仅所有者可删除。", "소유자만 삭제할 수 있습니다."];
+      PHRASE_MAP["تأكيد حذف الملف"] = ["Confirm File Deletion", "ファイル削除の確認", "确认删除文件", "파일 삭제 확인"];
 
       const LANG_IDX = { en: 0, ja: 1, zh: 2, ko: 3 };
 
@@ -3512,6 +3572,25 @@ create policy "vault files insert" on storage.objects
             } else if ((m = core.match(/^الحذف للمالك(.*)$/))) {
               const pfx = ["Owner or PIN", "所有者またはPIN", "所有者或 PIN", "소유자 또는 PIN"][idx];
               node.nodeValue = `${lead}${pfx}${m[1]}${trail}`;
+            } else if ((m = core.match(/^سيُسمح بحذف هذه الرسالة لحسابك فقط\s*\((@[^)]+)\)\.$/))) {
+              const tpl = [`Only your account (${m[1]}) can delete this message.`, `このメッセージを削除できるのは ${m[1]} のみです。`, `仅允许您的账号 (${m[1]}) 删除此消息。`, `${m[1]} 계정만 이 메시지를 삭제할 수 있습니다.`];
+              node.nodeValue = `${lead}${tpl[idx]}${trail}`;
+            } else if ((m = core.match(/^يمكن لحسابك\s*\((@[^)]+)\)\s*الحذف مباشرة، أو أي شخص يملك صلاحية الإرسال ورمز PIN\.$/))) {
+              const tpl = [`Your account (${m[1]}) can delete directly, or users with send permission and the PIN.`, `${m[1]}は直接削除可能、送信権限を持つ他者はPINが必要です。`, `您的账号 (${m[1]}) 可直接删除，有发送权限的其他人需输入 PIN。`, `${m[1]} 계정은 바로 삭제 가능하며 전송 권한 보유자는 PIN이 필요합니다.`];
+              node.nodeValue = `${lead}${tpl[idx]}${trail}`;
+            } else if ((m = core.match(/^لا تملك صلاحية الحذف\. المالك فقط\s*\((@[^)]+)\)\s*يمكنه حذف هذه الرسالة\.$/))) {
+              const tpl = [`Only the owner (${m[1]}) can delete this message.`, `このメッセージの削除は所有者 (${m[1]}) のみ可能です。`, `仅所有者 (${m[1]}) 可删除此消息。`, `소유자 (${m[1]}) 만 이 메시지를 삭제할 수 있습니다.`];
+              node.nodeValue = `${lead}${tpl[idx]}${trail}`;
+            } else if ((m = core.match(/^هل أنت متأكد من حذف الرسالة من\s*(@[^\s؟?]+)[؟?](.*)$/))) {
+              const extra = m[2] || "";
+              const tpl = [`Delete message from ${m[1]}?`, `${m[1]} のメッセージを削除しますか？`, `确定要删除来自 ${m[1]} 的消息吗？`, `${m[1]}님의 메시지를 삭제하시겠습니까?`];
+              node.nodeValue = `${lead}${tpl[idx]}${extra ? " " + trPhrase(extra.trim(), langCode) : ""}${trail}`;
+            } else if ((m = core.match(/^الحذف للمالك\s*\((@[^)]+)\)\s*أو برمز PIN\s*\(لأصحاب الإرسال\)$/))) {
+              const tpl = [`Owner (${m[1]}) or PIN (send permission holders)`, `所有者 (${m[1]}) またはPIN（送信権限保持者）`, `所有者 (${m[1]}) 或 PIN（仅发送权限持有者）`, `소유자 (${m[1]}) 또는 PIN (전송 권한 보유자)`];
+              node.nodeValue = `${lead}${tpl[idx]}${trail}`;
+            } else if ((m = core.match(/^لا توجد رسائل خاصة مع\s*(@[^\s]+)\s*بعد\.$/))) {
+              const tpl = [`No private messages with ${m[1]} yet.`, `${m[1]} との個別メッセージはまだありません。`, `与 ${m[1]} 暂无私信。`, `${m[1]}님과의 개인 메시지가 아직 없습니다.`];
+              node.nodeValue = `${lead}${tpl[idx]}${trail}`;
             } else if ((m = core.match(/^شروط استخدام الملف:\s*(.+)$/))) {
               const pfx = ["File Terms:", "ファイル規約:", "文件条款:", "파일 약관:"][idx];
               node.nodeValue = `${lead}${pfx} ${m[1]}${trail}`;
@@ -3851,6 +3930,7 @@ create policy "vault files insert" on storage.objects
         pendingCoverDataUrl: "",
         coverTargetFileId: null,
         deleteTargetId: null,
+        deleteTargetType: "file",
         exeTargetId: null,
         sbConfig: LOCKED_SUPABASE_CONFIG,
         security: { maxSizeMb: 0, deleteMode: "pin", deletePin: "", blockedExts: "" },
@@ -4284,6 +4364,7 @@ create policy "vault files insert" on storage.objects
         { key: "btn:newReport", label: "زر (إرسال إبلاغ جديد)", selector: '#reportsViewNewBtn', defaultPerm: "" },
         { key: "btn:msgForm", label: "شريط إرسال الرسائل في المراسلة", selector: '#msgForm', defaultPerm: "sendMessages" },
         { key: "bar:deleteBtns", label: "أزرار حذف الملفات", selector: '[data-action="delete"]', defaultPerm: "deleteAnyFile" },
+        { key: "bar:msgDeleteBtns", label: "أزرار حذف الرسائل", selector: '[data-action="delete-msg"]', defaultPerm: "deleteAnyMessage" },
         { key: "bar:reportFileBtns", label: "أزرار الإبلاغ عن الملفات", selector: '[data-action="report-file"]', defaultPerm: "" },
         { key: "bar:reportUserBtns", label: "أزرار الإبلاغ عن المستخدمين", selector: '[data-action="report-user"]', defaultPerm: "" },
         { key: "btn:downloadApp", label: "زر تحميل كـ تطبيق", selector: '#downloadAppBtn', defaultPerm: "" }
@@ -4310,6 +4391,7 @@ create policy "vault files insert" on storage.objects
         { key: "removeAvatars", label: "إزالة صور المستخدمين" },
         { key: "bypassUploadLimits", label: "تجاوز حد حجم الرفع" },
         { key: "sendMessages", label: "إرسال الرسائل في قسم المراسلة" },
+        { key: "deleteAnyMessage", label: "حذف رسائل الدردشة (بدون PIN)" },
         { key: "manageVisibility", label: "إخفاء وإظهار الأزرار والقوائم والأشرطة" }
       ];
 
@@ -4768,6 +4850,7 @@ create policy "vault files insert" on storage.objects
         translateDomTree(document.body, state.lang);
         syncDeleteModeOptions();
         updateDeleteModeHint();
+        updateMsgDeleteModeHint();
         renderMessages();
         renderReports();
       }
@@ -4821,6 +4904,68 @@ create policy "vault files insert" on storage.objects
         if (m === "owner_pin") return { short: "+", title: `الحذف للمالك${file.owner ? ` (@${file.owner})` : ""} أو برمز PIN` };
         if (m === "open") return { short: "عام", title: "الحذف متاح للجميع" };
         return { short: "PIN", title: "الحذف يتطلب رمز PIN الخاص بهذا الملف" };
+      }
+
+      function updateMsgDeleteModeHint() {
+        const mode = document.getElementById("msgDeleteModeSelect")?.value || "pin";
+        const hint = document.getElementById("msgDeleteModeHint");
+        const pinWrap = document.getElementById("msgDeletePinWrap");
+        if (!hint || !pinWrap) return;
+
+        if (mode === "owner") {
+          pinWrap.style.display = "none";
+          hint.textContent = state.currentUser
+            ? `سيُسمح بحذف هذه الرسالة لحسابك فقط (@${state.currentUser.username}).`
+            : "سجّل الدخول بحسابك أولاً لتفعيل خيار المالك أو الإرسال.";
+        } else if (mode === "owner_pin") {
+          pinWrap.style.display = "flex";
+          hint.textContent = state.currentUser
+            ? `يمكن لحسابك (@${state.currentUser.username}) الحذف مباشرة، أو أي شخص يملك صلاحية الإرسال ورمز PIN.`
+            : "سجّل الدخول بحسابك أولاً لتفعيل خيار المالك أو الإرسال.";
+        } else if (mode === "pin") {
+          pinWrap.style.display = "flex";
+          hint.textContent = "سيُطلب رمز PIN الخاص بهذه الرسالة عند الحذف (لأصحاب صلاحيات الإرسال فقط).";
+        } else {
+          pinWrap.style.display = "none";
+          hint.textContent = "الحذف متاح لأصحاب صلاحيات الإرسال.";
+        }
+        const formEl = document.getElementById("msgForm");
+        if (formEl) translateDomTree(formEl, state.lang);
+      }
+
+      function msgDeletePolicyLabel(msg) {
+        const m = msg.deleteMode || "owner";
+        if (m === "owner") return { short: "مالك", title: `الحذف للمالك فقط (@${msg.from || ""})` };
+        if (m === "owner_pin") return { short: "مالك + PIN", title: `الحذف للمالك (@${msg.from || ""}) أو برمز PIN (لأصحاب الإرسال)` };
+        if (m === "senders") return { short: "حذف للمرسلين", title: "الحذف متاح لأصحاب صلاحيات الإرسال فقط" };
+        return { short: "PIN", title: "الحذف يتطلب رمز PIN (لأصحاب صلاحيات الإرسال فقط)" };
+      }
+
+      function msgDeleteCapabilities(msg) {
+        const me = state.currentUser?.username || "";
+        const isLoggedIn = Boolean(state.currentUser);
+        const isOwner = Boolean(isLoggedIn && msg.from === me);
+        const isCreatorMsg = msg.from === CREATOR_USERNAME;
+        const creatorOverride = Boolean(isLoggedIn && (isCreatorUser() || (!isCreatorMsg && hasPerm("deleteAnyMessage"))));
+        const canSend = Boolean(isLoggedIn && hasPerm("sendMessages"));
+        const mode = msg.deleteMode || "owner";
+        let canDelete = false;
+        let needsPin = false;
+        if (creatorOverride) {
+          canDelete = true;
+          needsPin = false;
+        } else if (mode === "owner") {
+          canDelete = isOwner;
+        } else if (mode === "senders") {
+          canDelete = isOwner || canSend;
+        } else if (mode === "pin") {
+          canDelete = canSend;
+          needsPin = canSend;
+        } else if (mode === "owner_pin") {
+          canDelete = isOwner || canSend;
+          needsPin = !isOwner && canSend;
+        }
+        return { mode, isOwner, creatorOverride, canSend, canDelete, needsPin };
       }
 
       function safeLocalGet(key, fallback) {
@@ -5946,7 +6091,7 @@ create policy "vault files insert" on storage.objects
       function renderMessages() {
         const me = state.currentUser?.username || "";
         const tab = state.msgTab === "private" ? "private" : "public";
-        const allMsgs = getMessages().sort((a, b) => String(a.at).localeCompare(String(b.at)));
+        const allMsgs = getMessages().filter((m) => !m.deleted).sort((a, b) => String(a.at).localeCompare(String(b.at)));
         const publicMsgs = allMsgs.filter(isPublicMsg);
         const privateMsgs = me ? allMsgs.filter((m) => !isPublicMsg(m) && (m.from === me || m.to === me)) : [];
 
@@ -6002,7 +6147,15 @@ create policy "vault files insert" on storage.objects
           } else if (!publicMsgs.length) {
             html = `<div style="color:var(--muted);padding:10px;">لا توجد رسائل عامة حالياً.</div>`;
           } else {
-            html = publicMsgs.map((m) => `<div class="msg public-msg ${me && m.from === me ? "mine" : ""}" data-no-i18n><small style="color:var(--amber-light);font-weight:700;">@${escapeHtml(m.from)}</small>${escapeHtml(m.text)}<small>${escapeHtml(formatDateAr(m.at))}${m.sent || !reportsCloudOn() ? "" : " (لم تُرسل بعد)"}</small></div>`).join("");
+            html = publicMsgs.map((m) => {
+              const caps = msgDeleteCapabilities(m);
+              const pol = msgDeletePolicyLabel(m);
+              const delBtn = caps.canDelete
+                ? `<button type="button" class="msg-del-btn" data-action="delete-msg" data-id="${escapeHtml(m.id)}" title="${escapeHtml(trPhrase("حذف الرسالة", state.lang))}" aria-label="${escapeHtml(trPhrase("حذف الرسالة", state.lang))}"><svg class="ico" style="width:11px;height:11px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg><span>${escapeHtml(trPhrase("حذف", state.lang))}</span></button>`
+                : "";
+              const unsent = m.sent || !reportsCloudOn() ? "" : ` ${trPhrase("(لم تُرسل بعد)", state.lang)}`;
+              return `<div class="msg public-msg ${me && m.from === me ? "mine" : ""}"><div class="msg-head"><small style="color:var(--amber-light);font-weight:700;" data-no-i18n>@${escapeHtml(m.from)}</small>${delBtn}</div><div data-no-i18n>${escapeHtml(m.text)}</div><div class="msg-meta"><span data-no-i18n>${escapeHtml(formatDateAr(m.at))}${escapeHtml(unsent)}</span><span class="msg-policy-badge" title="${escapeHtml(pol.title)}">${escapeHtml(trPhrase(pol.short, state.lang))}</span></div></div>`;
+            }).join("");
           }
         } else {
           if (!me) {
@@ -6014,11 +6167,19 @@ create policy "vault files insert" on storage.objects
           } else {
             const shown = privateMsgs.filter((m) => peerOf(m) === peer);
             html = shown.length
-              ? shown.map((m) => `<div class="msg ${m.from === me ? "mine" : ""}" data-no-i18n><small style="color:var(--amber-light);font-weight:700;">@${escapeHtml(m.from)}</small>${escapeHtml(m.text)}<small>${escapeHtml(formatDateAr(m.at))}${m.sent || !reportsCloudOn() ? "" : " (لم تُرسل بعد)"}</small></div>`).join("")
+              ? shown.map((m) => {
+                  const caps = msgDeleteCapabilities(m);
+                  const pol = msgDeletePolicyLabel(m);
+                  const delBtn = caps.canDelete
+                    ? `<button type="button" class="msg-del-btn" data-action="delete-msg" data-id="${escapeHtml(m.id)}" title="${escapeHtml(trPhrase("حذف الرسالة", state.lang))}" aria-label="${escapeHtml(trPhrase("حذف الرسالة", state.lang))}"><svg class="ico" style="width:11px;height:11px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg><span>${escapeHtml(trPhrase("حذف", state.lang))}</span></button>`
+                    : "";
+                  const unsent = m.sent || !reportsCloudOn() ? "" : ` ${trPhrase("(لم تُرسل بعد)", state.lang)}`;
+                  return `<div class="msg ${m.from === me ? "mine" : ""}"><div class="msg-head"><small style="color:var(--amber-light);font-weight:700;" data-no-i18n>@${escapeHtml(m.from)}</small>${delBtn}</div><div data-no-i18n>${escapeHtml(m.text)}</div><div class="msg-meta"><span data-no-i18n>${escapeHtml(formatDateAr(m.at))}${escapeHtml(unsent)}</span><span class="msg-policy-badge" title="${escapeHtml(pol.title)}">${escapeHtml(trPhrase(pol.short, state.lang))}</span></div></div>`;
+                }).join("")
               : `<div style="color:var(--muted);padding:10px;">لا توجد رسائل خاصة مع @${escapeHtml(peer)} بعد.</div>`;
           }
         }
-        if (thread.innerHTML !== html) { thread.innerHTML = html; thread.scrollTop = thread.scrollHeight; }
+        if (thread.innerHTML !== html) { thread.innerHTML = html; translateDomTree(thread, state.lang); thread.scrollTop = thread.scrollHeight; }
       }
 
       async function syncMessages() {
@@ -6047,7 +6208,11 @@ create policy "vault files insert" on storage.objects
           const rows = await res.json();
           const all = new Map(getMessages().map((m) => [m.id, m]));
           for (const m of pending) if (all.has(m.id)) all.get(m.id).sent = true;
-          for (const x of rows) all.set(x.data.id, x.data);
+          for (const x of rows) {
+            const local = all.get(x.data.id);
+            if (local && local.deleted && !local.sent && !x.data.deleted) continue;
+            all.set(x.data.id, x.data);
+          }
           safeLocalSet(STORAGE_MESSAGES_KEY, [...all.values()]);
           renderMessages();
         } catch (err) {
@@ -6883,7 +7048,10 @@ create policy "vault files insert" on storage.objects
           return;
         }
 
+        state.deleteTargetType = "file";
         state.deleteTargetId = fileId;
+        const titleEl = document.getElementById("deleteModalTitle");
+        if (titleEl) titleEl.textContent = "تأكيد حذف الملف";
         const pinWrap = document.getElementById("deletePinPromptWrap");
         const pinInput = document.getElementById("confirmDeletePinInput");
         pinInput.value = "";
@@ -6901,10 +7069,96 @@ create policy "vault files insert" on storage.objects
         }
 
         document.getElementById("deleteModalText").textContent = state.lang === 'ar' ? `هل أنت متأكد من حذف الملف «${file.name}»؟${extraNote}` : `Delete "${file.name}"?`;
+        translateDomTree(document.getElementById("deleteModal"), state.lang);
         openModal("deleteModal");
       }
 
+      function requestDeleteMessage(msgId) {
+        const msg = getMessages().find((m) => m.id === msgId && !m.deleted);
+        if (!msg) return;
+        const caps = msgDeleteCapabilities(msg);
+        if (!caps.canDelete) {
+          if (!state.currentUser) {
+            showToast("سجّل الدخول أولاً.", "warn");
+            openModal("authModal");
+          } else if (caps.mode === "owner") {
+            showToast(`لا تملك صلاحية الحذف. المالك فقط (@${msg.from}) يمكنه حذف هذه الرسالة.`, "err");
+          } else if (caps.mode === "pin" || caps.mode === "owner_pin") {
+            showToast("حذف الرسالة برمز PIN محصور على أصحاب صلاحيات الإرسال فقط.", "err");
+          } else if (caps.mode === "senders") {
+            showToast("حذف هذه الرسالة محصور على أصحاب صلاحيات الإرسال أو المالك فقط.", "err");
+          } else {
+            showToast("لا تملك صلاحية حذف هذه الرسالة.", "err");
+          }
+          return;
+        }
+        state.deleteTargetType = "msg";
+        state.deleteTargetId = msgId;
+        const titleEl = document.getElementById("deleteModalTitle");
+        if (titleEl) titleEl.textContent = "تأكيد حذف الرسالة";
+        const pinWrap = document.getElementById("deletePinPromptWrap");
+        const pinInput = document.getElementById("confirmDeletePinInput");
+        pinInput.value = "";
+        pinWrap.style.display = caps.needsPin ? "block" : "none";
+        document.getElementById("deleteModalText").textContent = `هل أنت متأكد من حذف الرسالة من @${msg.from}؟`;
+        translateDomTree(document.getElementById("deleteModal"), state.lang);
+        openModal("deleteModal");
+      }
+
+      async function confirmDeleteMessage() {
+        const msgId = state.deleteTargetId;
+        const list = getMessages();
+        const idx = list.findIndex((m) => m.id === msgId && !m.deleted);
+        if (idx === -1) return;
+        const msg = list[idx];
+        const caps = msgDeleteCapabilities(msg);
+        if (!caps.canDelete) {
+          if (caps.mode === "owner") {
+            showToast("الحذف مسموح للمالك فقط.", "err");
+          } else if (caps.mode === "pin" || caps.mode === "owner_pin") {
+            showToast("حذف الرسالة برمز PIN محصور على أصحاب صلاحيات الإرسال فقط.", "err");
+          } else {
+            showToast("لا تملك صلاحية حذف هذه الرسالة.", "err");
+          }
+          return;
+        }
+        if (caps.needsPin) {
+          const entered = document.getElementById("confirmDeletePinInput").value.trim();
+          if (!entered) {
+            showToast("يرجى إدخال رمز PIN الخاص بهذه الرسالة.", "warn");
+            return;
+          }
+          const enteredHash = await hashSecret(entered);
+          const expectedHash = msg.deletePinHash || "";
+          if (!expectedHash || enteredHash !== expectedHash) {
+            showToast("رمز PIN غير صحيح لهذه الرسالة!", "err");
+            return;
+          }
+        }
+        list[idx] = {
+          ...msg,
+          deleted: true,
+          deletedAt: new Date().toISOString(),
+          deletedBy: state.currentUser ? state.currentUser.username : "",
+          text: "",
+          sent: false
+        };
+        if (!safeLocalSet(STORAGE_MESSAGES_KEY, list)) {
+          showToast("تعذر حفظ الرسالة: مساحة المتصفح ممتلئة.", "err");
+          return;
+        }
+        state.deleteTargetType = "file";
+        closeModal("deleteModal");
+        renderMessages();
+        showToast("تم حذف الرسالة بنجاح.", "ok");
+        syncMessages();
+      }
+
       async function confirmDelete() {
+        if (state.deleteTargetType === "msg") {
+          await confirmDeleteMessage();
+          return;
+        }
         const fileId = state.deleteTargetId;
         const file = state.files.find((f) => f.id === fileId);
         if (!file) return;
@@ -7649,7 +7903,13 @@ create policy "vault files insert" on storage.objects
           document.getElementById("msgPeer").value = btn.dataset.peer;
           renderMessages();
         });
-        document.getElementById("msgForm").addEventListener("submit", (e) => {
+        document.getElementById("msgDeleteModeSelect")?.addEventListener("change", updateMsgDeleteModeHint);
+        document.getElementById("msgThread")?.addEventListener("click", (e) => {
+          const btn = e.target.closest('[data-action="delete-msg"]');
+          if (!btn) return;
+          requestDeleteMessage(btn.dataset.id);
+        });
+        document.getElementById("msgForm").addEventListener("submit", async (e) => {
           e.preventDefault();
           if (!state.currentUser) { showToast("سجّل الدخول أولاً.", "warn"); return; }
           if (!hasPerm("sendMessages")) { showToast("لا تملك صلاحية إرسال الرسائل.", "err"); return; }
@@ -7666,6 +7926,13 @@ create policy "vault files insert" on storage.objects
             if (!to || to === state.currentUser.username) { showToast("اختر مستخدماً آخر.", "warn"); return; }
             if (!reportsCloudOn() && !getAccounts().some((a) => a.username === to)) { showToast("لا يوجد مستخدم بهذا الاسم.", "warn"); return; }
           }
+          const deleteMode = document.getElementById("msgDeleteModeSelect")?.value || "pin";
+          const pinRaw = (document.getElementById("msgDeletePinInput")?.value || "").trim();
+          let deletePinHash = "";
+          if (deleteMode === "pin" || deleteMode === "owner_pin") {
+            if (!pinRaw) { showToast("يرجى إدخال رمز PIN للرسالة قبل الإرسال.", "warn"); return; }
+            deletePinHash = await hashSecret(pinRaw);
+          }
           const list = getMessages();
           list.push({
             id: `msg_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
@@ -7673,6 +7940,8 @@ create policy "vault files insert" on storage.objects
             to,
             scope: isPublic ? "public" : "private",
             text,
+            deleteMode,
+            deletePinHash,
             at: new Date().toISOString(),
             sent: false
           });
