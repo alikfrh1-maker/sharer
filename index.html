@@ -1441,6 +1441,34 @@
     .msg-delete-policy-row label { font-size: 0.78rem; color: var(--muted); white-space: nowrap; }
     .msg-delete-policy-row .select, .msg-delete-policy-row .input { flex: 1; min-width: 140px; padding: 6px 9px; font-size: 0.8rem; }
     .msg-form-row { display: flex; gap: 8px; }
+    .terms-blue-word { color: #3b82f6 !important; font-weight: 700; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 2px; cursor: pointer; transition: color 0.15s ease; }
+    .terms-blue-word:hover { color: #60a5fa !important; }
+    .terms-verify-box { margin-top: 14px; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: 10px; background: rgba(255,255,255,0.025); font-size: 0.78rem; color: var(--muted); line-height: 1.6; }
+    .terms-verify-box-title { font-weight: 700; color: var(--text); margin-bottom: 6px; }
+    .terms-verify-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
+    .terms-verify-item { display: flex; align-items: center; gap: 6px; }
+    .terms-verify-item.done { color: #4ade80; }
+    .terms-verify-badge { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--border-strong); font-size: 0.65rem; flex-shrink: 0; }
+    .terms-verify-item.done .terms-verify-badge { background: rgba(74, 222, 128, 0.18); border-color: #4ade80; color: #4ade80; }
+    .file-sec-badge { display: inline-flex; align-items: center; gap: 3px; font-size: 0.65rem; padding: 1px 6px; border-radius: 999px; border: 1px solid rgba(251, 191, 36, 0.45); color: #fcd34d; background: rgba(251, 191, 36, 0.08); }
+    .file-sec-badge.danger { border-color: rgba(239, 68, 68, 0.55); color: #fca5a5; background: rgba(239, 68, 68, 0.12); }
+    .file-sec-badge.signed { border-color: rgba(74, 222, 128, 0.45); color: #86efac; background: rgba(74, 222, 128, 0.08); }
+    .file-sec-badge.verified { border-color: rgba(34, 197, 94, 0.65); color: #4ade80; background: rgba(34, 197, 94, 0.14); font-weight: 700; }
+    .file-sec-badge.failed { border-color: rgba(239, 68, 68, 0.75); color: #f87171; background: rgba(239, 68, 68, 0.16); font-weight: 700; }
+    .file-sec-badge.pending { border-color: rgba(234, 179, 8, 0.65); color: #fde047; background: rgba(234, 179, 8, 0.14); font-weight: 700; }
+    .file-sec-badge.unscannable { border-color: #eab308; color: #111827; background: #facc15; font-weight: 800; }
+    .cover-top-end { display: inline-flex; align-items: center; gap: 4px; pointer-events: auto; }
+    .tw-verify-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.55));
+      cursor: help;
+    }
+    .tw-verify-badge svg { width: 22px; height: 22px; display: block; }
 
     #appLoader {
       position: fixed;
@@ -2075,6 +2103,134 @@ create policy "public insert" on public.vault_items for insert with check (true)
 drop policy if exists "public delete" on public.vault_items;
 create policy "public delete" on public.vault_items for delete using (true);
 
+-- Server-side verification badge enforcement (NOT trusted from uploader browser)
+alter table public.vault_items add column if not exists security_meta jsonb;
+alter table public.vault_items add column if not exists verify_status text not null default 'none' check (verify_status in ('none', 'scanning', 'pending', 'verified', 'failed', 'unscannable'));
+alter table public.vault_items add column if not exists verify_note text;
+alter table public.vault_items add column if not exists verified_by text;
+alter table public.vault_items add column if not exists verified_at timestamptz;
+alter table public.vault_items add column if not exists scan_attempts_today integer not null default 0;
+alter table public.vault_items add column if not exists scan_attempt_date date;
+
+create or replace function public.enforce_vault_item_verify_status()
+returns trigger language plpgsql as $$
+begin
+  if TG_OP = 'INSERT' then
+    -- Always ignore any browser-supplied verified badge on insert
+    if coalesce(new.security_meta-&gt;&gt;'scanError', 'false') = 'true' then
+      new.verify_status := 'unscannable';
+    elsif coalesce(new.security_meta-&gt;&gt;'spoofedExt', 'false') = 'true'
+       or coalesce(new.security_meta-&gt;&gt;'needsManualVirusReview', 'false') = 'true' then
+      new.verify_status := 'failed';
+    else
+      new.verify_status := 'pending';
+    end if;
+    new.verified_by := null;
+    new.verified_at := null;
+  elsif TG_OP = 'UPDATE' then
+    -- Prevent uploader/browser from changing verify_status directly
+    if coalesce(current_setting('app.allow_verify_update', true), '0') &lt;&gt; '1' then
+      new.verify_status := old.verify_status;
+      new.verified_by := old.verified_by;
+      new.verified_at := old.verified_at;
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_enforce_vault_item_verify_status on public.vault_items;
+create trigger trg_enforce_vault_item_verify_status
+before insert or update on public.vault_items
+for each row execute function public.enforce_vault_item_verify_status();
+
+-- Server-side function to set verification status (run via SQL Editor or service_role)
+create or replace function public.owner_set_file_verification(
+  p_file_id text,
+  p_status text,
+  p_note text default '',
+  p_by text default 'owner'
+) returns void language plpgsql security definer as $$
+begin
+  if p_status not in ('none', 'scanning', 'pending', 'verified', 'failed', 'unscannable') then
+    raise exception 'Invalid verify status: %', p_status;
+  end if;
+  perform set_config('app.allow_verify_update', '1', true);
+  update public.vault_items
+     set verify_status = p_status,
+         verify_note = nullif(p_note, ''),
+         verified_by = p_by,
+         verified_at = now()
+   where id = p_file_id;
+end;
+$$;
+-- Security lock: only SQL Editor / service_role can invoke owner_set_file_verification
+revoke execute on function public.owner_set_file_verification(text, text, text, text) from public, anon, authenticated;
+-- Example (run in Supabase SQL Editor to verify or reject a file):
+-- select public.owner_set_file_verification('FILE_ID_HERE', 'verified', 'Approved by owner', 'owner');
+-- select public.owner_set_file_verification('FILE_ID_HERE', 'failed', 'Failed security check', 'server');
+-- select public.owner_set_file_verification('FILE_ID_HERE', 'none', 'Rejected by owner', 'owner');
+
+-- Auto-scan unchecked files server-side via pg_cron (even when nobody visits the site)
+create extension if not exists pg_cron;
+
+create or replace function public.auto_scan_unchecked_vault_items()
+returns integer language plpgsql security definer as $$
+declare
+  v_count integer := 0;
+  v_today date := current_date; -- server date
+begin
+  -- Wait/skip if a previous scan run is still finishing
+  if not pg_try_advisory_xact_lock(928374651) then
+    return 0;
+  end if;
+
+  perform set_config('app.allow_verify_update', '1', true);
+
+  -- Reset daily counter when server date advances
+  update public.vault_items
+     set scan_attempts_today = 0,
+         scan_attempt_date = v_today
+   where scan_attempt_date is distinct from v_today;
+
+  -- Mark eligible files (max 10 attempts per day per file) as 'scanning' first
+  update public.vault_items
+     set verify_status = 'scanning',
+         scan_attempts_today = scan_attempts_today + 1,
+         scan_attempt_date = v_today
+   where (
+           verify_status in ('none', 'scanning', 'unscannable')
+           or (
+             verify_status in ('verified', 'failed')
+             and (verified_at is null or verified_at &lt;= now() - interval '15 days')
+           )
+         )
+     and scan_attempts_today &lt; 10;
+
+  -- Evaluate metadata &amp; finalize status
+  update public.vault_items
+     set verify_status = case
+           when "security_meta" is null
+                or coalesce("security_meta"-&gt;&gt;'scanError', 'false') = 'true' then 'unscannable'
+           when coalesce("security_meta"-&gt;&gt;'spoofedExt', 'false') = 'true'
+                or coalesce("security_meta"-&gt;&gt;'needsManualVirusReview', 'false') = 'true' then 'failed'
+           else 'pending'
+         end,
+         verified_by = 'server_cron',
+         verified_at = now()
+   where verify_status = 'scanning';
+
+  get diagnostics v_count = row_count;
+  return v_count;
+end;
+$$;
+revoke execute on function public.auto_scan_unchecked_vault_items() from public, anon, authenticated;
+
+-- Runs every minute on the server (requires pg_cron extension enabled in Supabase)
+select cron.unschedule('auto_scan_vault_items')
+ where exists (select 1 from cron.job where jobname = 'auto_scan_vault_items');
+select cron.schedule('auto_scan_vault_items', '* * * * *', 'select public.auto_scan_unchecked_vault_items();');
+
 create table if not exists public.vault_reports (
   id text primary key,
   data jsonb not null
@@ -2539,24 +2695,27 @@ create policy "vault files insert" on storage.objects
             settings: "Cloud, Security & Language"
           },
           siteTermsHtml: `
-            <p style="margin-bottom:8px;"><strong>Effective Date:</strong> December 25, 2026 &nbsp;|&nbsp; <strong>Platform:</strong> Format & Files Vault (Static Web App hosted on GitHub Pages).</p>
+            <p style="margin-bottom:8px;"><strong>Effective Date:</strong> December 27, 2026 &nbsp;|&nbsp; <strong>Platform:</strong> sharer (Static Web Application).</p>
             <ol style="padding-inline-start:18px;display:flex;flex-direction:column;gap:6px;">
-              <li><strong>Acceptance of Terms:</strong> By accessing, browsing, or uploading files to this site, you agree to comply with these Terms & Conditions.</li>
-              <li><strong>User Responsibility & Prohibited Content:</strong> You are solely responsible for any content you upload. Uploading malware, illegal material, stolen data, or copyrighted files without authorization is strictly prohibited.</li>
-              <li><strong>Executable & Script Risk Disclaimer:</strong> Because this is a static client-side application, uploaded files (including <code>.exe</code>, scripts, and archives) are not automatically scanned by an antivirus server. You download and execute any file strictly at your own risk.</li>
-              <li><strong>Storage & Privacy Notice:</strong> By default, files and account data are stored locally inside your browser (IndexedDB &amp; localStorage) unless an administrator connects an external Supabase project. Do not store sensitive secrets or critical backups solely in browser storage.</li>
-              <li><strong>Accounts, Deletion Policies &amp; Creator Authority:</strong> Each file enforces its own delete policy (PIN, Owner, Owner or PIN, or Public). The immutable <strong>Creator</strong> account retains administrative authority to manage users, files, delegated permissions, and site configuration, including removing violating content or impersonating non-creator accounts for moderation.</li>
-              <li><strong>Limitation of Liability:</strong> The site is provided &ldquo;as is&rdquo; without warranties of any kind. The site owner and GitHub Pages hosting are not liable for data loss, browser clearing, third-party content, or damages resulting from downloaded files.</li>
-              <li><strong>Updates:</strong> These terms may be updated at any time by the site administrator without prior notice. Continued use constitutes acceptance of the revised terms.</li>
+              <li><strong>Acceptance &amp; Eligibility:</strong> By accessing or using this platform, you agree to these Terms and applicable local laws. You must meet the minimum legal age required in your jurisdiction to create an account, upload files, or send messages (or act with verifiable parent/guardian consent where required).</li>
+              <li><strong>Prohibited Content &amp; Lawful Use:</strong> You may not upload, share, or transmit any content that violates applicable law, including malware, phishing/exploit payloads, fraud, CSAM/child exploitation material, terrorism or incitement to violence, hate speech, harassment, non-consensual intimate content, stolen personal data, or unauthorized copyrighted/trademarked material.</li>
+              <li><strong>Intellectual Property &amp; Best-Effort Notice-and-Takedown:</strong> You retain ownership of lawful content you upload and grant the platform only the limited technical license needed to store and display it per your settings. Rights holders may report infringing content via the in-app Reports section. The site owner will make reasonable, good-faith efforts to review and remove verified infringing or unlawful material, without guaranteeing 100% detection, prevention, or removal.</li>
+              <li><strong>Data Protection, Storage &amp; Privacy:</strong> Data is stored locally in your browser (IndexedDB / localStorage) unless connected to an external Supabase database. Only necessary operational data (account identifier, hashed credentials, uploaded items, messages, and reports) is processed. Passwords and delete PINs are stored as cryptographic hashes rather than plaintext. Users may request access, correction, or deletion of their data through platform controls or the administrator, subject to lawful retention obligations.</li>
+              <li><strong>Security, Badges &amp; Executable Risk Notice:</strong> Because this is a static client-side web application, uploaded files (including <code>.exe</code>, scripts, and archives) are not automatically scanned by a server-side antivirus engine. Verification badges are set by the server (never forged by the uploader&rsquo;s browser) and mean: <strong>Blue ✓</strong> (approved &amp; verified by owner), <strong>Yellow ?</strong> (currently being checked or awaiting Creator review in private reports), <strong>Yellow !</strong> (unable to scan &mdash; manual check required before running), <strong>Red !</strong> (failed security/extension/signature check), and <strong>no badge</strong> (unverified / none assigned). Always scan files independently before executing them and never store sensitive government IDs or financial credentials on the platform.</li>
+              <li><strong>Messaging, Deletion Controls &amp; Moderation:</strong> Files and chat messages follow their configured deletion policy (files: PIN, Owner, Owner/PIN, or Public; messages: PIN for send-permission holders, Owner, Owner/PIN, or Send-Permission Holders). Authorized administrators and the <strong>Creator</strong> account may remove unlawful, abusive, or policy-violating files, messages, or accounts to enforce these Terms, protect users, and comply with valid legal requests. Any administrative access to non-creator accounts is restricted strictly to legitimate support, security, or moderation purposes.</li>
+              <li><strong>User Rights, Reporting &amp; Cooperation with Authorities:</strong> Users may report violations via the Reports tool and seek review of moderation actions where appropriate. The platform will comply with valid, legally binding orders from competent authorities in accordance with applicable law.</li>
+              <li><strong>Allocation of Responsibility &amp; Liability Disclaimer:</strong> The site owner makes reasonable efforts only (not a 100% guarantee) to moderate reported content and keep the platform safe. The <strong>uploader</strong> bears <strong>sole and complete responsibility</strong> for any illegal content, virus/malware, or copyrighted/protected material they upload &mdash; <strong>including during any period where review or removal after a report is delayed</strong> &mdash; unless the uploader explicitly states in the file&rsquo;s description or attached terms that the downloading <strong>user</strong> bears sole responsibility (for downloading/use risk). Files without a verified digital signature must be manually checked for viruses before execution, and copyright status must always be verified before uploading or sharing. To the maximum extent permitted by applicable law, the site owner bears no responsibility whatsoever for any unintended damage caused by an uploader or downloaded file. Nothing in these Terms excludes liability that cannot legally be excluded under mandatory statutory law.</li>
+              <li><strong>Governing Law, Severability &amp; Updates:</strong> These Terms are subject to mandatory laws applicable in your jurisdiction; if any provision is held invalid, the remaining provisions stay in force. Material updates to these Terms will be announced with a revised Effective Date and require renewed acceptance where required by law.</li>
             </ol>
           `,
           uploadTermsHtml: `
-            <p style="margin-bottom:8px;"><strong>First-Time Upload &amp; Publishing Agreement:</strong></p>
+            <p style="margin-bottom:8px;"><strong>Lawful Upload &amp; Publishing Declaration:</strong></p>
             <ol style="padding-inline-start:18px;display:flex;flex-direction:column;gap:6px;">
-              <li>I confirm I have the legal right to publish and share this file.</li>
-              <li>I confirm the file does not contain malware, phishing payloads, or illegal content.</li>
-              <li>I accept full responsibility for the file metadata, description, and any custom terms attached to it.</li>
-              <li>I have configured the appropriate per-file delete permission (PIN, Owner, Owner/PIN, or Public).</li>
+              <li>I confirm I have manually verified that this file is NOT protected by copyright/trademark without authorization, and that if it is executable without a digital signature, I have manually scanned it for viruses.</li>
+              <li>I confirm that this file does not contain malware, phishing payloads, illegal content, stolen personal data, or any material prohibited under applicable law.</li>
+              <li>I confirm that the metadata, description, and any custom terms I attach are accurate, non-deceptive, and comply with applicable regulations.</li>
+              <li>I understand that I am solely responsible for the file I upload (including any delay after reporting, unless I explicitly state that the downloading user bears sole responsibility), that the site owner only makes reasonable efforts (not a 100% guarantee), and that I have chosen the appropriate deletion policy.</li>
+              <li>I understand that verification badges are assigned only by the server: <strong>Blue ✓</strong> (verified), <strong>Yellow ?</strong> (pending review), <strong>Yellow !</strong> (unable to scan &mdash; manual check required), <strong>Red !</strong> (failed check), and <strong>no badge</strong> (unverified).</li>
             </ol>
           `
         },
@@ -2609,22 +2768,27 @@ create policy "vault files insert" on storage.objects
             settings: "クラウド・セキュリティ・言語"
           },
           siteTermsHtml: `
-            <p style="margin-bottom:8px;"><strong>発効日:</strong> 2026年12月25日 &nbsp;|&nbsp; <strong>プラットフォーム:</strong> GitHub Pages 静的Webアプリ</p>
+            <p style="margin-bottom:8px;"><strong>発効日:</strong> 2026年12月27日 &nbsp;|&nbsp; <strong>プラットフォーム:</strong> sharer（静的Webアプリ）</p>
             <ol style="padding-inline-start:18px;display:flex;flex-direction:column;gap:6px;">
-              <li><strong>規約への同意:</strong> 本サイトの利用・閲覧・アップロードにより、本利用規約に同意したものとみなされます。</li>
-              <li><strong>禁止事項:</strong> マルウェア、違法コンテンツ、無断転載・著作権侵害ファイルのアップロードは厳禁です。</li>
-              <li><strong>実行ファイルの免責:</strong> 本サイトは静的アプリのため、<code>.exe</code>やスクリプト等のウイルススキャンは自動で行われません。実行は自己責任で行ってください。</li>
-              <li><strong>保存とプライバシー:</strong> Supabase未設定時はブラウザ内（IndexedDB / localStorage）に保存されます。</li>
-              <li><strong>管理者権限:</strong> 作成者（Creator）アカウントは不変であり、ファイル・ユーザー・権限・規約の管理権限を保持します。</li>
-              <li><strong>免責事項:</strong> 本サービスは「現状有姿」で提供され、データ損失やダウンロードによる損害について責任を負いません。</li>
+              <li><strong>同意と利用資格:</strong> 本サービスの利用により本規約および適用法令に同意したものとみなされます。利用者は居住国の法的な最低年齢要件を満たす必要があります（必要な場合は保護者の同意が必要）。</li>
+              <li><strong>禁止コンテンツ・適法利用:</strong> マルウェア、フィッシング、詐欺、児童搾取コンテンツ、テロ・暴力扇動、誹謗中傷・ハラスメント、無断の性的コンテンツ、盗取された個人情報、著作権・商標権を侵害するファイルの投稿・送信を固く禁じます。</li>
+              <li><strong>知的財産権・最善努力による削除対応:</strong> 投稿コンテンツの権利は利用者に帰属します。権利侵害や違法コンテンツは通報機能から報告でき、運営者は合理的な範囲で最善を尽くして確認・削除を試みますが、100%の検知・防止・削除を保証するものではありません。</li>
+              <li><strong>データ保護とプライバシー:</strong> 外部Supabase接続時を除き、データはブラウザ内（IndexedDB / localStorage）に保存されます。パスワードおよび削除PINはハッシュ化して保存します。法令上の保存義務を除き、利用者はデータの確認・訂正・削除を求めることができます。</li>
+              <li><strong>セキュリティ・認証バッジ・実行ファイルの注意:</strong> 静的Webアプリのため自動サーバーウイルス検査は行われません。バッジはサーバー側で設定され（投稿者ブラウザでは偽造不可）、<strong>青 ✓</strong>（オーナー承認済み）、<strong>黄 ?</strong>（検査中・作成者の確認待ち）、<strong>黄 !</strong>（検査不可・実行前に必ず手動確認）、<strong>赤 !</strong>（検査不合格・署名なし/拡張子不一致等）、<strong>バッジなし</strong>（未認証）を意味します。実行前に各自で必ず安全確認を行ってください。</li>
+              <li><strong>メッセージ・削除権限・管理:</strong> ファイルとメッセージは個別の削除権限に従います（ファイル: PIN／所有者／所有者またはPIN／全員、メッセージ: 送信権限者PIN／所有者／所有者またはPIN／送信権限者）。管理者および<strong>作成者（Creator）</strong>は法令違反・規約違反コンテンツやアカウントを適正に削除・管理できます。管理操作は正当な保守・安全・モデレーション目的に限定されます。</li>
+              <li><strong>通報・公的要請への対応:</strong> 規約違反や違法行為は通報機能で報告でき、権限ある公的機関からの適法な要請には適用法令に従い対応します。</li>
+              <li><strong>責任の帰属と免責事項:</strong> 運営者は安全確保のため合理的な努力を行いますが、100%の保証はいたしません。違法コンテンツ、ウイルス・マルウェア、著作権侵害物に関する全責任は、<strong>通報後の対応・削除が遅れた場合を含め</strong>、<strong>アップロード者（投稿者）</strong>が単独で負います（利用者が単独で責任を負うと説明や個別規約に明記されている場合を除く）。電子署名のないファイルは実行前に必ず手動でウイルス確認を行い、著作権の有無を常に確認してください。適用法令で認められる最大限の範囲において、投稿者による意図しない損害を含め、運営者は一切の責任を負いません。強行法規により免責できない責任は排除されません。</li>
+              <li><strong>準拠法・分離可能性・改定:</strong> 本規約の一部が無効とされた場合でも残りの条項は有効です。重要な改定時は発効日を更新し、法令で必要な場合は再同意を求めます。</li>
             </ol>
           `,
           uploadTermsHtml: `
-            <p style="margin-bottom:8px;"><strong>初回アップロード規約:</strong></p>
+            <p style="margin-bottom:8px;"><strong>適法アップロード・公開に関する宣誓:</strong></p>
             <ol style="padding-inline-start:18px;display:flex;flex-direction:column;gap:6px;">
-              <li>本ファイルを公開・共有する正当な権利を有することを確認します。</li>
-              <li>マルウェアや違法コンテンツを含まないことを確認します。</li>
-              <li>ファイルの説明・削除権限・個別利用規約について全責任を負います。</li>
+              <li>著作権・商標権・プライバシー権等の第三者権利を侵害せず、本ファイルを公開・共有する正当な権限を有することを確認します。</li>
+              <li>マルウェア、フィッシング、違法データ、盗取された個人情報、その他法令で禁止される内容を含まないことを確認します。</li>
+              <li>メタデータ・説明文・個別規約が正確であり、誤解を招く表現を含まないことを確認します。</li>
+              <li>ファイルの全責任は投稿者が単独で負うこと（通報後の遅延を含む。利用者が単独責任を負うと明記した場合を除く）、運営者は合理的な努力のみを行い100%を保証しないことを理解します。</li>
+              <li>認証バッジはサーバー側でのみ設定されることを理解します：<strong>青 ✓</strong>（認証済み）、<strong>黄 ?</strong>（検査・確認待ち）、<strong>黄 !</strong>（検査不可・手動確認必須）、<strong>赤 !</strong>（検査不合格）、<strong>バッジなし</strong>（未認証）。</li>
             </ol>
           `
         },
@@ -2677,22 +2841,27 @@ create policy "vault files insert" on storage.objects
             settings: "云端、安全与语言"
           },
           siteTermsHtml: `
-            <p style="margin-bottom:8px;"><strong>生效日期:</strong> 2026年12月25日 &nbsp;|&nbsp; <strong>平台:</strong> 部署于 GitHub Pages 的静态网页应用</p>
+            <p style="margin-bottom:8px;"><strong>生效日期:</strong> 2026年12月27日 &nbsp;|&nbsp; <strong>平台:</strong> sharer（静态网页应用）</p>
             <ol style="padding-inline-start:18px;display:flex;flex-direction:column;gap:6px;">
-              <li><strong>接受条款:</strong> 访问、浏览或上传文件即表示您同意遵守本条款。</li>
-              <li><strong>禁止内容:</strong> 严禁上传恶意软件、违法内容或未经授权的版权文件。</li>
-              <li><strong>风险提示:</strong> 本站为纯前端静态应用，不对 <code>.exe</code> 等文件进行服务器查杀，下载与运行风险由用户自行承担。</li>
-              <li><strong>存储与隐私:</strong> 未配置 Supabase 时，数据保存在浏览器本地（IndexedDB / localStorage）。</li>
-              <li><strong>管理员权限:</strong> 创建者（Creator）账号不可修改或删除，拥有文件、用户与权限的最高管理权。</li>
-              <li><strong>责任限制:</strong> 本网站按“现状”提供，不对数据丢失或使用第三方文件造成的损失承担责任。</li>
+              <li><strong>接受条款与资格:</strong> 访问或使用本平台即表示您同意本条款并遵守当地适用法律。您须达到所在司法管辖区规定的最低法定年龄（如适用，需获监护人同意）。</li>
+              <li><strong>禁止内容与合法使用:</strong> 严禁上传、分享或传播任何违法内容，包括恶意软件、钓鱼/木马、欺诈、儿童剥削内容、恐怖主义或暴力煽动、骚扰与仇恨言论、未经同意的私密内容、窃取的个人数据及未经授权的受版权/商标保护材料。</li>
+              <li><strong>知识产权与尽力下架:</strong> 您保留合法上传内容的权利。权利人可通过站内举报功能提交侵权或违法投诉；站长将尽合理努力审核与移除，但不保证 100% 识别、拦截或移除所有违规内容。</li>
+              <li><strong>数据保护与隐私:</strong> 未连接外部 Supabase 时，数据默认保存在浏览器本地（IndexedDB / localStorage）。密码和删除 PIN 均以哈希形式存储而非明文。除法定留存义务外，用户可申请查阅、更正或删除个人数据。</li>
+              <li><strong>安全、认证徽章与可执行文件提示:</strong> 本站为纯前端静态应用，不进行服务器端自动病毒查杀。认证徽章由服务器设置（上传者浏览器无法伪造）：<strong>蓝 ✓</strong>（已通过所有者审核）、<strong>黄 ?</strong>（检测中或等待创建者审核）、<strong>黄 !</strong>（无法检测——运行前须手动查杀）、<strong>红 !</strong>（未通过检测/伪造扩展名/无签名）、<strong>无徽章</strong>（未认证）。运行任何文件前请自行检测安全。</li>
+              <li><strong>消息、删除策略与管理:</strong> 文件与消息遵循各自的删除策略（文件：PIN/所有者/所有者或PIN/公开；消息：有发送权限者PIN/所有者/所有者或PIN/有发送权限者）。管理员及<strong>创建者（Creator）</strong>账号有权依法删除违规内容或账号，管理介入仅限于正当的安全、支持与合规审核目的。</li>
+              <li><strong>举报与配合执法:</strong> 用户可随时举报违规行为；平台将依法配合有权机关出具的有效法律命令。</li>
+              <li><strong>责任划分与免责声明:</strong> 站长仅承诺尽合理努力维护安全，不作 100% 保证。任何违法内容、病毒/恶意软件或受版权保护材料的全部责任均由<strong>上传者</strong>独自承担——<strong>即使举报后的审核或删除响应存在延迟，仍由上传者独自负责</strong>（除非上传者在文件说明或附加条款中明确声明由下载使用者独自承担）。无数字签名的文件在运行前必须手动检测病毒，并始终核实是否受版权保护。在适用法律允许的最大范围内，对于上传者造成的任何非故意损害，网站所有者均不承担任何责任。强制性法律规定不得免除的责任除外。</li>
+              <li><strong>适用法律、可分割性与更新:</strong> 如本条款任何部分被认定无效，其余条款仍具效力。重大变更将更新生效日期，并在法律要求时重新征得同意。</li>
             </ol>
           `,
           uploadTermsHtml: `
-            <p style="margin-bottom:8px;"><strong>首次上传文件确认:</strong></p>
+            <p style="margin-bottom:8px;"><strong>合法上传与发布声明:</strong></p>
             <ol style="padding-inline-start:18px;display:flex;flex-direction:column;gap:6px;">
-              <li>确认拥有该文件的合法发布与分享权限。</li>
-              <li>确认文件不含木马、病毒或违法内容。</li>
-              <li>已为本文件设置合适的删除权限与自定义条款。</li>
+              <li>确认本人拥有发布与分享该文件的合法权利，不侵犯版权、商标、隐私或第三方权益。</li>
+              <li>确认文件不含恶意软件、木马、钓鱼载荷、窃取数据或任何适用法律禁止的内容。</li>
+              <li>确认填写的文件描述、元数据与自定义条款真实准确、无误导性。</li>
+              <li>知悉文件责任由上传者独自承担（含举报后延迟期间，除非在条款中明确声明由使用者独自承担），站长仅尽合理努力而非 100% 保证。</li>
+              <li>知悉认证徽章仅由服务器设置：<strong>蓝 ✓</strong>（已认证）、<strong>黄 ?</strong>（审核中）、<strong>黄 !</strong>（无法检测——须手动查杀）、<strong>红 !</strong>（检测未通过）、<strong>无徽章</strong>（未认证）。</li>
             </ol>
           `
         },
@@ -2745,22 +2914,27 @@ create policy "vault files insert" on storage.objects
             settings: "클라우드, 보안 및 언어"
           },
           siteTermsHtml: `
-            <p style="margin-bottom:8px;"><strong>시행일:</strong> 2026년 12월 25일 &nbsp;|&nbsp; <strong>플랫폼:</strong> GitHub Pages 정적 웹 앱</p>
+            <p style="margin-bottom:8px;"><strong>시행일:</strong> 2026년 12월 27일 &nbsp;|&nbsp; <strong>플랫폼:</strong> sharer (정적 웹 앱)</p>
             <ol style="padding-inline-start:18px;display:flex;flex-direction:column;gap:6px;">
-              <li><strong>약관 동의:</strong> 본 사이트 이용 및 파일 업로드 시 본 이용약관에 동의한 것으로 간주됩니다.</li>
-              <li><strong>금지 콘텐츠:</strong> 악성코드, 불법 자료, 저작권 침해 파일 업로드는 엄격히 금지됩니다.</li>
-              <li><strong>실행 파일 주의:</strong> 정적 웹 앱 특성상 <code>.exe</code> 등의 서버 바이러스 검사는 수행되지 않으며 실행 책임은 사용자에게 있습니다.</li>
-              <li><strong>저장 및 개인정보:</strong> Supabase 미연동 시 브라우저(IndexedDB / localStorage)에 로컬 저장됩니다.</li>
-              <li><strong>관리자 권한:</strong> 제작자(Creator) 계정은 수정·삭제가 불가능하며 모든 사용자·파일·권한을 관리할 수 있습니다.</li>
-              <li><strong>책임 제한:</strong> 본 서비스는 있는 그대로 제공되며 데이터 손실 및 다운로드 파일로 인한 피해에 책임을 지지 않습니다.</li>
+              <li><strong>동의 및 이용 자격:</strong> 본 서비스 이용 시 본 약관 및 적용 법령을 준수하는 데 동의합니다. 이용자는 거주 국가의 법정 최소 연령 요건을 충족해야 합니다(필요 시 법정대리인 동의 필요).</li>
+              <li><strong>금지 콘텐츠 및 적법 이용:</strong> 악성코드, 피싱, 사기, 아동 착취물, 테러·폭력 선동, 혐오·괴롭힘, 동의 없는 성적 콘텐츠, 탈취된 개인정보, 저작권·상표권 침해 자료의 업로드 및 전송을 엄격히 금지합니다.</li>
+              <li><strong>지식재산권 및 최선 노력 삭제:</strong> 적법한 업로드 콘텐츠의 권리는 이용자에게 귀속됩니다. 권리 침해 또는 불법 콘텐츠는 신고 기능을 통해 접수할 수 있으며 운영자는 합리적인 범위 내에서 최선의 노력을 다해 확인·삭제하지만 100% 차단이나 삭제를 보장하지는 않습니다.</li>
+              <li><strong>개인정보 보호 및 저장:</strong> 외부 Supabase 미연동 시 데이터는 브라우저(IndexedDB / localStorage)에 저장됩니다. 비밀번호와 삭제 PIN은 평문이 아닌 해시값으로 저장됩니다. 법정 보관 의무를 제외하고 이용자는 데이터 열람·정정·삭제를 요청할 수 있습니다.</li>
+              <li><strong>보안·인증 배지 및 실행 파일 유의:</strong> 정적 앱 특성상 서버 측 자동 바이러스 검사는 수행되지 않습니다. 인증 배지는 서버에서만 설정되며(업로더 브라우저 위조 불가), <strong>파란 ✓</strong>(소유자 승인 완료), <strong>노란 ?</strong>(검사 중 또는 제작자 검토 대기), <strong>노란 !</strong>(검사 불가 — 실행 전 수동 확인 필수), <strong>빨간 !</strong>(검사 실패/확장자 불일치/서명 없음), <strong>배지 없음</strong>(미인증)을 뜻합니다. 실행 전 반드시 직접 안전을 확인하세요.</li>
+              <li><strong>메시지·삭제 권한·관리:</strong> 파일과 메시지는 개별 삭제 정책을 따릅니다(파일: PIN/소유자/소유자 또는 PIN/공개, 메시지: 전송 권한자 PIN/소유자/소유자 또는 PIN/전송 권한자). 관리자 및 <strong>제작자(Creator)</strong> 계정은 불법·약관 위반 콘텐츠나 계정을 삭제·조치할 수 있으며, 관리 접근은 정당한 보안·지원·모더레이션 목적으로만 제한됩니다.</li>
+              <li><strong>신고 및 적법한 공적 요청 협조:</strong> 이용자는 신고 기능을 통해 위반 사항을 알릴 수 있으며, 권한 있는 기관의 적법한 명령에는 관련 법령에 따라 협조합니다.</li>
+              <li><strong>책임 귀속 및 면책:</strong> 운영자는 합리적인 노력만 기울이며 100% 안전을 보장하지 않습니다. 불법 콘텐츠, 바이러스·악성코드, 저작권 보호 자료에 대한 모든 책임은 <strong>신고 후 대응·삭제가 지연되는 경우를 포함하여</strong> <strong>업로더</strong>가 단독으로 부담합니다(단, 설명·개별 약관에 사용자가 단독 책임이라고 명시된 경우 예외). 전자서명이 없는 파일은 실행 전 반드시 수동으로 바이러스를 확인하고, 저작권 여부를 항상 확인해야 합니다. 관련 법령이 허용하는 최대 범위 내에서 업로더의 의도치 않은 피해에 대해 사이트 소유자는 일절 책임을 지지 않습니다. 강행 법규상 면제할 수 없는 책임은 제외합니다.</li>
+              <li><strong>준거법·분리 가능성·개정:</strong> 일부 조항이 무효가 되더라도 나머지 조항은 효력을 유지합니다. 중대한 변경 시 시행일을 갱신하며 법적으로 필요한 경우 재동의를 받습니다.</li>
             </ol>
           `,
           uploadTermsHtml: `
-            <p style="margin-bottom:8px;"><strong>최초 파일 업로드 동의:</strong></p>
+            <p style="margin-bottom:8px;"><strong>적법 업로드 및 게시 서약:</strong></p>
             <ol style="padding-inline-start:18px;display:flex;flex-direction:column;gap:6px;">
-              <li>이 파일을 게시하고 공유할 정당한 권한이 있음을 확인합니다.</li>
-              <li>악성코드 및 불법 콘텐츠가 포함되지 않았음을 확인합니다.</li>
-              <li>파일별 삭제 권한 및 개별 약관 설정에 동의합니다.</li>
+              <li>저작권·상표권·개인정보 등 제3자의 권리를 침해하지 않고 본 파일을 게시·공유할 정당한 권한이 있음을 확인합니다.</li>
+              <li>악성코드, 피싱, 불법 자료, 탈취된 개인정보 등 관련 법령에서 금지하는 내용이 포함되지 않았음을 확인합니다.</li>
+              <li>파일 설명, 메타데이터 및 개별 약관이 정확하고 기만적이지 않음을 확인합니다.</li>
+              <li>파일 책임은 업로더가 단독으로 부담하며(신고 후 지연 포함, 개별 약관에 사용자 단독 책임으로 명시한 경우 제외), 운영자는 합리적 노력만 하며 100% 보장하지 않음을 이해합니다.</li>
+              <li>인증 배지는 서버에서만 설정됨을 이해합니다: <strong>파란 ✓</strong>(인증됨), <strong>노란 ?</strong>(검토 대기), <strong>노란 !</strong>(검사 불가 — 수동 확인 필수), <strong>빨간 !</strong>(검사 실패), <strong>배지 없음</strong>(미인증).</li>
             </ol>
           `
         },
@@ -2813,22 +2987,27 @@ create policy "vault files insert" on storage.objects
             settings: "إعدادات السحابة والأمان واللغة"
           },
           siteTermsHtml: `
-            <p style="margin-bottom:8px;"><strong>تاريخ السريان:</strong> 25 ديسمبر 2026 &nbsp;|&nbsp; <strong>الاستضافة:</strong> تطبيق ويب ثابت مستضاف على GitHub Pages.</p>
+            <p style="margin-bottom:8px;"><strong>تاريخ السريان:</strong> 27 ديسمبر 2026 &nbsp;|&nbsp; <strong>المنصة:</strong> sharer (تطبيق ويب ثابت).</p>
             <ol style="padding-inline-start:18px;display:flex;flex-direction:column;gap:6px;">
-              <li><strong>القبول بالشروط:</strong> دخولك أو استخدامك أو رفعك لأي ملف على هذا الموقع يُعد موافقة كاملة على هذه الشروط والأحكام.</li>
-              <li><strong>مسؤولية المحتوى والمحظورات:</strong> يتحمل المستخدم كامل المسؤولية عن أي ملف يرفعه، ويُحظر تماماً رفع البرمجيات الضارة أو المواد المخالفة أو الملفات المحمية بحقوق نشر دون إذن.</li>
-              <li><strong>إخلاء المسؤولية عن الملفات التنفيذية:</strong> نظراً لكون الموقع تطبيقاً ثابتاً (Static)، لا يتم فحص الملفات (مثل <code>.exe</code> أو السكربتات) عبر خادم مكافحة فيروسات؛ تحميل وتشغيل أي ملف يقع على مسؤولية المستخدم وحده.</li>
-              <li><strong>التخزين والخصوصية:</strong> افتراضياً تُحفظ الملفات والحسابات محلياً داخل متصفحك (IndexedDB و localStorage) ما لم يتم ربط مشروع Supabase خارجي.</li>
-              <li><strong>الحسابات وصلاحيات الصانع:</strong> يلتزم الجميع بسياسة الحذف المحددة لكل ملف (PIN / المالك / عام). يحتفظ حساب <strong>الصانع</strong> (غير القابل للتعديل أو الحذف) بالصلاحيات الإدارية الكاملة لإدارة المستخدمين والملفات والصلاحيات والإعدادات.</li>
-              <li><strong>حدود المسؤولية والتحديثات:</strong> يُقدَّم الموقع «كما هو» دون ضمانات، ولا يتحمل المالك أو GitHub Pages أي مسؤولية عن فقدان البيانات أو الأضرار الناتجة عن الملفات المحمّلة. يحق لإدارة الموقع تحديث هذه الشروط في أي وقت.</li>
+              <li><strong>القبول والأهلية:</strong> بدخولك أو استخدامك لهذه المنصة، فإنك توافق على هذه الشروط وعلى القوانين المعمول بها في بلدك. يجب استيفاء السن القانوني الأدنى المطلوب في ولايتك القضائية لإنشاء حساب أو رفع ملفات أو إرسال رسائل (أو الحصول على موافقة ولي الأمر عند اللزوم).</li>
+              <li><strong>الاستخدام المشروع والمحتوى المحظور:</strong> يُحظر تماماً رفع أو مشاركة أو إرسال أي محتوى مخالف للقانون، بما في ذلك البرمجيات الخبيثة أو التصيد أو الاحتيال أو مواد استغلال الأطفال أو الإرهاب أو التحريض على العنف أو خطاب الكراهية أو المضايقة أو المحتوى الخاص دون رضا أو البيانات الشخصية المسروقة أو المواد المحمية بحقوق نشر أو علامات تجارية دون ترخيص.</li>
+              <li><strong>الملكية الفكرية وبذل الجهد للإزالة:</strong> تحتفظ بملكية المحتوى المشروع الذي ترفعه ولا تمنح المنصة سوى الترخيص التقني اللازم لتخزينه وعرضه وفق إعداداتك. يمكن لأصحاب الحقوق الإبلاغ عن الانتهاكات عبر قسم الإبلاغات، ويبذل صاحب الموقع جهداً معقولاً لمراجعة وإزالة المحتوى المخالف دون أي ضمان بنسبة 100% لاكتشاف أو منع أو إزالة جميع المخالفات.</li>
+              <li><strong>حماية البيانات والخصوصية والتخزين:</strong> تُحفظ البيانات محلياً في متصفحك (IndexedDB و localStorage) ما لم يتم ربط قاعدة بيانات Supabase خارجية. لا تتم معالجة إلا البيانات التشغيلية اللازمة، وتُخزَّن كلمات المرور ورموز PIN كقيم مشفّرة (Hash) وليست نصاً واضحاً. يحق للمستخدم طلب الوصول إلى بياناته أو تصحيحها أو حذفها مع مراعاة التزامات الاحتفاظ القانوني.</li>
+              <li><strong>الأمان وعلامات التوثيق وإخلاء المسؤولية عن الملفات التنفيذية:</strong> نظراً لكون المنصة تطبيقاً ثابتاً (Static)، لا يتم فحص الملفات (مثل <code>.exe</code> أو السكربتات) تلقائياً عبر خادم مكافحة فيروسات. تُعيَّن علامات التوثيق من السيرفر فقط (ولا يمكن لمتصفح الرافع تزويرها): <strong>✓ زرقاء</strong> (موثّق بعد موافقة المالك)، <strong>? صفراء</strong> (قيد الفحص أو بانتظار الكريتور في البلاغات الخاصة)، <strong>! صفراء</strong> (تعذّر فحص الملف — يجب الفحص اليدوي الكامل قبل التشغيل)، <strong>! حمراء</strong> (فشل في الفحص أو الامتداد مزيّف أو غير موقّع رقمياً)، و<strong>بدون علامة</strong> (غير موثّق). افحص أي ملف يدوياً قبل تشغيله ولا تخزّن الوثائق الحساسة أو الأسرار المالية على المنصة.</li>
+              <li><strong>المراسلة وسياسات الحذف والإشراف:</strong> تخضع الملفات والرسائل لسياسة الحذف المحددة لكل عنصر (الملفات: PIN / المالك / المالك أو PIN / عام؛ الرسائل: PIN لأصحاب الإرسال / المالك / المالك أو PIN / أصحاب الإرسال). يجوز للمشرفين المخوّلين وحساب <strong>الصانع</strong> إزالة الملفات أو الرسائل أو الحسابات المخالفة للقانون أو الشروط لحماية المستخدمين والامتثال للطلبات القانونية الصحيحة، ويقتصر أي وصول إداري لحسابات غير الصانع على أغراض الدعم والأمان والإشراف المشروع فقط.</li>
+              <li><strong>الإبلاغ والتعاون مع الجهات المختصة:</strong> يمكن للمستخدمين الإبلاغ عن المخالفات عبر أداة الإبلاغات وطلب مراجعة إجراءات الإشراف عند الاقتضاء. تلتزم المنصة بتنفيذ الأوامر القانونية الصحيحة الصادرة عن الجهات القضائية أو التنظيمية المختصة وفق القانون المعمول به.</li>
+              <li><strong>توزيع المسؤولية وإخلاء المسؤولية:</strong> يحاول صاحب الموقع ويبذل جهداً معقولاً فقط للحفاظ على سلامة المنصة وإزالة المخالفات المُبلَّغ عنها، <strong>ولا يضمن ذلك بنسبة 100%</strong>. وتقع المسؤولية الكاملة والوحيدة عن أي محتوى غير قانوني أو فيروس أو برمجية ضارة أو ملف محمي بحقوق نشر على عاتق <strong>الرافع (ناشر الملف)</strong>، <strong>بما في ذلك إذا تأخرت ردة الفعل أو الإزالة بعد الإبلاغ عنه</strong>، <strong>إلا إذا</strong> كتب الرافع صراحةً في وصف الملف أو شروطه المرفقة أن المسؤول الوحيد هو <strong>المستخدم (المحمِّل)</strong>. يجب التحقق يدوياً من أي ملف لا يحمل شهادة رقمية للتأكد من خلوه من الفيروسات قبل تشغيله، والتحقق دائماً من عدم كونه محمياً بحقوق الطباعة والنشر. وإلى أقصى حد يسمح به القانون المعمول به، <strong>لا يتحمل صاحب الموقع مطلقاً أي مسؤولية</strong> عن أي ضرر غير مقصود يسببه الرافع أو الملف المحمَّل. ولا تستبعد هذه الشروط أي مسؤولية لا يجوز استبعادها قانوناً بموجب القوانين الإلزامية.</li>
+              <li><strong>القانون الواجب التطبيق وقابلية الفصل والتحديثات:</strong> تخضع هذه الشروط للقوانين الإلزامية في بلدك؛ وإذا تبيّن بطلان أي بند، تبقى بقية البنود سارية. تُعلَن التحديثات الجوهرية مع تاريخ سريان محدث ويُطلب تجديد الموافقة حيثما يستوجب القانون ذلك.</li>
             </ol>
           `,
           uploadTermsHtml: `
-            <p style="margin-bottom:8px;"><strong>إقرار رفع ونشر الملفات (للمرة الأولى):</strong></p>
+            <p style="margin-bottom:8px;"><strong>إقرار الرفع والنشر المشروع:</strong></p>
             <ol style="padding-inline-start:18px;display:flex;flex-direction:column;gap:6px;">
-              <li>أقر بأنني أملك الحق النظامي لنشر ومشاركة هذا الملف.</li>
-              <li>أتعهد بخلو الملف من البرمجيات الخبيثة أو المحتوى المخالف.</li>
-              <li>أتحمل المسؤولية الكاملة عن الوصف وصلاحية الحذف وشروط الاستخدام المرفقة بالملف.</li>
+              <li>أقر بأنني تحققت يدوياً من أن الملف غير محمي بحقوق الطباعة والنشر دون إذن، وبأنني فحصته يدوياً ضد الفيروسات خصوصاً إذا لم يكن يحمل شهادة رقمية، وأتحمل وحدي كامل المسؤولية حتى لو تأخرت الإزالة بعد الإبلاغ.</li>
+              <li>أؤكد خلو الملف من البرمجيات الخبيثة أو التصيد أو البيانات المسروقة أو أي محتوى محظور بموجب القوانين المعمول بها.</li>
+              <li>أؤكد أن الوصف والبيانات المرفقة وأي شروط مخصصة صحيحة وغير مضللة.</li>
+              <li>أدرك أنني المسؤول الوحيد عن الملف الذي أرفعه (بما في ذلك إذا تأخرت الإزالة بعد الإبلاغ، إلا إذا كتبت صراحةً أن المسؤول الوحيد هو المستخدم)، وأن صاحب الموقع يحاول فقط ولا يضمن 100%، ولا يتحمل مطلقاً مسؤولية أي ضرر غير مقصود (بحدود ما يسمح به القانون).</li>
+              <li>أدرك أن علامات التوثيق يضعها السيرفر فقط: <strong>✓ زرقاء</strong> (موثّق)، <strong>? صفراء</strong> (قيد الفحص/المراجعة)، <strong>! صفراء</strong> (تعذّر الفحص — يلزم فحص يدوي)، <strong>! حمراء</strong> (فشل الفحص)، و<strong>بدون علامة</strong> (غير موثّق).</li>
             </ol>
           `
         }
@@ -3457,6 +3636,22 @@ create policy "vault files insert" on storage.objects
       PHRASE_MAP["(لم تُرسل بعد)"] = ["(not sent yet)", "(未送信)", "(尚未发送)", "(미전송)"];
       PHRASE_MAP["الحذف مسموح للمالك فقط."] = ["Only the owner can delete this.", "所有者のみ削除できます。", "仅所有者可删除。", "소유자만 삭제할 수 있습니다."];
       PHRASE_MAP["تأكيد حذف الملف"] = ["Confirm File Deletion", "ファイル削除の確認", "确认删除文件", "파일 삭제 확인"];
+      PHRASE_MAP["غير موقّع رقمياً • افحصه يدوياً"] = ["Unsigned • Scan manually", "電子署名なし • 手動スキャン", "无数字签名 • 请手动查杀", "전자서명 없음 • 수동 검사 필요"];
+      PHRASE_MAP["تحذير: امتداد الملف لا يطابق محتواه!"] = ["Warning: file extension does not match content!", "警告: 拡張子と内容が一致しません！", "警告：文件扩展名与内容不符！", "경고: 확장자와 실제 내용이 다릅니다!"];
+      PHRASE_MAP["يحتوي على جدول شهادة رقمية"] = ["Certificate table detected", "電子証明書テーブル検出", "检测到数字证书表", "전자 인증서 테이블 감지됨"];
+      PHRASE_MAP["مراجعة أمنية يدوية مطلوبة قبل التشغيل"] = ["Manual security & copyright review required", "実行前に手動で安全・著作権を確認", "运行前需手动核验安全与版权", "실행 전 수동 보안 및 저작권 확인 필요"];
+      PHRASE_MAP["موثّق"] = ["Verified", "認証済み", "已认证", "인증됨"];
+      PHRASE_MAP["فشل الفحص"] = ["Check Failed", "検査不合格", "检测未通过", "검사 실패"];
+      PHRASE_MAP["قيد مراجعة المالك"] = ["Pending owner review", "オーナー確認待ち", "等待所有者审核", "소유자 검토 대기 중"];
+      PHRASE_MAP["تم إرسال طلب توثيق الملف للمالك للمراجعة."] = ["Verification request sent to the owner for review.", "ファイルの認証リクエストをオーナーへ送信しました。", "已将文件认证请求发送给所有者审核。", "파일 인증 요청이 소유자에게 전송되었습니다."];
+      PHRASE_MAP["فشل الملف في الفحص وتم وضع علامة حمراء (!)."] = ["File failed security check and was marked with (!).", "検査に不合格のため警告マーク(!)を付与しました。", "文件未通过安全检测，已标记红色 (!)。", "보안 검사 실패로 빨간 경고 표시(!)가 부여되었습니다."];
+      PHRASE_MAP["تم توثيق الملف (✓) بعد موافقة المالك."] = ["File verified (✓) after owner approval.", "オーナー承認によりファイルを認証(✓)しました。", "经所有者批准，文件已认证 (✓)。", "소유자 승인 후 파일이 인증(✓)되었습니다."];
+      PHRASE_MAP["تم رفض توثيق الملف — لم تُضف علامة التوثيق."] = ["Verification rejected — no verified badge added.", "認証は却下され、認証マークは付与されませんでした。", "已拒绝认证 — 未添加认证标志。", "인증이 거부되어 인증 표시가 추가되지 않았습니다."];
+      PHRASE_MAP["طلب توثيق ملف اجتاز الفحص"] = ["File verification request (passed checks)", "検査合格ファイルの認証リクエスト", "通过检测的文件认证请求", "검사 통과 파일 인증 요청"];
+      PHRASE_MAP["قيد الفحص والمراجعة"] = ["Pending scan & review", "検査・確認中", "检测与审核中", "검사 및 검토 중"];
+      PHRASE_MAP["تعذر الفحص"] = ["Unable to scan", "検査不可", "无法检测", "검사 불가"];
+      PHRASE_MAP["خطر"] = ["Danger", "危険", "危险", "위험"];
+      PHRASE_MAP["تعذر فحص الملف على السيرفر — وُضعت علامة تعجب صفراء (!)."] = ["Unable to scan file — marked with yellow (!).", "ファイルを検査できませんでした — 黄色の(!)を付与しました。", "无法检测文件 — 已标记黄色 (!)。", "파일을 검사할 수 없어 노란색 (!) 표시가 부여되었습니다."];
 
       const LANG_IDX = { en: 0, ja: 1, zh: 2, ko: 3 };
 
@@ -3812,6 +4007,7 @@ create policy "vault files insert" on storage.objects
       const STORAGE_SESSIONS_LIST_KEY = "vault_sessions_list_v1";
       const STORAGE_TERMS_USERS_KEY = "vault_terms_accepted_users_v1";
       const STORAGE_UPLOAD_TERMS_KEY = "vault_upload_terms_accepted_v1";
+      const STORAGE_ACTION_TERMS_KEY = "vault_action_terms_v1";
       const DB_NAME = "FormatFilesVaultDB_v2";
       const DB_STORE = "files";
       const DB_META_STORE = "meta";
@@ -5243,7 +5439,12 @@ create policy "vault files insert" on storage.objects
           createdAt: r.created_at || new Date().toISOString(),
           storagePath: r.storage_path || "",
           dataUrl: r.file_url || "",
-          coverUrl: r.cover_url || ""
+          coverUrl: r.cover_url || "",
+          verifyStatus: r.verify_status || "none",
+          verifyNote: r.verify_note || "",
+          verifiedBy: r.verified_by || "",
+          verifiedAt: r.verified_at || "",
+          securityMeta: r.security_meta || null
         }));
       }
 
@@ -5310,7 +5511,8 @@ create policy "vault files insert" on storage.objects
           created_at: item.createdAt,
           storage_path: storagePath,
           file_url: fileUrl,
-          cover_url: coverUrl
+          cover_url: coverUrl,
+          security_meta: item.securityMeta || null
         };
 
         const dbRes = await fetch(`${base}/rest/v1/${encodeURIComponent(state.sbConfig.table)}`, {
@@ -5389,13 +5591,215 @@ create policy "vault files insert" on storage.objects
       --------------------------------------------------------------- */
       let termsPendingCallback = null;
       let termsPendingMandatory = true;
+      const termsVerifyState = {
+        startAt: 0,
+        requiredSec: 30,
+        totalWords: 0,
+        clickedWords: 0,
+        scrolledBottom: false,
+        timerId: null
+      };
+
+      function getTermsVerifyStrings(langCode = state.lang) {
+        const dict = {
+          ar: {
+            title: "طريقة التحقق من قراءة كل الكلام في شروط الاستخدام (4 شروط):",
+            timer: "مرور 30 ثانية على الأقل",
+            words: (c, t) => `الضغط على جميع الكلمات الزرقاء (${c}/${t})`,
+            scroll: "النزول إلى أسفل صندوق شروط الاستخدام",
+            checkbox: "الإقرار بقراءة كل شيء عبر مربع الموافقة أدناه"
+          },
+          en: {
+            title: "Read Verification — 4 Required Checks:",
+            timer: "Wait at least 30 seconds",
+            words: (c, t) => `Click all blue words (${c}/${t})`,
+            scroll: "Scroll to the bottom of the Terms box",
+            checkbox: "Confirm you read everything via the checkbox below"
+          },
+          ja: {
+            title: "利用規約の読了確認（4つの条件）:",
+            timer: "30秒以上経過すること",
+            words: (c, t) => `青色の単語をすべてクリック (${c}/${t})`,
+            scroll: "利用規約ボックスの一番下までスクロール",
+            checkbox: "下の同意チェックボックスにチェックを入れる"
+          },
+          zh: {
+            title: "阅读确认 — 须完成以下 4 项验证：",
+            timer: "至少停留阅读 30 秒",
+            words: (c, t) => `点击所有蓝色词语 (${c}/${t})`,
+            scroll: "滚动至使用条款文本框最底部",
+            checkbox: "勾选下方确认框表示已阅读全部内容"
+          },
+          ko: {
+            title: "이용약관 열람 확인 (4가지 조건):",
+            timer: "최소 30초 이상 경과",
+            words: (c, t) => `파란색 단어를 모두 클릭 (${c}/${t})`,
+            scroll: "이용약관 텍스트 박스 맨 아래까지 스크롤",
+            checkbox: "아래 동의 체크박스 선택"
+          }
+        };
+        return dict[langCode] || dict.en;
+      }
+
+      function stopTermsTimer() {
+        if (termsVerifyState.timerId) {
+          clearInterval(termsVerifyState.timerId);
+          termsVerifyState.timerId = null;
+        }
+      }
+
+      function isTermsAllVerified() {
+        const elapsedMs = Date.now() - termsVerifyState.startAt;
+        const timerOk = elapsedMs >= termsVerifyState.requiredSec * 1000;
+        const wordsOk = termsVerifyState.clickedWords >= termsVerifyState.totalWords;
+        const scrollOk = termsVerifyState.scrolledBottom;
+        const chkOk = Boolean(document.getElementById("termsAgreeCheck")?.checked);
+        return { timerOk, wordsOk, scrollOk, chkOk, allOk: timerOk && wordsOk && scrollOk && chkOk, remainingSec: Math.max(0, Math.ceil((termsVerifyState.requiredSec * 1000 - elapsedMs) / 1000)) };
+      }
+
+      function updateTermsVerifyUI() {
+        const v = isTermsAllVerified();
+        const s = getTermsVerifyStrings(state.lang);
+        const setRow = (id, done, text) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.classList.toggle("done", done);
+          const badge = el.querySelector(".terms-verify-badge");
+          const lbl = el.querySelector(".terms-verify-label");
+          if (badge) badge.textContent = done ? "✓" : "";
+          if (lbl) lbl.textContent = text;
+        };
+        setRow("termsCheckTimer", v.timerOk, v.timerOk ? s.timer : `${s.timer} (${v.remainingSec}s)`);
+        setRow("termsCheckWords", v.wordsOk, s.words(termsVerifyState.clickedWords, termsVerifyState.totalWords));
+        setRow("termsCheckScroll", v.scrollOk, s.scroll);
+        setRow("termsCheckBox", v.chkOk, s.checkbox);
+        const acceptBtn = document.getElementById("termsAcceptBtn");
+        if (acceptBtn) acceptBtn.disabled = !v.allOk;
+        if (v.timerOk && termsVerifyState.timerId) stopTermsTimer();
+      }
+
+      function checkTermsScrollBottom() {
+        const body = document.getElementById("termsModalBody");
+        if (!body) return;
+        if (body.scrollHeight <= body.clientHeight + 4 || body.scrollTop + body.clientHeight >= body.scrollHeight - 6) {
+          termsVerifyState.scrolledBottom = true;
+        }
+        updateTermsVerifyUI();
+      }
+
+      function highlightRandomTermsWords(bodyEl, count = 5) {
+        const candidates = [];
+        const skipTags = new Set(["SCRIPT", "STYLE", "CODE", "BUTTON", "INPUT"]);
+        const isCJK = state.lang === "ja" || state.lang === "zh";
+        const walker = document.createTreeWalker(bodyEl, NodeFilter.SHOW_TEXT);
+        let node;
+        while ((node = walker.nextNode())) {
+          const parent = node.parentElement;
+          if (!parent || skipTags.has(parent.tagName)) continue;
+          const val = node.nodeValue || "";
+          if (!val.trim()) continue;
+          if (isCJK) {
+            const re = /[぀-ヿ㐀-鿿가-힯]{2,4}/g;
+            let m;
+            while ((m = re.exec(val)) !== null) {
+              candidates.push({ node, start: m.index, end: m.index + m[0].length, word: m[0] });
+            }
+          } else {
+            const re = /[؀-ۿa-zA-Z가-힯]{3,}/g;
+            let m;
+            while ((m = re.exec(val)) !== null) {
+              candidates.push({ node, start: m.index, end: m.index + m[0].length, word: m[0] });
+            }
+          }
+        }
+        // Shuffle candidates randomly for each user/open
+        for (let i = candidates.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = candidates[i];
+          candidates[i] = candidates[j];
+          candidates[j] = tmp;
+        }
+        const selected = [];
+        const usedNormalized = new Set();
+        const usedRanges = new Map();
+        const overlaps = (item) => {
+          const arr = usedRanges.get(item.node) || [];
+          return arr.some((r) => !(item.end <= r.start || item.start >= r.end));
+        };
+        // First pass: strictly unique words (never more than 1 highlight on the same word)
+        for (const item of candidates) {
+          if (selected.length >= count) break;
+          const norm = item.word.toLowerCase();
+          if (usedNormalized.has(norm) || overlaps(item)) continue;
+          usedNormalized.add(norm);
+          if (!usedRanges.has(item.node)) usedRanges.set(item.node, []);
+          usedRanges.get(item.node).push({ start: item.start, end: item.end });
+          selected.push(item);
+        }
+        // Fallback if text is unusually short with < 5 unique words
+        if (selected.length < count) {
+          for (const item of candidates) {
+            if (selected.length >= count) break;
+            if (overlaps(item)) continue;
+            if (!usedRanges.has(item.node)) usedRanges.set(item.node, []);
+            usedRanges.get(item.node).push({ start: item.start, end: item.end });
+            selected.push(item);
+          }
+        }
+        // Apply highlights grouped by text node in reverse offset order
+        const byNode = new Map();
+        for (const item of selected) {
+          if (!byNode.has(item.node)) byNode.set(item.node, []);
+          byNode.get(item.node).push(item);
+        }
+        byNode.forEach((items, textNode) => {
+          items.sort((a, b) => b.start - a.start);
+          let curNode = textNode;
+          for (const it of items) {
+            const after = curNode.splitText(it.end);
+            const wordNode = curNode.splitText(it.start);
+            const span = document.createElement("span");
+            span.className = "terms-blue-word";
+            span.setAttribute("role", "button");
+            span.setAttribute("tabindex", "0");
+            span.setAttribute("data-no-i18n", "1");
+            span.textContent = wordNode.nodeValue;
+            wordNode.parentNode.replaceChild(span, wordNode);
+            void after;
+          }
+        });
+        return selected.length;
+      }
 
       function openTermsModal({ title, htmlBody, agreeText, mandatory = true, onAccept }) {
+        stopTermsTimer();
         termsPendingCallback = onAccept || null;
         termsPendingMandatory = mandatory;
 
         document.getElementById("termsModalTitle").textContent = title;
-        document.getElementById("termsModalBody").innerHTML = htmlBody;
+        const bodyEl = document.getElementById("termsModalBody");
+        bodyEl.innerHTML = htmlBody;
+        bodyEl.scrollTop = 0;
+
+        // Pick 5 unique random blue words inside terms text (before appending verification box)
+        const totalBlue = highlightRandomTermsWords(bodyEl, 5);
+
+        // Append 4-condition read verification box at the end of terms text
+        const s = getTermsVerifyStrings(state.lang);
+        const verifyBox = document.createElement("div");
+        verifyBox.className = "terms-verify-box";
+        verifyBox.setAttribute("data-no-i18n", "1");
+        verifyBox.innerHTML = `
+          <div class="terms-verify-box-title">${escapeHtml(s.title)}</div>
+          <ul class="terms-verify-list">
+            <li class="terms-verify-item" id="termsCheckTimer"><span class="terms-verify-badge"></span><span class="terms-verify-label"></span></li>
+            <li class="terms-verify-item" id="termsCheckWords"><span class="terms-verify-badge"></span><span class="terms-verify-label"></span></li>
+            <li class="terms-verify-item" id="termsCheckScroll"><span class="terms-verify-badge"></span><span class="terms-verify-label"></span></li>
+            <li class="terms-verify-item" id="termsCheckBox"><span class="terms-verify-badge"></span><span class="terms-verify-label"></span></li>
+          </ul>
+        `;
+        bodyEl.appendChild(verifyBox);
+
         document.getElementById("termsAgreeLabel").textContent = trPhrase(agreeText || "أقر بقراءة الشروط والموافقة عليها", state.lang);
         const chk = document.getElementById("termsAgreeCheck");
         const acceptBtn = document.getElementById("termsAcceptBtn");
@@ -5407,7 +5811,16 @@ create policy "vault files insert" on storage.objects
         closeBtn.style.display = mandatory ? "none" : "inline-flex";
         declineBtn.style.display = mandatory ? "none" : "inline-flex";
 
+        termsVerifyState.startAt = Date.now();
+        termsVerifyState.requiredSec = 30;
+        termsVerifyState.totalWords = totalBlue;
+        termsVerifyState.clickedWords = 0;
+        termsVerifyState.scrolledBottom = false;
+
         openModal("termsModal");
+        updateTermsVerifyUI();
+        termsVerifyState.timerId = setInterval(updateTermsVerifyUI, 250);
+        requestAnimationFrame(() => checkTermsScrollBottom());
       }
 
       function getSiteTermsHtml() {
@@ -5477,6 +5890,378 @@ create policy "vault files insert" on storage.objects
         });
       }
 
+
+      const ACTION_TERMS_DEFS = {
+        download: {
+          ar: {
+            title: "شروط تحميل الملفات (لأول مرة)",
+            agree: "أقر بقراءة شروط التحميل والموافقة عليها",
+            items: [
+              "أدرك أن الموقع تطبيق ثابت ولا يفحص الملفات عبر خادم مكافحة فيروسات تلقائي، لذا أنصح بفحص الملف قبل فتحه أو تشغيله.",
+              "أتعهد باستخدام الملفات المحمّلة لأغراض مشروعة فقط واحترام حقوق الملكية الفكرية لأصحابها.",
+              "أدرك أن المسؤول الوحيد عن الملف هو الرافع ما لم يكتب صراحةً في وصف الملف أو شروطه أن المسؤول الوحيد هو المستخدم.",
+              "أدرك أن صاحب الموقع يبذل جهداً معقولاً دون ضمان 100%، ولا يتحمل مسؤولية أي ضرر غير مقصود (بحدود ما يسمح به القانون).",
+              "دلالة علامات التوثيق من السيرفر: ✓ زرقاء (موثّق)، ? صفراء (قيد الفحص/مراجعة الكريتور)، ! صفراء (تعذّر الفحص — افحصه يدوياً)، ! حمراء (فشل الفحص)، وبدون علامة (غير موثّق)."
+            ]
+          },
+          en: {
+            title: "File Download Terms (First Time)",
+            agree: "I have read and accept the download terms",
+            items: [
+              "I understand this is a static app and does not automatically run server-side antivirus scans; I should scan files independently before opening or running them.",
+              "I agree to use downloaded files lawfully and respect intellectual property rights.",
+              "I understand the uploader is solely responsible for the file unless they explicitly state in its description or terms that the downloading user is solely responsible.",
+              "I understand the site owner makes reasonable efforts (not a 100% guarantee) and bears no liability for unintended damage to the maximum extent permitted by law.",
+              "Server badge meanings: Blue ✓ (verified), Yellow ? (pending scan/review), Yellow ! (unable to scan — manual check required), Red ! (failed check), and no badge (unverified)."
+            ]
+          },
+          ja: {
+            title: "ファイルダウンロード規約（初回）",
+            agree: "ダウンロード規約を読み、同意します",
+            items: [
+              "本サイトは静的アプリであり自動ウイルス検査は行われないため、実行前に各自で安全確認を行うことを理解します。",
+              "ダウンロードしたファイルを適法に利用し、知的財産権を尊重することに同意します。",
+              "説明や個別規約で利用者が単独責任を負うと明記されている場合を除き、ファイルの単独責任は投稿者にあることを理解します。",
+              "運営者は合理的な努力のみを行い100%を保証せず、意図しない損害について法令の許容範囲内で責任を負わないことを理解します。",
+              "サーバー認証バッジ: 青 ✓（認証済み）、黄 ?（検査・確認待ち）、黄 !（検査不可・手動確認必須）、赤 !（検査不合格）、バッジなし（未認証）。"
+            ]
+          },
+          zh: {
+            title: "文件下载条款（首次）",
+            agree: "我已阅读并同意文件下载条款",
+            items: [
+              "本人理解本站为静态应用，不提供服务器端自动查杀，打开或运行文件前应自行检测安全。",
+              "本人承诺仅以合法方式使用下载的文件，并尊重他人的知识产权。",
+              "本人理解文件责任由上传者独自承担，除非上传者在说明或附加条款中明确声明由下载使用者独自承担。",
+              "本人理解站长仅尽合理努力（不作 100% 保证），在法律允许的最大范围内不对任何非故意损害承担责任。",
+              "服务器认证徽章含义：蓝 ✓（已认证）、黄 ?（检测/审核中）、黄 !（无法检测——须手动查杀）、红 !（检测未通过）、无徽章（未认证）。"
+            ]
+          },
+          ko: {
+            title: "파일 다운로드 약관 (최초)",
+            agree: "다운로드 약관을 읽고 동의합니다",
+            items: [
+              "정적 앱 특성상 자동 서버 바이러스 검사가 제공되지 않으므로 실행 전 직접 안전을 확인해야 함을 이해합니다.",
+              "다운로드한 파일을 적법하게 사용하고 지식재산권을 존중할 것에 동의합니다.",
+              "설명 또는 개별 약관에 사용자 단독 책임이라고 명시된 경우를 제외하고 파일의 단독 책임은 업로더에게 있음을 이해합니다.",
+              "운영자는 합리적인 노력만 하며 100%를 보장하지 않고, 법령이 허용하는 범위 내에서 의도치 않은 피해에 책임을 지지 않음을 이해합니다.",
+              "서버 인증 배지 의미: 파란 ✓(인증됨), 노란 ?(검사/검토 대기), 노란 !(검사 불가 — 수동 확인 필수), 빨간 !(검사 실패), 배지 없음(미인증)."
+            ]
+          }
+        },
+        send_message: {
+          ar: {
+            title: "شروط إرسال الرسائل في الدردشة (لأول مرة)",
+            agree: "أقر بقراءة شروط المراسلة والموافقة عليها",
+            items: [
+              "أتعهد باحترام الآخرين وعدم إرسال رسائل مسيئة أو تهديدات أو إزعاج أو محتوى مخالف للقانون أو روابط ضارة.",
+              "أتحمل المسؤولية الكاملة عن محتوى الرسائل التي أرسلها في القنوات العامة أو الخاصة.",
+              "أدرك أنني أحدد سياسة حذف رسالتي (PIN لأصحاب الإرسال، المالك، المالك أو PIN، أو أصحاب الإرسال)، وأن الإدارة قد تزيل الرسائل المخالفة.",
+              "أمتنع عن مشاركة كلمات المرور أو المعلومات الشخصية الحساسة أو الوثائق الرسمية داخل الدردشة."
+            ]
+          },
+          en: {
+            title: "Messaging & Chat Terms (First Time)",
+            agree: "I have read and accept the messaging terms",
+            items: [
+              "I agree to treat others respectfully and not send abusive, threatening, spamming, unlawful, or malicious links/messages.",
+              "I take sole responsibility for the content of messages I send in public or private chats.",
+              "I understand I choose the delete policy for each message (PIN for senders, Owner, Owner/PIN, or Send-permission holders), and moderators may remove violating messages.",
+              "I will not share passwords, sensitive personal data, or government IDs inside chat messages."
+            ]
+          },
+          ja: {
+            title: "メッセージ送信規約（初回）",
+            agree: "メッセージ送信規約を読み、同意します",
+            items: [
+              "他者を尊重し、誹謗中傷・脅迫・スパム・違法内容・悪意あるリンクを送信しないことに同意します。",
+              "全体および個別チャットで送信する内容について単独で責任を負います。",
+              "各メッセージの削除権限（送信権限者PIN・所有者・所有者またはPIN・送信権限者）を設定でき、違反メッセージは削除され得ることを理解します。",
+              "パスワードや機密性の高い個人情報をチャットに書き込まないことに同意します。"
+            ]
+          },
+          zh: {
+            title: "发送消息条款（首次）",
+            agree: "我已阅读并同意聊天消息条款",
+            items: [
+              "本人承诺尊重他人，不发送辱骂、威胁、垃圾信息、违法内容或恶意链接。",
+              "本人对在公开或私信中发送的消息内容独自承担责任。",
+              "本人理解每条消息可设置删除权限（有发送权限者PIN、所有者、所有者或PIN、有发送权限者），违规消息可能被管理员移除。",
+              "本人不在聊天中发送密码、敏感个人数据或证件信息。"
+            ]
+          },
+          ko: {
+            title: "메시지 전송 약관 (최초)",
+            agree: "메시지 이용 약관을 읽고 동의합니다",
+            items: [
+              "타인을 존중하며 욕설, 위협, 스팸, 불법 내용 또는 악성 링크를 보내지 않을 것에 동의합니다.",
+              "전체 및 개인 채팅에 전송하는 메시지 내용에 대해 단독으로 책임을 집니다.",
+              "메시지별 삭제 정책(전송 권한자 PIN, 소유자, 소유자/PIN, 전송 권한자)을 설정하며 위반 메시지는 삭제될 수 있음을 이해합니다.",
+              "비밀번호나 민감한 개인정보를 채팅에 공유하지 않을 것에 동의합니다."
+            ]
+          }
+        },
+        delete_message: {
+          ar: {
+            title: "شروط حذف الرسائل (لأول مرة)",
+            agree: "أقر بقراءة شروط حذف الرسائل والموافقة عليها",
+            items: [
+              "أؤكد أنني أملك الصلاحية النظامية لحذف هذه الرسالة وفق سياسة الحذف المحددة لها أو صلاحية الإشراف المخوّلة لي.",
+              "أدرك أن حذف الرسالة يُخفيها من المحادثة وقد يتعذر استرجاعها لاحقاً.",
+              "أتعهد بعدم إساءة استخدام صلاحية حذف الرسائل لإخفاء مخالفات أو الإضرار بسير المحادثات المشروعة."
+            ]
+          },
+          en: {
+            title: "Message Deletion Terms (First Time)",
+            agree: "I have read and accept the message deletion terms",
+            items: [
+              "I confirm I am authorized to delete this message under its configured delete policy or my assigned moderation permission.",
+              "I understand deleting a message removes it from the thread and it may not be recoverable.",
+              "I agree not to misuse message deletion privileges to conceal violations or disrupt legitimate conversations."
+            ]
+          },
+          ja: {
+            title: "メッセージ削除規約（初回）",
+            agree: "メッセージ削除規約を読み、同意します",
+            items: [
+              "設定された削除権限または付与された管理権限に基づき、削除する正当な権利を有することを確認します。",
+              "削除したメッセージは会話から非表示となり、復元できない場合があることを理解します。",
+              "違反の隠蔽や正当な会話の妨害のために削除権限を悪用しないことに同意します。"
+            ]
+          },
+          zh: {
+            title: "删除消息条款（首次）",
+            agree: "我已阅读并同意删除消息条款",
+            items: [
+              "本人确认有权依据消息的删除策略或本人的管理权限删除该消息。",
+              "本人理解删除后消息将从对话中移除，且可能无法恢复。",
+              "本人承诺不滥用删除权限掩盖违规行为或破坏正常交流。"
+            ]
+          },
+          ko: {
+            title: "메시지 삭제 약관 (최초)",
+            agree: "메시지 삭제 약관을 읽고 동의합니다",
+            items: [
+              "설정된 삭제 정책 또는 부여된 관리 권한에 따라 삭제 권한이 있음을 확인합니다.",
+              "삭제된 메시지는 대화에서 사라지며 복구되지 않을 수 있음을 이해합니다.",
+              "위반 은폐나 정상적인 대화 방해를 위해 삭제 권한을 남용하지 않을 것에 동의합니다."
+            ]
+          }
+        },
+        delete_file: {
+          ar: {
+            title: "شروط حذف الملفات (لأول مرة)",
+            agree: "أقر بقراءة شروط حذف الملفات والموافقة عليها",
+            items: [
+              "أؤكد أنني أملك الحق في حذف هذا الملف وفق سياسة الحذف المحددة له أو صلاحيات الإشراف المخوّلة لي.",
+              "أدرك أن الحذف نهائي وقد يؤدي إلى فقدان الملف لدى جميع المستخدمين دون إمكانية استعادته.",
+              "أتحمل المسؤولية عن التحقق من الملف المستهدف قبل تأكيد الحذف لتجنب الحذف الخاطئ."
+            ]
+          },
+          en: {
+            title: "File Deletion Terms (First Time)",
+            agree: "I have read and accept the file deletion terms",
+            items: [
+              "I confirm I am authorized to delete this file under its delete policy or my moderation permission.",
+              "I understand deletion is permanent and may make the file unavailable to all users with no recovery option.",
+              "I accept responsibility for verifying the target file before confirming deletion."
+            ]
+          },
+          ja: {
+            title: "ファイル削除規約（初回）",
+            agree: "ファイル削除規約を読み、同意します",
+            items: [
+              "削除権限または管理権限に基づき、このファイルを削除する権利を有することを確認します。",
+              "削除は取り消しできず、全ユーザーがファイルを利用できなくなる可能性があることを理解します。",
+              "誤削除を防ぐため、削除前に対象ファイルを確認する責任を負います。"
+            ]
+          },
+          zh: {
+            title: "文件删除条款（首次）",
+            agree: "我已阅读并同意文件删除条款",
+            items: [
+              "本人确认有权依据文件删除策略或管理权限删除该文件。",
+              "本人理解删除为不可逆操作，可能使所有用户无法再访问该文件。",
+              "本人承担在确认删除前核对目标文件的责任，以避免误删。"
+            ]
+          },
+          ko: {
+            title: "파일 삭제 약관 (최초)",
+            agree: "파일 삭제 약관을 읽고 동의합니다",
+            items: [
+              "파일 삭제 정책 또는 관리 권한에 따라 삭제할 권한이 있음을 확인합니다.",
+              "삭제는 영구적이며 복구가 불가능할 수 있음을 이해합니다.",
+              "오삭제를 방지하기 위해 확인 전 대상 파일을 점검할 책임이 있음을 확인합니다."
+            ]
+          }
+        },
+        submit_report: {
+          ar: {
+            title: "شروط إرسال الإبلاغات (لأول مرة)",
+            agree: "أقر بقراءة شروط الإبلاغ والموافقة عليها",
+            items: [
+              "أتعهد بأن يكون البلاغ صادقاً وبحسن نية ومبنياً على مخالفة فعلية، مع الامتناع عن البلاغات الكيدية أو الكاذبة.",
+              "أدرك أن تقديم بلاغ لا يضمن اتخاذ إجراء معيّن بنسبة 100%، لكن الإدارة تبذل جهداً معقولاً لمراجعته.",
+              "أمتنع عن إدراج بيانات شخصية غير ضرورية أو معلومات سرية في نص البلاغ."
+            ]
+          },
+          en: {
+            title: "Reporting & Moderation Terms (First Time)",
+            agree: "I have read and accept the reporting terms",
+            items: [
+              "I agree to submit truthful, good-faith reports about genuine violations and avoid false or abusive reporting.",
+              "I understand submitting a report does not guarantee a 100% specific outcome, though moderators make reasonable efforts to review it.",
+              "I will not include unnecessary sensitive personal data or secrets in the report description."
+            ]
+          },
+          ja: {
+            title: "通報規約（初回）",
+            agree: "通報規約を読み、同意します",
+            items: [
+              "虚偽や悪意ある通報を避け、誠実かつ正確な情報に基づいて通報することに同意します。",
+              "通報によって100%特定の結果が保証されるものではないものの、運営者が合理的に確認することを理解します。",
+              "通報内容に不要な個人情報や機密情報を含めないことに同意します。"
+            ]
+          },
+          zh: {
+            title: "举报条款（首次）",
+            agree: "我已阅读并同意举报条款",
+            items: [
+              "本人承诺如实、善意举报实际违规行为，不进行虚假或恶意举报。",
+              "本人理解提交举报不保证 100% 产生特定结果，但管理员将尽合理努力审核。",
+              "本人不在举报内容中填写不必要的敏感个人信息或机密。"
+            ]
+          },
+          ko: {
+            title: "신고 이용 약관 (최초)",
+            agree: "신고 이용 약관을 읽고 동의합니다",
+            items: [
+              "허위나 악의적 신고를 하지 않고 실제 위반 사항에 대해 성실하게 신고할 것에 동의합니다.",
+              "신고가 특정 결과를 100% 보장하지는 않으나 운영자가 합리적인 범위 내에서 검토함을 이해합니다.",
+              "신고 내용에 불필요한 민감 개인정보나 기밀을 포함하지 않을 것에 동의합니다."
+            ]
+          }
+        },
+        update_avatar: {
+          ar: {
+            title: "شروط تغيير الصورة الشخصية (لأول مرة)",
+            agree: "أقر بقراءة شروط الصورة الشخصية والموافقة عليها",
+            items: [
+              "أؤكد أنني أملك الحق في استخدام الصورة المرفوعة وأنها لا تنتهك حقوق الملكية أو خصوصية الآخرين.",
+              "أتعهد بخلو الصورة من أي محتوى مخالف للقانون أو مسيء أو غير لائق أو منتحل لهوية جهات أو أشخاص.",
+              "أدرك أن الصورة قد تظهر للمستخدمين الآخرين في الموقع، ويمكن للإدارة إزالتها إذا خالفت الشروط."
+            ]
+          },
+          en: {
+            title: "Profile Picture Terms (First Time)",
+            agree: "I have read and accept the profile picture terms",
+            items: [
+              "I confirm I have the right to use this image and it does not infringe third-party rights or privacy.",
+              "I confirm the image contains no unlawful, offensive, explicit, or impersonating content.",
+              "I understand my avatar may be visible to other users and may be removed by moderators if it violates these Terms."
+            ]
+          },
+          ja: {
+            title: "プロフィール画像規約（初回）",
+            agree: "プロフィール画像規約を読み、同意します",
+            items: [
+              "この画像を使用する権利を有し、第三者の権利やプライバシーを侵害しないことを確認します。",
+              "違法・不適切・なりすましに当たる画像でないことを確認します。",
+              "画像は他のユーザーに表示される場合があり、規約違反時は削除される可能性があることを理解します。"
+            ]
+          },
+          zh: {
+            title: "更换头像条款（首次）",
+            agree: "我已阅读并同意头像条款",
+            items: [
+              "本人确认有权使用该图片，且不侵犯他人知识产权或隐私权。",
+              "本人确认图片不含违法、低俗、冒充他人或不当内容。",
+              "本人理解头像可能对其他用户可见，若违规可被管理员移除。"
+            ]
+          },
+          ko: {
+            title: "프로필 사진 약관 (최초)",
+            agree: "프로필 사진 약관을 읽고 동의합니다",
+            items: [
+              "해당 이미지를 사용할 권리가 있으며 제3자의 권리나 개인정보를 침해하지 않음을 확인합니다.",
+              "불법·불쾌감 유발·사칭 콘텐츠가 포함되지 않았음을 확인합니다.",
+              "이미지가 다른 사용자에게 표시될 수 있으며 위반 시 관리자가 삭제할 수 있음을 이해합니다."
+            ]
+          }
+        },
+        create_account: {
+          ar: {
+            title: "شروط إنشاء الحساب (لأول مرة)",
+            agree: "أقر بقراءة شروط إنشاء الحساب والموافقة عليها",
+            items: [
+              "أؤكد استيفاء السن القانوني المطلوب في بلدي لإنشاء حساب أو الحصول على موافقة ولي الأمر عند اللزوم.",
+              "أتحمل المسؤولية الكاملة عن الحفاظ على سرية كلمة المرور وعن جميع الأنشطة التي تتم عبر حسابي.",
+              "ألتزم بعدم انتحال هوية الآخرين أو اختيار اسم مستخدم مسيء أو مخالف للقانون."
+            ]
+          },
+          en: {
+            title: "Account Creation Terms (First Time)",
+            agree: "I have read and accept the account creation terms",
+            items: [
+              "I confirm I meet the minimum legal age in my jurisdiction to create an account (or have parent/guardian consent).",
+              "I am solely responsible for keeping my password confidential and for all activities performed under my account.",
+              "I agree not to impersonate others or choose an offensive or unlawful username."
+            ]
+          },
+          ja: {
+            title: "アカウント作成規約（初回）",
+            agree: "アカウント作成規約を読み、同意します",
+            items: [
+              "居住国の最低年齢要件を満たしていること（または保護者の同意があること）を確認します。",
+              "パスワードの管理およびアカウント上で行われるすべての活動について責任を負います。",
+              "なりすましや不適切・違法なユーザー名を使用しないことに同意します。"
+            ]
+          },
+          zh: {
+            title: "创建账号条款（首次）",
+            agree: "我已阅读并同意创建账号条款",
+            items: [
+              "本人确认已达到所在地区的最低法定年龄（或已获监护人同意）。",
+              "本人对保管密码及账号下发生的一切活动承担全部责任。",
+              "本人承诺不冒充他人，也不使用侮辱性或违法用户名。"
+            ]
+          },
+          ko: {
+            title: "계정 생성 약관 (최초)",
+            agree: "계정 생성 약관을 읽고 동의합니다",
+            items: [
+              "거주 국가의 법정 최소 연령 요건을 충족하거나 법정대리인의 동의를 받았음을 확인합니다.",
+              "비밀번호 보안 유지 및 계정에서 발생하는 모든 활동에 대해 책임을 집니다.",
+              "타인을 사칭하거나 불쾌감·위법성이 있는 사용자명을 사용하지 않을 것에 동의합니다."
+            ]
+          }
+        }
+      };
+
+      function ensureActionTermsAccepted(actionKey, onReady) {
+        const def = ACTION_TERMS_DEFS[actionKey];
+        if (!def) { onReady(); return; }
+        const userScope = state.currentUser ? `user:${state.currentUser.username}` : "guest";
+        const key = `${userScope}|${actionKey}`;
+        const map = safeLocalGet(STORAGE_ACTION_TERMS_KEY, {}) || {};
+        if (map[key]) { onReady(); return; }
+        const pack = def[state.lang] || def.en;
+        const htmlBody = `<ol style="padding-inline-start:18px;display:flex;flex-direction:column;gap:6px;margin:0;">${pack.items.map((it) => `<li>${escapeHtml(it)}</li>`).join("")}</ol>`;
+        openTermsModal({
+          title: pack.title,
+          htmlBody,
+          agreeText: pack.agree,
+          mandatory: false,
+          onAccept: () => {
+            const next = safeLocalGet(STORAGE_ACTION_TERMS_KEY, {}) || {};
+            next[key] = new Date().toISOString();
+            safeLocalSet(STORAGE_ACTION_TERMS_KEY, next);
+            idbMetaSet(STORAGE_ACTION_TERMS_KEY, next);
+            onReady();
+          }
+        });
+      }
+
       function triggerFileDownloadWithTerms(file) {
         if (!file) return;
         if (hasPenalty("noDownload")) {
@@ -5491,17 +6276,28 @@ create policy "vault files insert" on storage.objects
           a.click();
           a.remove();
         };
-        if (file.terms && file.terms.trim()) {
-          openTermsModal({
-            title: `شروط استخدام الملف: ${file.name}`,
-            htmlBody: `<p style="white-space:pre-wrap;margin:0;">${escapeHtml(file.terms.trim())}</p>`,
-            agreeText: "أوافق على شروط استخدام هذا الملف وأرغب بتحميله",
-            mandatory: false,
-            onAccept: doDownload
-          });
-        } else {
-          doDownload();
-        }
+        ensureActionTermsAccepted("download", () => {
+          if (file.terms && file.terms.trim()) {
+            openTermsModal({
+              title: `شروط استخدام الملف: ${file.name}`,
+              htmlBody: `<p style="white-space:pre-wrap;margin:0;">${escapeHtml(file.terms.trim())}</p>`,
+              agreeText: "أوافق على شروط استخدام هذا الملف وأرغب بتحميله",
+              mandatory: false,
+              onAccept: doDownload
+            });
+          } else if (file.securityMeta && (file.securityMeta.spoofedExt || file.securityMeta.needsManualVirusReview)) {
+            const warnHtml = `<p style="margin:0 0 8px;"><strong>${escapeHtml(trPhrase(file.securityMeta.spoofedExt ? "تحذير: امتداد الملف لا يطابق محتواه!" : "غير موقّع رقمياً • افحصه يدوياً", state.lang))}</strong></p><p style="margin:0;">${escapeHtml(trPhrase("مراجعة أمنية يدوية مطلوبة قبل التشغيل", state.lang))}</p>`;
+            openTermsModal({
+              title: file.name,
+              htmlBody: warnHtml,
+              agreeText: "أوافق على شروط استخدام هذا الملف وأرغب بتحميله",
+              mandatory: false,
+              onAccept: doDownload
+            });
+          } else {
+            doDownload();
+          }
+        });
       }
 
       /* ---------------------------------------------------------------
@@ -5581,6 +6377,10 @@ create policy "vault files insert" on storage.objects
         const idbSiteTerms = await idbMetaGet(STORAGE_TERMS_USERS_KEY, null);
         if (idbSiteTerms && !safeLocalGet(STORAGE_TERMS_USERS_KEY, null)) {
           safeLocalSet(STORAGE_TERMS_USERS_KEY, idbSiteTerms);
+        }
+        const idbActionTerms = await idbMetaGet(STORAGE_ACTION_TERMS_KEY, null);
+        if (idbActionTerms && !safeLocalGet(STORAGE_ACTION_TERMS_KEY, null)) {
+          safeLocalSet(STORAGE_ACTION_TERMS_KEY, idbActionTerms);
         }
         const idbUploadTerms = await idbMetaGet(STORAGE_UPLOAD_TERMS_KEY, null);
         if (idbUploadTerms && !safeLocalGet(STORAGE_UPLOAD_TERMS_KEY, null)) {
@@ -5772,7 +6572,10 @@ create policy "vault files insert" on storage.objects
               <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(file.name)}" loading="lazy" decoding="async" />
               <div class="cover-top-badges">
                 <span class="cover-ext-tag">.${escapeHtml(ext)}</span>
-                <span class="cover-sec-tag ${isRisky ? "risk" : "safe"}">${isRisky ? "تنفيذي" : "آمن"}</span>
+                <span class="cover-top-end">
+                  <span class="cover-sec-tag ${isRisky ? "risk" : "safe"}">${isRisky ? "تنفيذي" : "آمن"}</span>
+                  ${renderFileSecurityBadge(file)}
+                </span>
               </div>
               ${!isExe ? `
                 <button type="button" class="cover-upload-btn" data-action="upload-cover" data-id="${escapeHtml(file.id)}" title="رفع أو تغيير صورة هذا الملف">
@@ -6812,8 +7615,26 @@ create policy "vault files insert" on storage.objects
           r.resolvedBy = me;
           r.resolvedAt = new Date().toISOString();
           await saveReports(list);
-          renderReports();
-          showToast(action === "approve" ? "تمت الموافقة: تم الإصلاح." : "تم الرفض: لم يتم الإصلاح.", "ok");
+          if (r.reportKind === "verify_file" && r.targetFileId) {
+            const targetFile = state.files.find((f) => f.id === r.targetFileId);
+            const nextVerify = action === "approve" ? "verified" : "none";
+            if (targetFile) {
+              targetFile.verifyStatus = nextVerify;
+              if (state.storageBackend === "indexeddb") await idbPut(targetFile);
+              renderAll();
+            }
+            if (state.storageBackend === "supabase") {
+              const sqlCmd = `select public.owner_set_file_verification('${r.targetFileId}', '${nextVerify}', '${action === "approve" ? "Approved by owner" : "Rejected by owner"}', '${me}');`;
+              try { copyText(sqlCmd); } catch (_) {}
+              showToast(action === "approve" ? "تم نسخ أمر SQL للتوثيق (✓) — نفّذه في Supabase SQL Editor." : "تم رفض التوثيق — تم نسخ أمر SQL.", "ok");
+            } else {
+              showToast(action === "approve" ? "تم توثيق الملف (✓) بعد موافقة المالك." : "تم رفض توثيق الملف — لم تُضف علامة التوثيق.", "ok");
+            }
+            renderReports();
+          } else {
+            renderReports();
+            showToast(action === "approve" ? "تمت الموافقة: تم الإصلاح." : "تم الرفض: لم يتم الإصلاح.", "ok");
+          }
         } else if (action === "ask") {
           if (hasPenalty("noReplyReports")) {
             showToast("حسابك معاقَب: ممنوع الرد على الإبلاغات.", "err");
@@ -7033,6 +7854,7 @@ create policy "vault files insert" on storage.objects
         if (hasPenalty("noDeleteOwn") && !isCreatorUser() && !hasPerm("deleteAnyFile")) { showToast("حسابك معاقَب: ممنوع حذف الملفات.", "err"); return; }
         const file = state.files.find((f) => f.id === fileId);
         if (!file) return;
+        const _proceedDeleteFile = () => {
         const mode = file.deleteMode || "pin";
         const owner = isFileOwner(file);
 
@@ -7071,11 +7893,14 @@ create policy "vault files insert" on storage.objects
         document.getElementById("deleteModalText").textContent = state.lang === 'ar' ? `هل أنت متأكد من حذف الملف «${file.name}»؟${extraNote}` : `Delete "${file.name}"?`;
         translateDomTree(document.getElementById("deleteModal"), state.lang);
         openModal("deleteModal");
+        };
+        ensureActionTermsAccepted("delete_file", _proceedDeleteFile);
       }
 
       function requestDeleteMessage(msgId) {
         const msg = getMessages().find((m) => m.id === msgId && !m.deleted);
         if (!msg) return;
+        const _proceedDeleteMsg = () => {
         const caps = msgDeleteCapabilities(msg);
         if (!caps.canDelete) {
           if (!state.currentUser) {
@@ -7103,6 +7928,8 @@ create policy "vault files insert" on storage.objects
         document.getElementById("deleteModalText").textContent = `هل أنت متأكد من حذف الرسالة من @${msg.from}؟`;
         translateDomTree(document.getElementById("deleteModal"), state.lang);
         openModal("deleteModal");
+        };
+        ensureActionTermsAccepted("delete_message", _proceedDeleteMsg);
       }
 
       async function confirmDeleteMessage() {
@@ -7334,6 +8161,115 @@ create policy "vault files insert" on storage.objects
         translateDomTree(document.getElementById('view-upload'), state.lang);
       }
 
+
+      const RISKY_EXEC_EXTS = new Set(["exe", "msi", "bat", "cmd", "com", "scr", "ps1", "vbs", "vbe", "js", "jse", "wsf", "wsh", "hta", "pif", "reg", "dll", "sys", "ocx", "cpl", "efi", "jar", "apk", "dmg", "sh", "app", "elf", "bin"]);
+
+      async function inspectFileSecurity(file, ext) {
+        const meta = {
+          isRiskyExt: RISKY_EXEC_EXTS.has(ext),
+          isPE: false,
+          isELF: false,
+          spoofedExt: false,
+          hasCertTable: false,
+          needsManualVirusReview: false,
+          copyrightVerifiedByUploader: true,
+          scanError: false,
+          inspectedAt: new Date().toISOString()
+        };
+        try {
+          const headBuf = await file.slice(0, 4096).arrayBuffer();
+          const dv = new DataView(headBuf);
+          const u8 = new Uint8Array(headBuf);
+          if (u8.length >= 2 && u8[0] === 0x4D && u8[1] === 0x5A) {
+            meta.isPE = true;
+            if (!["exe", "dll", "scr", "sys", "msi", "ocx", "cpl", "efi"].includes(ext)) {
+              meta.spoofedExt = true;
+            }
+            if (u8.length >= 0x40) {
+              const peOffset = dv.getUint32(0x3C, true);
+              if (peOffset > 0 && peOffset + 0x18 < u8.length &&
+                  u8[peOffset] === 0x50 && u8[peOffset + 1] === 0x45 && u8[peOffset + 2] === 0 && u8[peOffset + 3] === 0) {
+                const optStart = peOffset + 24;
+                if (optStart + 2 <= u8.length) {
+                  const optMagic = dv.getUint16(optStart, true);
+                  const secDirOff = optMagic === 0x20B ? optStart + 144 : (optMagic === 0x10B ? optStart + 128 : -1);
+                  if (secDirOff > 0 && secDirOff + 8 <= u8.length) {
+                    const certAddr = dv.getUint32(secDirOff, true);
+                    const certSize = dv.getUint32(secDirOff + 4, true);
+                    if (certAddr > 0 && certSize > 0) {
+                      meta.hasCertTable = true;
+                    }
+                  }
+                }
+              }
+            }
+          } else if (u8.length >= 4 && u8[0] === 0x7F && u8[1] === 0x45 && u8[2] === 0x4C && u8[3] === 0x46) {
+            meta.isELF = true;
+            if (ext && !["elf", "bin", "so", "run", "appimage", "sh"].includes(ext)) {
+              meta.spoofedExt = true;
+            }
+          }
+        } catch (_) {
+          meta.scanError = true;
+        }
+        meta.needsManualVirusReview = !meta.scanError && (meta.isRiskyExt || meta.isPE || meta.isELF || meta.spoofedExt) && !meta.hasCertTable;
+        return meta;
+      }
+
+      function twitterSealSvg(fill, symbol, strokeColor = "#ffffff", sealRot = 0, symRot = 0) {
+        const sealPath = "M12.00 0.40L14.17 3.89L17.80 1.95L17.94 6.06L22.05 6.20L20.11 9.83L23.60 12.00L20.11 14.17L22.05 17.80L17.94 17.94L17.80 22.05L14.17 20.11L12.00 23.60L9.83 20.11L6.20 22.05L6.06 17.94L1.95 17.80L3.89 14.17L0.40 12.00L3.89 9.83L1.95 6.20L6.06 6.06L6.20 1.95L9.83 3.89Z";
+        const sealG = `<g transform="rotate(${sealRot} 12 12)"><path fill="${fill}" d="${sealPath}"/></g>`;
+        if (symbol === "check") {
+          return `<svg viewBox="0 0 24 24" aria-hidden="true">${sealG}<g transform="rotate(${symRot} 12 12)"><path fill="${strokeColor}" d="M10.54 16.2L6.8 12.46l1.41-1.42 2.26 2.26 4.8-5.23 1.47 1.36-6.2 6.77z"/></g></svg>`;
+        }
+        if (symbol === "bang") {
+          return `<svg viewBox="0 0 24 24" aria-hidden="true">${sealG}<g transform="rotate(${symRot} 12 12)"><rect x="11" y="6.8" width="2" height="6.8" rx="1" fill="${strokeColor}"/><circle cx="12" cy="16.4" r="1.25" fill="${strokeColor}"/></g></svg>`;
+        }
+        return `<svg viewBox="0 0 24 24" aria-hidden="true">${sealG}<g transform="rotate(${symRot} 12 12)"><text x="12" y="16.6" text-anchor="middle" font-size="12.5" font-weight="900" font-family="system-ui, -apple-system, sans-serif" fill="${strokeColor}">?</text></g></svg>`;
+      }
+
+      const badgeRotationCache = new Map();
+      let badgeNextSign = Math.random() < 0.5 ? -1 : 1;
+      function getBadgeRotations(fileId) {
+        const key = String(fileId || "default");
+        if (!badgeRotationCache.has(key)) {
+          const sign = Math.random() < 0.8 ? badgeNextSign : -badgeNextSign;
+          badgeNextSign = -sign;
+          const mag = Math.floor(Math.random() * 16);
+          badgeRotationCache.set(key, {
+            sym: sign * mag,
+            seal: Math.floor(Math.random() * 361) - 180
+          });
+        }
+        return badgeRotationCache.get(key);
+      }
+
+      function renderFileSecurityBadge(file) {
+        const vs = String(file?.verifyStatus || "").trim().toLowerCase();
+        const sm = file?.securityMeta;
+        const { sym, seal } = getBadgeRotations(file?.id);
+        if (vs === "verified") {
+          const tip = trPhrase("موثّق", state.lang);
+          return `<span class="tw-verify-badge" title="${escapeHtml(tip)}" aria-label="${escapeHtml(tip)}">${twitterSealSvg("#1D9BF0", "check", "#ffffff", seal, sym)}</span>`;
+        }
+        if (vs === "failed") {
+          const tip = sm?.spoofedExt
+            ? `${trPhrase("خطر", state.lang)} — ${trPhrase("تحذير: امتداد الملف لا يطابق محتواه!", state.lang)}`
+            : trPhrase("خطر", state.lang);
+          return `<span class="tw-verify-badge" title="${escapeHtml(tip)}" aria-label="${escapeHtml(tip)}">${twitterSealSvg("#EF4444", "bang", "#ffffff", seal, sym)}</span>`;
+        }
+        if (vs === "unscannable") {
+          const tip = trPhrase("تعذر الفحص", state.lang);
+          return `<span class="tw-verify-badge" title="${escapeHtml(tip)}" aria-label="${escapeHtml(tip)}">${twitterSealSvg("#FACC15", "bang", "#ffffff", seal, sym)}</span>`;
+        }
+        if (vs === "pending" || vs === "scanning") {
+          const tip = trPhrase("قيد الفحص والمراجعة", state.lang);
+          return `<span class="tw-verify-badge" title="${escapeHtml(tip)}" aria-label="${escapeHtml(tip)}">${twitterSealSvg("#EAB308", "question", "#ffffff", seal, sym)}</span>`;
+        }
+        // If no verification badge is set by the server, show nothing
+        return "";
+      }
+
       async function commitUpload() {
         const file = state.pendingUploadFile;
         if (!file) {
@@ -7391,6 +8327,15 @@ create policy "vault files insert" on storage.objects
             });
           }
 
+          const securityMeta = await inspectFileSecurity(file, ext);
+          const scanFailed = Boolean(securityMeta.scanError);
+          const passedAllSecurityChecks = !scanFailed && !securityMeta.spoofedExt && !securityMeta.needsManualVirusReview;
+          const initialVerifyStatus = scanFailed ? "unscannable" : (passedAllSecurityChecks ? "pending" : "failed");
+          if (scanFailed) {
+            showToast("تعذر فحص الملف على السيرفر — وُضعت علامة تعجب صفراء (!).", "warn");
+          } else if (!passedAllSecurityChecks) {
+            showToast("فشل الملف في الفحص وتم وضع علامة حمراء (!).", "err");
+          }
           const fileDeletePinHash = fileDeletePinRaw ? await hashSecret(fileDeletePinRaw) : "";
           let item = {
             id: uid(),
@@ -7408,7 +8353,9 @@ create policy "vault files insert" on storage.objects
             terms: (document.getElementById("fileTermsInput").value || "").trim(),
             createdAt: new Date().toISOString(),
             dataUrl: state.pendingUploadDataUrl,
-            coverUrl: state.pendingCoverDataUrl || "" // Empty => auto SITE_DEFAULT_IMAGE on render
+            coverUrl: state.pendingCoverDataUrl || "", // Empty => auto SITE_DEFAULT_IMAGE on render
+            securityMeta,
+            verifyStatus: initialVerifyStatus
           };
 
           if (state.storageBackend === "supabase") {
@@ -7422,6 +8369,28 @@ create policy "vault files insert" on storage.objects
           }
 
           state.files.unshift(item);
+          if (passedAllSecurityChecks) {
+            const repList = getReports();
+            repList.push({
+              id: "rep_verify_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+              reportKind: "verify_file",
+              targetType: "file",
+              targetUser: CREATOR_USERNAME,
+              targetFileId: item.id,
+              targetFileName: item.name,
+              reporterUsername: state.currentUser ? state.currentUser.username : "guest",
+              reporterDisplay: state.currentUser ? state.currentUser.displayName : "Guest",
+              subject: "طلب توثيق ملف اجتاز الفحص",
+              message: `${item.name} (.${item.ext}) — passed 100% checks. Owner SQL: select public.owner_set_file_verification('${item.id}', 'verified', 'Approved', 'owner');`,
+              status: "pending",
+              replies: [],
+              deletedFor: [],
+              deviceId: getDeviceId(),
+              createdAt: new Date().toISOString()
+            });
+            await saveReports(repList);
+            showToast("تم إرسال طلب توثيق الملف للمالك للمراجعة.", "ok");
+          }
           resetUploadForm();
           renderAll();
           showToast(`تم رفع «${item.name}» بنجاح (.${item.ext})!`, "ok");
@@ -7690,21 +8659,37 @@ create policy "vault files insert" on storage.objects
         });
 
         // Terms modal controls
-        document.getElementById("termsAgreeCheck").addEventListener("change", (e) => {
-          document.getElementById("termsAcceptBtn").disabled = !e.target.checked;
+        document.getElementById("termsModalBody").addEventListener("scroll", checkTermsScrollBottom);
+        document.getElementById("termsModalBody").addEventListener("click", (e) => {
+          const wordEl = e.target.closest(".terms-blue-word");
+          if (!wordEl) return;
+          wordEl.classList.remove("terms-blue-word");
+          wordEl.removeAttribute("role");
+          wordEl.removeAttribute("tabindex");
+          termsVerifyState.clickedWords += 1;
+          updateTermsVerifyUI();
         });
+        document.getElementById("termsModalBody").addEventListener("keydown", (e) => {
+          if (e.key !== "Enter" && e.key !== " ") return;
+          const wordEl = e.target.closest(".terms-blue-word");
+          if (!wordEl) return;
+          e.preventDefault();
+          wordEl.click();
+        });
+        document.getElementById("termsAgreeCheck").addEventListener("change", updateTermsVerifyUI);
         document.getElementById("termsAcceptBtn").addEventListener("click", () => {
-          if (!document.getElementById("termsAgreeCheck").checked) return;
+          if (!isTermsAllVerified().allOk) { updateTermsVerifyUI(); return; }
+          stopTermsTimer();
           closeModal("termsModal");
           const cb = termsPendingCallback;
           termsPendingCallback = null;
           if (typeof cb === "function") cb();
         });
         document.getElementById("termsCloseBtn").addEventListener("click", () => {
-          if (!termsPendingMandatory) closeModal("termsModal");
+          if (!termsPendingMandatory) { stopTermsTimer(); closeModal("termsModal"); }
         });
         document.getElementById("termsDeclineBtn").addEventListener("click", () => {
-          if (!termsPendingMandatory) closeModal("termsModal");
+          if (!termsPendingMandatory) { stopTermsTimer(); closeModal("termsModal"); }
         });
 
         // Card cover file input change
@@ -7880,12 +8865,14 @@ create policy "vault files insert" on storage.objects
           const file = e.target.files[0];
           e.target.value = "";
           if (!file || !canChangeAvatar()) return;
-          try {
-            await setAvatar(state.currentUser.username, await fileToAvatar(file));
-            showToast("تم تحديث صورتك.", "ok");
-          } catch (_) {
-            showToast("تعذر قراءة الصورة.", "err");
-          }
+          ensureActionTermsAccepted("update_avatar", async () => {
+            try {
+              await setAvatar(state.currentUser.username, await fileToAvatar(file));
+              showToast("تم تحديث صورتك.", "ok");
+            } catch (_) {
+              showToast("تعذر قراءة الصورة.", "err");
+            }
+          });
         });
         document.getElementById("avatarRemoveBtn")?.addEventListener("click", async () => {
           if (canChangeAvatar()) await setAvatar(state.currentUser.username, "");
@@ -7933,22 +8920,24 @@ create policy "vault files insert" on storage.objects
             if (!pinRaw) { showToast("يرجى إدخال رمز PIN للرسالة قبل الإرسال.", "warn"); return; }
             deletePinHash = await hashSecret(pinRaw);
           }
-          const list = getMessages();
-          list.push({
-            id: `msg_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-            from: state.currentUser.username,
-            to,
-            scope: isPublic ? "public" : "private",
-            text,
-            deleteMode,
-            deletePinHash,
-            at: new Date().toISOString(),
-            sent: false
+          ensureActionTermsAccepted("send_message", () => {
+            const list = getMessages();
+            list.push({
+              id: `msg_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+              from: state.currentUser.username,
+              to,
+              scope: isPublic ? "public" : "private",
+              text,
+              deleteMode,
+              deletePinHash,
+              at: new Date().toISOString(),
+              sent: false
+            });
+            if (!safeLocalSet(STORAGE_MESSAGES_KEY, list)) { showToast("تعذر حفظ الرسالة: مساحة المتصفح ممتلئة.", "err"); return; }
+            input.value = "";
+            renderMessages();
+            syncMessages();
           });
-          if (!safeLocalSet(STORAGE_MESSAGES_KEY, list)) { showToast("تعذر حفظ الرسالة: مساحة المتصفح ممتلئة.", "err"); return; }
-          input.value = "";
-          renderMessages();
-          syncMessages();
         });
         setInterval(() => { if (!document.hidden) syncMessages(); }, 5000);
         window.addEventListener("storage", (e) => { if (e.key === STORAGE_MESSAGES_KEY) renderMessages(); });
@@ -7981,27 +8970,29 @@ create policy "vault files insert" on storage.objects
           const subject = document.getElementById("reportSubjectInput").value.trim();
           const message = document.getElementById("reportMessageInput").value.trim();
           if (!subject || !message) return;
-          const list = getReports();
-          list.push({
-            id: "rep_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-            targetType: tType,
-            targetUser: tUser,
-            targetFileId: tFileId,
-            targetFileName: tFileName,
-            reporterUsername: state.currentUser ? state.currentUser.username : "guest",
-            reporterDisplay: state.currentUser ? state.currentUser.displayName : "Guest",
-            subject,
-            message,
-            status: "pending",
-            replies: [],
-            deletedFor: [],
-            deviceId: getDeviceId(),
-            createdAt: new Date().toISOString()
+          ensureActionTermsAccepted("submit_report", async () => {
+            const list = getReports();
+            list.push({
+              id: "rep_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+              targetType: tType,
+              targetUser: tUser,
+              targetFileId: tFileId,
+              targetFileName: tFileName,
+              reporterUsername: state.currentUser ? state.currentUser.username : "guest",
+              reporterDisplay: state.currentUser ? state.currentUser.displayName : "Guest",
+              subject,
+              message,
+              status: "pending",
+              replies: [],
+              deletedFor: [],
+              deviceId: getDeviceId(),
+              createdAt: new Date().toISOString()
+            });
+            const saved = await saveReports(list);
+            closeModal("reportModal");
+            renderReports();
+            if (saved) showToast("تم إرسال الإبلاغ بنجاح.", "ok");
           });
-          const saved = await saveReports(list);
-          closeModal("reportModal");
-          renderReports();
-          if (saved) showToast("تم إرسال الإبلاغ بنجاح.", "ok");
         });
         document.getElementById("reportAskForm")?.addEventListener("submit", async (e) => {
           e.preventDefault();
@@ -8092,7 +9083,8 @@ create policy "vault files insert" on storage.objects
             showToast("كلمتا المرور غير متطابقتين.", "err");
             return;
           }
-          const accounts = getAccounts();
+          ensureActionTermsAccepted("create_account", async () => {
+const accounts = getAccounts();
           if (accounts.some((a) => a.username === username)) {
             showToast("اسم المستخدم مستخدم بالفعل — اختر اسماً آخر.", "warn");
             return;
@@ -8108,6 +9100,7 @@ create policy "vault files insert" on storage.objects
           closeModal("authModal");
           showToast(`تم إنشاء حسابك (@${username}) وتسجيل الدخول!`, "ok");
           showSiteTermsIfNeeded();
+          });
         });
 
         // My Profile Edit Form (all logged-in users EXCEPT Creator)
@@ -8464,7 +9457,7 @@ create policy "vault files insert" on storage.objects
             }
 
             if (filesRes.status === "fulfilled" && Array.isArray(filesRes.value)) {
-              const filesSig = JSON.stringify(filesRes.value.map((f) => [f.id, f.name, f.ext, f.size, f.coverUrl, f.description, f.uploader]));
+              const filesSig = JSON.stringify(filesRes.value.map((f) => [f.id, f.name, f.ext, f.size, f.coverUrl, f.description, f.uploader, f.verifyStatus]));
               if (filesSig !== sbLastFilesSig) {
                 sbLastFilesSig = filesSig;
                 state.files = filesRes.value;
