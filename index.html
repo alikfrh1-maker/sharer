@@ -6893,8 +6893,16 @@ create policy "vault files insert" on storage.objects
       }
 
       function exitShareLinkSite() {
-        try { window.close(); } catch (_) {}
-        document.body.classList.add("share-link-black-bg");
+        state.shareLinkMode = false;
+        document.body.classList.remove("share-link-black-bg");
+        try {
+          if (location.hash || location.search) {
+            history.replaceState(null, "", location.pathname || "/");
+          }
+        } catch (_) {}
+        if (typeof switchView === "function") {
+          switchView("discover");
+        }
       }
 
       function handleIncomingShareLink() {
@@ -9462,22 +9470,16 @@ create policy "vault files insert" on storage.objects
         });
         document.getElementById("termsCloseBtn").addEventListener("click", () => {
           if (!termsPendingMandatory) {
-            if (state.shareLinkMode) {
-              try { window.close(); } catch (_) {}
-              document.body.classList.add("share-link-black-bg");
-            }
             stopTermsTimer();
             closeModal("termsModal");
+            if (state.shareLinkMode) exitShareLinkSite();
           }
         });
         document.getElementById("termsDeclineBtn").addEventListener("click", () => {
           if (!termsPendingMandatory) {
-            if (state.shareLinkMode) {
-              try { window.close(); } catch (_) {}
-              document.body.classList.add("share-link-black-bg");
-            }
             stopTermsTimer();
             closeModal("termsModal");
+            if (state.shareLinkMode) exitShareLinkSite();
           }
         });
 
