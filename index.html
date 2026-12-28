@@ -2627,6 +2627,28 @@ create policy "vault files insert" on storage.objects
     </div>
   </div>
 
+  <!-- Share File Modal -->
+  <div class="modal-backdrop" id="shareFileModal" role="dialog" aria-modal="true" aria-labelledby="shareFileModalTitle">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-head">
+        <div class="modal-title" id="shareFileModalTitle">مشاركة رابط الملف</div>
+        <button class="btn btn-sm btn-icon" data-close-modal="shareFileModal" aria-label="إغلاق"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div class="modal-body" id="shareFileModalBody" style="display:flex;flex-direction:column;gap:12px;">
+        <div style="font-size:0.8rem;color:var(--muted);" id="shareFileNameLabel"></div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input type="text" class="input" id="shareFileUrlInput" readonly style="flex:1;direction:ltr;font-family:var(--mono);font-size:0.78rem;" />
+          <button type="button" class="btn btn-primary btn-sm" id="shareCopyBtn">نسخ للحافظة</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;" id="shareTargetsGrid"></div>
+        <button type="button" class="btn btn-sm" id="shareNativeBtn" style="display:none;justify-content:center;">مشاركة عبر الجهاز / تطبيقات أخرى</button>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-sm" data-close-modal="shareFileModal">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
   <!-- User Profile Modal -->
   <div class="modal-backdrop" id="userProfileModal" role="dialog" aria-modal="true" aria-labelledby="userProfileTitle">
     <div class="modal">
@@ -6870,21 +6892,67 @@ create policy "vault files insert" on storage.objects
         return `https://alikfrh1-maker.github.io/sharer/${fileNum}-${code}-${utf8Dec}`;
       }
 
-      async function shareFileLink(file) {
+      function shareFileLink(file) {
         if (!file) return;
         const shareUrl = buildFileShareUrl(file);
-        try {
-          await copyText(shareUrl);
-        } catch (_) {}
-        if (navigator.share) {
-          try {
-            await navigator.share({ title: file.name || "sharer", url: shareUrl });
-            return;
-          } catch (err) {
-            if (err && err.name === "AbortError") return;
+        const encUrl = encodeURIComponent(shareUrl);
+        const fileTitle = file.name || "sharer";
+        const encText = encodeURIComponent(fileTitle);
+        const encFull = encodeURIComponent(`${fileTitle}\n${shareUrl}`);
+
+        const nameEl = document.getElementById("shareFileNameLabel");
+        const urlIn = document.getElementById("shareFileUrlInput");
+        const copyBtn = document.getElementById("shareCopyBtn");
+        const grid = document.getElementById("shareTargetsGrid");
+        const nativeBtn = document.getElementById("shareNativeBtn");
+
+        if (nameEl) nameEl.textContent = fileTitle;
+        if (urlIn) urlIn.value = shareUrl;
+
+        const targets = [
+          { name: "WhatsApp", href: `https://wa.me/?text=${encFull}` },
+          { name: "Telegram", href: `https://t.me/share/url?url=${encUrl}&text=${encText}` },
+          { name: "X / Twitter", href: `https://twitter.com/intent/tweet?url=${encUrl}&text=${encText}` },
+          { name: "Facebook", href: `https://www.facebook.com/sharer/sharer.php?u=${encUrl}` },
+          { name: "Email", href: `mailto:?subject=${encText}&body=${encFull}` }
+        ];
+
+        if (grid) {
+          grid.innerHTML = targets.map((t) =>
+            `<a class="btn btn-sm" href="${escapeHtml(t.href)}" target="_blank" rel="noopener noreferrer" style="justify-content:center;text-decoration:none;">${escapeHtml(t.name)}</a>`
+          ).join("");
+        }
+
+        if (copyBtn) {
+          copyBtn.onclick = async () => {
+            try {
+              await copyText(shareUrl);
+              showToast("تم نسخ رابط المشاركة إلى الحافظة.", "ok");
+            } catch (_) {
+              if (urlIn) { urlIn.select(); }
+              showToast("انسخ الرابط من الحقل أعلاه.", "warn");
+            }
+          };
+        }
+
+        if (nativeBtn) {
+          if (navigator.share) {
+            nativeBtn.style.display = "inline-flex";
+            nativeBtn.onclick = async () => {
+              try {
+                await navigator.share({ title: fileTitle, url: shareUrl });
+              } catch (err) {
+                if (err && err.name !== "AbortError") {
+                  showToast("تعذر فتح مشاركة الجهاز.", "warn");
+                }
+              }
+            };
+          } else {
+            nativeBtn.style.display = "none";
           }
         }
-        showToast(`تم نسخ رابط المشاركة: ${shareUrl}`, "ok");
+
+        openModal("shareFileModal");
       }
 
       function isShareLinkInUrl() {
