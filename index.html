@@ -6894,11 +6894,7 @@ create policy "vault files insert" on storage.objects
 
       function exitShareLinkSite() {
         try { window.close(); } catch (_) {}
-        setTimeout(() => {
-          document.body.classList.remove("share-link-black-bg");
-          document.body.style.cssText = "margin:0;background:#000;color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,sans-serif;text-align:center;";
-          document.body.innerHTML = '<div style="font-size:1.1rem;opacity:0.9;">تم إغلاق الصفحة</div>';
-        }, 120);
+        document.body.classList.add("share-link-black-bg");
       }
 
       function handleIncomingShareLink() {
@@ -9466,16 +9462,22 @@ create policy "vault files insert" on storage.objects
         });
         document.getElementById("termsCloseBtn").addEventListener("click", () => {
           if (!termsPendingMandatory) {
+            if (state.shareLinkMode) {
+              try { window.close(); } catch (_) {}
+              document.body.classList.add("share-link-black-bg");
+            }
             stopTermsTimer();
             closeModal("termsModal");
-            if (state.shareLinkMode) exitShareLinkSite();
           }
         });
         document.getElementById("termsDeclineBtn").addEventListener("click", () => {
           if (!termsPendingMandatory) {
+            if (state.shareLinkMode) {
+              try { window.close(); } catch (_) {}
+              document.body.classList.add("share-link-black-bg");
+            }
             stopTermsTimer();
             closeModal("termsModal");
-            if (state.shareLinkMode) exitShareLinkSite();
           }
         });
 
