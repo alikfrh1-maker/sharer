@@ -1443,7 +1443,15 @@
     .msg-form-row { display: flex; gap: 8px; }
     .terms-blue-word { color: #3b82f6 !important; font-weight: 700; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 2px; cursor: pointer; transition: color 0.15s ease; }
     .terms-blue-word:hover { color: #60a5fa !important; }
-    .terms-verify-box { margin-top: 14px; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: 10px; background: rgba(255,255,255,0.025); font-size: 0.78rem; color: var(--muted); line-height: 1.6; }
+    .terms-verify-trigger { display: inline; color: inherit; font-weight: inherit; font-size: inherit; text-decoration: none; cursor: pointer; background: transparent; border: none; padding: 0; margin: 0; }
+    .terms-verify-trigger-item { list-style: none; margin: 2px 0; padding: 0; color: inherit; font-size: inherit; line-height: inherit; }
+    .terms-dbl-word { color: inherit; font-weight: inherit; text-decoration: none; cursor: inherit; }
+    .terms-hold-word { color: #a78bfa !important; font-weight: 700; text-decoration: underline; text-decoration-style: double; text-underline-offset: 2px; cursor: pointer; user-select: none; touch-action: none; }
+    .terms-inline-code { color: inherit; font-weight: inherit; letter-spacing: normal; user-select: all; }
+    .terms-code-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+    .terms-code-input { width: 110px; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border-strong); background: rgba(0,0,0,0.25); color: var(--text); font-size: 0.8rem; }
+    .terms-verify-box { margin-top: 10px; margin-bottom: 10px; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: 10px; background: rgba(255,255,255,0.025); font-size: 0.78rem; color: var(--muted); line-height: 1.6; }
+    .terms-verify-box.hidden { display: none; }
     .terms-verify-box-title { font-weight: 700; color: var(--text); margin-bottom: 6px; }
     .terms-verify-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
     .terms-verify-item { display: flex; align-items: center; gap: 6px; }
@@ -2680,7 +2688,7 @@ create policy "vault files insert" on storage.objects
           langLabel: "Display Language",
           langHint: "Saved automatically across restarts. Arabic switches layout to RTL.",
           termsSiteTitle: "Terms & Conditions",
-          termsUploadTitle: "File Upload & Publishing Terms",
+          termsUploadTitle: "File Upload & Publishing Terms (Every Time)",
           termsAgreeDefault: "I have read and agree to the Terms & Conditions",
           termsAccept: "Accept & Continue",
           termsCancel: "Cancel",
@@ -2705,17 +2713,21 @@ create policy "vault files insert" on storage.objects
               <li><strong>Messaging, Deletion Controls &amp; Moderation:</strong> Files and chat messages follow their configured deletion policy (files: PIN, Owner, Owner/PIN, or Public; messages: PIN for send-permission holders, Owner, Owner/PIN, or Send-Permission Holders). Authorized administrators and the <strong>Creator</strong> account may remove unlawful, abusive, or policy-violating files, messages, or accounts to enforce these Terms, protect users, and comply with valid legal requests. Any administrative access to non-creator accounts is restricted strictly to legitimate support, security, or moderation purposes.</li>
               <li><strong>User Rights, Reporting &amp; Cooperation with Authorities:</strong> Users may report violations via the Reports tool and seek review of moderation actions where appropriate. The platform will comply with valid, legally binding orders from competent authorities in accordance with applicable law.</li>
               <li><strong>Allocation of Responsibility &amp; Liability Disclaimer:</strong> The site owner makes reasonable efforts only (not a 100% guarantee) to moderate reported content and keep the platform safe. The <strong>uploader</strong> bears <strong>sole and complete responsibility</strong> for any illegal content, virus/malware, or copyrighted/protected material they upload &mdash; <strong>including during any period where review or removal after a report is delayed</strong> &mdash; unless the uploader explicitly states in the file&rsquo;s description or attached terms that the downloading <strong>user</strong> bears sole responsibility (for downloading/use risk). Files without a verified digital signature must be manually checked for viruses before execution, and copyright status must always be verified before uploading or sharing. To the maximum extent permitted by applicable law, the site owner bears no responsibility whatsoever for any unintended damage caused by an uploader or downloaded file. Nothing in these Terms excludes liability that cannot legally be excluded under mandatory statutory law.</li>
-              <li><strong>Governing Law, Severability &amp; Updates:</strong> These Terms are subject to mandatory laws applicable in your jurisdiction; if any provision is held invalid, the remaining provisions stay in force. Material updates to these Terms will be announced with a revised Effective Date and require renewed acceptance where required by law.</li>
+              <li><strong>Governing Law, Severability &amp; Updates:</strong> These Terms are subject to mandatory laws applicable in your jurisdiction; if any provision is held invalid, the remaining provisions stay in force. By accepting these Terms or continuing to use the platform, you acknowledge and agree to any future changes or updates to these Terms &amp; Conditions (to the extent permitted by applicable law).</li>
             </ol>
           `,
           uploadTermsHtml: `
-            <p style="margin-bottom:8px;"><strong>Lawful Upload &amp; Publishing Declaration:</strong></p>
+            <p style="margin-bottom:8px;"><strong>Effective Date:</strong> December 27, 2026 &nbsp;|&nbsp; <strong>Platform:</strong> sharer (Static Web App) &nbsp;|&nbsp; <strong>Scope:</strong> Every file upload and publication.</p>
             <ol style="padding-inline-start:18px;display:flex;flex-direction:column;gap:6px;">
-              <li>I confirm I have manually verified that this file is NOT protected by copyright/trademark without authorization, and that if it is executable without a digital signature, I have manually scanned it for viruses.</li>
-              <li>I confirm that this file does not contain malware, phishing payloads, illegal content, stolen personal data, or any material prohibited under applicable law.</li>
-              <li>I confirm that the metadata, description, and any custom terms I attach are accurate, non-deceptive, and comply with applicable regulations.</li>
-              <li>I understand that I am solely responsible for the file I upload (including any delay after reporting, unless I explicitly state that the downloading user bears sole responsibility), that the site owner only makes reasonable efforts (not a 100% guarantee), and that I have chosen the appropriate deletion policy.</li>
-              <li>I understand that verification badges are assigned only by the server: <strong>Blue ✓</strong> (verified), <strong>Yellow ?</strong> (pending review), <strong>Yellow !</strong> (unable to scan &mdash; manual check required), <strong>Red !</strong> (failed check), and <strong>no badge</strong> (unverified).</li>
+              <li><strong>Eligibility &amp; Binding Consent:</strong> By uploading or publishing any file, you confirm you meet the minimum legal age in your jurisdiction (or have guardian consent where required) and fully accept these terms, the general site terms, and all applicable laws.</li>
+              <li><strong>Zero Tolerance for Malware &amp; Unlawful Content:</strong> You must not upload viruses, malware, ransomware, spyware, backdoors, phishing payloads, fraud, CSAM, terrorism, incitement to violence, hate speech, harassment, stolen personal data, trade secrets, or any illegal material.</li>
+              <li><strong>Intellectual Property &amp; Hosting License:</strong> You warrant that you own all necessary rights or hold valid authorization to publish the file and its attachments, granting the platform only a limited technical license to store and display it per your settings. You bear sole responsibility for any copyright or trademark claims.</li>
+              <li><strong>Manual Scanning &amp; Executable Responsibility:</strong> Because this is a static app, files (such as <code>.exe</code>, scripts, or archives) are not automatically scanned by a server-side antivirus. You confirm you manually scanned the file for malware—especially if unsigned—and have not disguised its type or spoofed its extension.</li>
+              <li><strong>Accuracy of Metadata &amp; Custom Terms:</strong> You warrant that the filename, description, category, and any custom terms are truthful, non-misleading, free of malicious links, and do not falsely claim verification or impersonate the owner or any official entity.</li>
+              <li><strong>Server-Only Verification Badges:</strong> Verification badges are assigned strictly server-side and must not be spoofed or bypassed: <strong>Blue ✓</strong> (owner-verified), <strong>Yellow ?</strong> (pending scan/creator review), <strong>Yellow !</strong> (unable to scan — full manual check required), <strong>Red !</strong> (failed scan, spoofed extension, or unsigned), and <strong>No Badge</strong> (unverified).</li>
+              <li><strong>Moderation, Deletion &amp; Legal Cooperation:</strong> Files follow their selected deletion policy. Authorized moderators and the <strong>Creator</strong> account may suspend or remove violating files or accounts immediately without prior notice and preserve technical evidence to comply with valid legal orders from competent authorities.</li>
+              <li><strong>Liability Allocation &amp; Indemnification:</strong> You bear full and sole responsibility as the <strong>uploader/publisher</strong>, <strong>including if removal or response is delayed after a report</strong>, <strong>unless</strong> you explicitly state in the file description or attached terms that the <strong>downloading user</strong> is solely responsible. You agree to indemnify and hold harmless the site creator against any claims, fines, losses, or damages arising from your file or breach of these terms.</li>
+              <li><strong>As-Is Disclaimer, Severability &amp; Updates:</strong> Service is provided "as is" with no 100% guarantee of violation detection, prevention, or permanent storage; keep your own backups. To the maximum extent permitted by law, the <strong>site owner bears zero liability</strong> for unintended harm or data loss. If any clause is invalid, remaining clauses stay in force, and you acknowledge and agree to any future changes or updates to the Terms &amp; Conditions (to the extent permitted by law).</li>
             </ol>
           `
         },
@@ -2753,7 +2765,7 @@ create policy "vault files insert" on storage.objects
           langLabel: "表示言語",
           langHint: "選択は自動保存されます。アラビア語はRTL表示になります。",
           termsSiteTitle: "利用規約",
-          termsUploadTitle: "アップロード規約",
+          termsUploadTitle: "アップロード規約（毎回）",
           termsAgreeDefault: "利用規約を読み、同意します",
           termsAccept: "同意して続行",
           termsCancel: "キャンセル",
@@ -2778,17 +2790,21 @@ create policy "vault files insert" on storage.objects
               <li><strong>メッセージ・削除権限・管理:</strong> ファイルとメッセージは個別の削除権限に従います（ファイル: PIN／所有者／所有者またはPIN／全員、メッセージ: 送信権限者PIN／所有者／所有者またはPIN／送信権限者）。管理者および<strong>作成者（Creator）</strong>は法令違反・規約違反コンテンツやアカウントを適正に削除・管理できます。管理操作は正当な保守・安全・モデレーション目的に限定されます。</li>
               <li><strong>通報・公的要請への対応:</strong> 規約違反や違法行為は通報機能で報告でき、権限ある公的機関からの適法な要請には適用法令に従い対応します。</li>
               <li><strong>責任の帰属と免責事項:</strong> 運営者は安全確保のため合理的な努力を行いますが、100%の保証はいたしません。違法コンテンツ、ウイルス・マルウェア、著作権侵害物に関する全責任は、<strong>通報後の対応・削除が遅れた場合を含め</strong>、<strong>アップロード者（投稿者）</strong>が単独で負います（利用者が単独で責任を負うと説明や個別規約に明記されている場合を除く）。電子署名のないファイルは実行前に必ず手動でウイルス確認を行い、著作権の有無を常に確認してください。適用法令で認められる最大限の範囲において、投稿者による意図しない損害を含め、運営者は一切の責任を負いません。強行法規により免責できない責任は排除されません。</li>
-              <li><strong>準拠法・分離可能性・改定:</strong> 本規約の一部が無効とされた場合でも残りの条項は有効です。重要な改定時は発効日を更新し、法令で必要な場合は再同意を求めます。</li>
+              <li><strong>準拠法・分離可能性・改定:</strong> 本規約の一部が無効とされた場合でも残りの条項は有効です。本規約への同意またはプラットフォームの継続利用により、利用者は本規約の今後のいかなる変更・更新にも同意したものとみなされます（法令で許容される範囲内）。</li>
             </ol>
           `,
           uploadTermsHtml: `
-            <p style="margin-bottom:8px;"><strong>適法アップロード・公開に関する宣誓:</strong></p>
+            <p style="margin-bottom:8px;"><strong>施行日:</strong> 2026年12月27日 &nbsp;|&nbsp; <strong>プラットフォーム:</strong> sharer（静的Webアプリ） &nbsp;|&nbsp; <strong>対象:</strong> 毎回のアップロード・公開。</p>
             <ol style="padding-inline-start:18px;display:flex;flex-direction:column;gap:6px;">
-              <li>著作権・商標権・プライバシー権等の第三者権利を侵害せず、本ファイルを公開・共有する正当な権限を有することを確認します。</li>
-              <li>マルウェア、フィッシング、違法データ、盗取された個人情報、その他法令で禁止される内容を含まないことを確認します。</li>
-              <li>メタデータ・説明文・個別規約が正確であり、誤解を招く表現を含まないことを確認します。</li>
-              <li>ファイルの全責任は投稿者が単独で負うこと（通報後の遅延を含む。利用者が単独責任を負うと明記した場合を除く）、運営者は合理的な努力のみを行い100%を保証しないことを理解します。</li>
-              <li>認証バッジはサーバー側でのみ設定されることを理解します：<strong>青 ✓</strong>（認証済み）、<strong>黄 ?</strong>（検査・確認待ち）、<strong>黄 !</strong>（検査不可・手動確認必須）、<strong>赤 !</strong>（検査不合格）、<strong>バッジなし</strong>（未認証）。</li>
+              <li><strong>適格性と法的同意:</strong> アップロードまたは公開を行うことで、居住国の法定年齢を満たしていること（必要な場合は保護者の同意を得ていること）、本規約・利用規約全般および適用法令に同意することを確認します。</li>
+              <li><strong>マルウェア・違法コンテンツの全面禁止:</strong> ウイルス、マルウェア、ランサムウェア、スパイウェア、バックドア、フィッシング、詐欺、児童搾取、テロ、暴力扇動、ヘイトスピーチ、嫌がらせ、盗まれた個人情報、営業秘密、その他違法な資料の投稿を厳禁します。</li>
+              <li><strong>知的財産権と技術的ライセンス:</strong> 公開に必要な権利または正当な許可を保有していることを保証し、設定に応じた保存・表示に必要な限定的な技術ライセンスのみを付与します。著作権・商標権侵害の請求は投稿者が単独で負担します。</li>
+              <li><strong>手動検査と実行ファイルの責任:</strong> 本プラットフォームは静的アプリのため、実行ファイル（<code>.exe</code>・スクリプト・圧縮ファイル等）のサーバー側自動ウイルス検査は行われません。特に未署名ファイルは事前に手動検査を行い、拡張子偽装を行っていないことを保証します。</li>
+              <li><strong>メタデータ・個別規約の正確性:</strong> ファイル名・説明・分類・個別規約が正確で誤解を招かず、悪意あるリンクや運営者・公的機関のなりすまし、虚偽の認証主張を含まないことを保証します。</li>
+              <li><strong>サーバー専用認証バッジ:</strong> 認証バッジはサーバー側でのみ付与され、偽造・回避を禁じます: <strong>青 ✓</strong>（認証済み）、<strong>黄 ?</strong>（検査・確認待ち）、<strong>黄 !</strong>（検査不可・手動確認必須）、<strong>赤 !</strong>（検査不合格・拡張子偽装・未署名）、<strong>バッジなし</strong>（未認証）。</li>
+              <li><strong>管理・削除・法的協力:</strong> ファイルは選択された削除ポリシーに従います。権限ある管理者および<strong>Creator</strong>アカウントは、違反ファイルやアカウントを予告なく停止・削除し、適法な法的命令に応じるため証拠記録を保持できます。</li>
+              <li><strong>責任配分・補償・運営者保護:</strong> 説明や個別規約で利用者が単独責任を負うと明記しない限り、<strong>通報後の削除や対応が遅れた場合を含め</strong>、投稿者が単独かつ全面的な責任を負います。投稿に起因する請求・罰金・損害について運営者を免責・補償することに同意します。</li>
+              <li><strong>現状有姿免責・分離可能性・改定:</strong> 本サービスは現状有姿で提供され、100%の検知・防止・永続保存を保証しません（各自でバックアップを保持してください）。法令が許容する最大限の範囲で、運営者は意図しない損害やデータ消失に一切責任を負いません。一部条項が無効でも残りの条項は有効であり、利用者は今後の利用規約のいかなる変更・更新にも同意します（法令で許容される範囲内）。</li>
             </ol>
           `
         },
@@ -2826,7 +2842,7 @@ create policy "vault files insert" on storage.objects
           langLabel: "显示语言",
           langHint: "自动保存语言设置，切换阿拉伯语时自动启用 RTL 布局。",
           termsSiteTitle: "服务条款与使用协议",
-          termsUploadTitle: "首次上传协议",
+          termsUploadTitle: "上传协议（每次）",
           termsAgreeDefault: "我已阅读并同意服务条款",
           termsAccept: "同意并继续",
           termsCancel: "取消",
@@ -2851,17 +2867,21 @@ create policy "vault files insert" on storage.objects
               <li><strong>消息、删除策略与管理:</strong> 文件与消息遵循各自的删除策略（文件：PIN/所有者/所有者或PIN/公开；消息：有发送权限者PIN/所有者/所有者或PIN/有发送权限者）。管理员及<strong>创建者（Creator）</strong>账号有权依法删除违规内容或账号，管理介入仅限于正当的安全、支持与合规审核目的。</li>
               <li><strong>举报与配合执法:</strong> 用户可随时举报违规行为；平台将依法配合有权机关出具的有效法律命令。</li>
               <li><strong>责任划分与免责声明:</strong> 站长仅承诺尽合理努力维护安全，不作 100% 保证。任何违法内容、病毒/恶意软件或受版权保护材料的全部责任均由<strong>上传者</strong>独自承担——<strong>即使举报后的审核或删除响应存在延迟，仍由上传者独自负责</strong>（除非上传者在文件说明或附加条款中明确声明由下载使用者独自承担）。无数字签名的文件在运行前必须手动检测病毒，并始终核实是否受版权保护。在适用法律允许的最大范围内，对于上传者造成的任何非故意损害，网站所有者均不承担任何责任。强制性法律规定不得免除的责任除外。</li>
-              <li><strong>适用法律、可分割性与更新:</strong> 如本条款任何部分被认定无效，其余条款仍具效力。重大变更将更新生效日期，并在法律要求时重新征得同意。</li>
+              <li><strong>适用法律、可分割性与更新:</strong> 如本条款任何部分被认定无效，其余条款仍具效力。接受本条款或继续使用本平台，即表示您确认并同意本条款与条件的任何后续变更或更新（在适用法律允许的范围内）。</li>
             </ol>
           `,
           uploadTermsHtml: `
-            <p style="margin-bottom:8px;"><strong>合法上传与发布声明:</strong></p>
+            <p style="margin-bottom:8px;"><strong>生效日期：</strong>2026年12月27日 &nbsp;|&nbsp; <strong>平台：</strong>sharer（静态网页应用） &nbsp;|&nbsp; <strong>适用范围：</strong>每次上传与发布文件。</p>
             <ol style="padding-inline-start:18px;display:flex;flex-direction:column;gap:6px;">
-              <li>确认本人拥有发布与分享该文件的合法权利，不侵犯版权、商标、隐私或第三方权益。</li>
-              <li>确认文件不含恶意软件、木马、钓鱼载荷、窃取数据或任何适用法律禁止的内容。</li>
-              <li>确认填写的文件描述、元数据与自定义条款真实准确、无误导性。</li>
-              <li>知悉文件责任由上传者独自承担（含举报后延迟期间，除非在条款中明确声明由使用者独自承担），站长仅尽合理努力而非 100% 保证。</li>
-              <li>知悉认证徽章仅由服务器设置：<strong>蓝 ✓</strong>（已认证）、<strong>黄 ?</strong>（审核中）、<strong>黄 !</strong>（无法检测——须手动查杀）、<strong>红 !</strong>（检测未通过）、<strong>无徽章</strong>（未认证）。</li>
+              <li><strong>资格与约束性同意：</strong>上传或发布任何文件即表示您已达到所在司法管辖区的法定年龄（如须监护人同意则已获得），并完全同意本协议、站点总条款及所有适用法律。</li>
+              <li><strong>严禁恶意软件与违法内容：</strong>严禁上传病毒、木马、勒索软件、间谍软件、后门、钓鱼内容、欺诈、儿童剥削、恐怖主义、煽动暴力、仇恨言论、骚扰、被盗个人信息、商业秘密或任何违法材料。</li>
+              <li><strong>知识产权与技术许可：</strong>您保证拥有发布该文件及附件的全部合法权利或授权，仅授予平台按您的设置进行存储和展示的有限技术许可；任何版权或商标索赔由您独自承担。</li>
+              <li><strong>手动查杀与可执行文件责任：</strong>由于本站为静态应用，不对文件（如 <code>.exe</code>、脚本、压缩包）进行服务器端自动查杀。您确认已手动进行安全扫描（特别是无数字签名的文件），且未伪装文件类型或伪造扩展名。</li>
+              <li><strong>信息与自定义条款准确性：</strong>您保证文件名、描述、分类及附加条款真实无误导，不含恶意链接、虚假认证声明，且不冒充站长或官方机构。</li>
+              <li><strong>仅限服务器认证徽章：</strong>认证徽章仅由服务器赋予，严禁伪造或绕过：<strong>蓝 ✓</strong>（站长已认证）、<strong>黄 ?</strong>（检测/审核中）、<strong>黄 !</strong>（无法检测——须彻底手动查杀）、<strong>红 !</strong>（检测失败、扩展名伪造或未签名）、<strong>无徽章</strong>（未认证）。</li>
+              <li><strong>审核、删除与执法配合：</strong>文件遵循所选删除策略。授权管理员及 <strong>Creator</strong> 账号可立即且无需事先通知地暂停或移除违规文件/账号，并保留技术证据以配合有权机关的合法命令。</li>
+              <li><strong>责任分配与赔偿保护：</strong>除您在描述或附加条款中明确声明由<strong>下载使用者</strong>独自承担外，您作为<strong>上传者</strong>承担全部且唯一的责任（<strong>包括举报后处理或移除延迟的情况</strong>）。您同意赔偿站长因您的文件或违约而产生的任何索赔、罚款与损失。</li>
+              <li><strong>按现状免责、可分割性与更新：</strong>本服务“按现状”提供，不作 100% 检出、拦截或永久存储保证，请自行备份。在法律允许的最大范围内，<strong>站长不对任何非故意损害或数据丢失承担责任</strong>。部分条款无效不影响其余条款效力，且您确认并同意本条款与条件的任何后续变更或更新（在法律允许范围内）。</li>
             </ol>
           `
         },
@@ -2899,7 +2919,7 @@ create policy "vault files insert" on storage.objects
           langLabel: "표시 언어",
           langHint: "자동 저장되며 아랍어 선택 시 RTL 레이아웃으로 전환됩니다.",
           termsSiteTitle: "이용약관",
-          termsUploadTitle: "최초 업로드 약관",
+          termsUploadTitle: "업로드 약관 (매번)",
           termsAgreeDefault: "이용약관을 읽었으며 이에 동의합니다",
           termsAccept: "동의하고 계속",
           termsCancel: "취소",
@@ -2924,17 +2944,21 @@ create policy "vault files insert" on storage.objects
               <li><strong>메시지·삭제 권한·관리:</strong> 파일과 메시지는 개별 삭제 정책을 따릅니다(파일: PIN/소유자/소유자 또는 PIN/공개, 메시지: 전송 권한자 PIN/소유자/소유자 또는 PIN/전송 권한자). 관리자 및 <strong>제작자(Creator)</strong> 계정은 불법·약관 위반 콘텐츠나 계정을 삭제·조치할 수 있으며, 관리 접근은 정당한 보안·지원·모더레이션 목적으로만 제한됩니다.</li>
               <li><strong>신고 및 적법한 공적 요청 협조:</strong> 이용자는 신고 기능을 통해 위반 사항을 알릴 수 있으며, 권한 있는 기관의 적법한 명령에는 관련 법령에 따라 협조합니다.</li>
               <li><strong>책임 귀속 및 면책:</strong> 운영자는 합리적인 노력만 기울이며 100% 안전을 보장하지 않습니다. 불법 콘텐츠, 바이러스·악성코드, 저작권 보호 자료에 대한 모든 책임은 <strong>신고 후 대응·삭제가 지연되는 경우를 포함하여</strong> <strong>업로더</strong>가 단독으로 부담합니다(단, 설명·개별 약관에 사용자가 단독 책임이라고 명시된 경우 예외). 전자서명이 없는 파일은 실행 전 반드시 수동으로 바이러스를 확인하고, 저작권 여부를 항상 확인해야 합니다. 관련 법령이 허용하는 최대 범위 내에서 업로더의 의도치 않은 피해에 대해 사이트 소유자는 일절 책임을 지지 않습니다. 강행 법규상 면제할 수 없는 책임은 제외합니다.</li>
-              <li><strong>준거법·분리 가능성·개정:</strong> 일부 조항이 무효가 되더라도 나머지 조항은 효력을 유지합니다. 중대한 변경 시 시행일을 갱신하며 법적으로 필요한 경우 재동의를 받습니다.</li>
+              <li><strong>준거법·분리 가능성·개정:</strong> 일부 조항이 무효가 되더라도 나머지 조항은 효력을 유지합니다. 본 약관에 동의하거나 플랫폼을 계속 이용함으로써, 귀하는 향후 약관의 모든 변경·업데이트에 동의함을 확인합니다(적용 법령이 허용하는 범위 내).</li>
             </ol>
           `,
           uploadTermsHtml: `
-            <p style="margin-bottom:8px;"><strong>적법 업로드 및 게시 서약:</strong></p>
+            <p style="margin-bottom:8px;"><strong>시행일:</strong> 2026년 12월 27일 &nbsp;|&nbsp; <strong>플랫폼:</strong> sharer (정적 웹 앱) &nbsp;|&nbsp; <strong>적용 범위:</strong> 매회 파일 업로드 및 게시.</p>
             <ol style="padding-inline-start:18px;display:flex;flex-direction:column;gap:6px;">
-              <li>저작권·상표권·개인정보 등 제3자의 권리를 침해하지 않고 본 파일을 게시·공유할 정당한 권한이 있음을 확인합니다.</li>
-              <li>악성코드, 피싱, 불법 자료, 탈취된 개인정보 등 관련 법령에서 금지하는 내용이 포함되지 않았음을 확인합니다.</li>
-              <li>파일 설명, 메타데이터 및 개별 약관이 정확하고 기만적이지 않음을 확인합니다.</li>
-              <li>파일 책임은 업로더가 단독으로 부담하며(신고 후 지연 포함, 개별 약관에 사용자 단독 책임으로 명시한 경우 제외), 운영자는 합리적 노력만 하며 100% 보장하지 않음을 이해합니다.</li>
-              <li>인증 배지는 서버에서만 설정됨을 이해합니다: <strong>파란 ✓</strong>(인증됨), <strong>노란 ?</strong>(검토 대기), <strong>노란 !</strong>(검사 불가 — 수동 확인 필수), <strong>빨간 !</strong>(검사 실패), <strong>배지 없음</strong>(미인증).</li>
+              <li><strong>자격 및 구속력 있는 동의:</strong> 파일을 업로드하거나 게시함으로써 관할 법령의 최소 연령을 충족하며(필요 시 보호자 동의 포함), 본 약관과 사이트 기본 약관 및 관련 법령에 전적으로 동의함을 확인합니다.</li>
+              <li><strong>악성코드 및 불법 콘텐츠 전면 금지:</strong> 바이러스, 악성코드, 랜섬웨어, 스파이웨어, 백도어, 피싱, 사기, 아동 착취, 테러, 폭력 선동, 혐오 표현, 괴롭힘, 도난당한 개인정보, 영업비밀 및 모든 불법 자료의 업로드를 금지합니다.</li>
+              <li><strong>지식재산권 및 기술적 라이선스:</strong> 파일과 첨부 자료를 게시할 정당한 권리 또는 허락을 보유했음을 보증하며, 설정에 따른 저장 및 표시에 필요한 제한적 기술 라이선스만 부여합니다. 저작권·상표권 분쟁 책임은 전적으로 업로더에게 있습니다.</li>
+              <li><strong>수동 검사 및 실행 파일 책임:</strong> 본 플랫폼은 정적 앱이므로 실행 파일(<code>.exe</code>, 스크립트, 압축 파일 등)에 대한 서버 자동 바이러스 검사를 제공하지 않습니다. 특히 미서명 파일은 사전에 수동 검사했으며 확장자를 위조하지 않았음을 보증합니다.</li>
+              <li><strong>메타데이터 및 개별 약관의 정확성:</strong> 파일명, 설명, 분류 및 사용자 지정 약관이 사실이며 오해의 소지가 없고, 악성 링크, 허위 인증 주장, 운영자 또는 공식 기관 사칭을 포함하지 않음을 보증합니다.</li>
+              <li><strong>서버 전용 인증 배지:</strong> 인증 배지는 서버에서만 부여되며 위조 또는 우회를 금지합니다: <strong>파란 ✓</strong>(인증됨), <strong>노란 ?</strong>(검사/검토 대기), <strong>노란 !</strong>(검사 불가 — 수동 확인 필수), <strong>빨간 !</strong>(검사 실패/확장자 위조/미서명), <strong>배지 없음</strong>(미인증).</li>
+              <li><strong>관리, 삭제 및 법적 협조:</strong> 파일은 선택된 삭제 정책을 따릅니다. 권한 있는 관리자 및 <strong>Creator</strong> 계정은 위반 파일·계정을 사전 통지 없이 즉시 정지·삭제하고, 적법한 법적 명령에 응하기 위해 기술적 증거를 보존할 수 있습니다.</li>
+              <li><strong>책임 배분, 면책 및 운영자 보호:</strong> 설명 또는 개별 약관에 다운로드 사용자가 단독 책임을 진다고 명시하지 않는 한, <strong>신고 후 대응·삭제가 지연된 경우를 포함하여</strong> 업로더가 단독 책임을 집니다. 파일 또는 약관 위반으로 발생하는 모든 청구·벌금·손해로부터 사이트 제작자를 면책·배상하는 데 동의합니다.</li>
+              <li><strong>현 상태 면책, 분리 가능성 및 개정:</strong> 서비스는 “있는 그대로” 제공되며 100% 탐지·방지·영구 보관을 보장하지 않으므로 별도 백업을 유지하십시오. 법령이 허용하는 최대 범위 내에서 <strong>운영자는 의도치 않은 피해나 데이터 손실에 책임을 지지 않습니다</strong>. 일부 조항이 무효여도 나머지 조항은 유지되며, 향후 약관의 모든 변경·업데이트에 동의합니다(법령 허용 범위 내).</li>
             </ol>
           `
         },
@@ -2972,7 +2996,7 @@ create policy "vault files insert" on storage.objects
           langLabel: "لغة العرض",
           langHint: "تُحفظ تلقائياً عند إعادة التشغيل. العربية تفعّل اتجاه RTL.",
           termsSiteTitle: "الشروط والأحكام",
-          termsUploadTitle: "شروط رفع ونشر الملفات (أول مرة)",
+          termsUploadTitle: "شروط رفع ونشر الملفات (كل مرة)",
           termsAgreeDefault: "أقر بقراءة الشروط والأحكام والموافقة عليها",
           termsAccept: "موافق ومتابعة",
           termsCancel: "إلغاء",
@@ -2997,17 +3021,21 @@ create policy "vault files insert" on storage.objects
               <li><strong>المراسلة وسياسات الحذف والإشراف:</strong> تخضع الملفات والرسائل لسياسة الحذف المحددة لكل عنصر (الملفات: PIN / المالك / المالك أو PIN / عام؛ الرسائل: PIN لأصحاب الإرسال / المالك / المالك أو PIN / أصحاب الإرسال). يجوز للمشرفين المخوّلين وحساب <strong>الصانع</strong> إزالة الملفات أو الرسائل أو الحسابات المخالفة للقانون أو الشروط لحماية المستخدمين والامتثال للطلبات القانونية الصحيحة، ويقتصر أي وصول إداري لحسابات غير الصانع على أغراض الدعم والأمان والإشراف المشروع فقط.</li>
               <li><strong>الإبلاغ والتعاون مع الجهات المختصة:</strong> يمكن للمستخدمين الإبلاغ عن المخالفات عبر أداة الإبلاغات وطلب مراجعة إجراءات الإشراف عند الاقتضاء. تلتزم المنصة بتنفيذ الأوامر القانونية الصحيحة الصادرة عن الجهات القضائية أو التنظيمية المختصة وفق القانون المعمول به.</li>
               <li><strong>توزيع المسؤولية وإخلاء المسؤولية:</strong> يحاول صاحب الموقع ويبذل جهداً معقولاً فقط للحفاظ على سلامة المنصة وإزالة المخالفات المُبلَّغ عنها، <strong>ولا يضمن ذلك بنسبة 100%</strong>. وتقع المسؤولية الكاملة والوحيدة عن أي محتوى غير قانوني أو فيروس أو برمجية ضارة أو ملف محمي بحقوق نشر على عاتق <strong>الرافع (ناشر الملف)</strong>، <strong>بما في ذلك إذا تأخرت ردة الفعل أو الإزالة بعد الإبلاغ عنه</strong>، <strong>إلا إذا</strong> كتب الرافع صراحةً في وصف الملف أو شروطه المرفقة أن المسؤول الوحيد هو <strong>المستخدم (المحمِّل)</strong>. يجب التحقق يدوياً من أي ملف لا يحمل شهادة رقمية للتأكد من خلوه من الفيروسات قبل تشغيله، والتحقق دائماً من عدم كونه محمياً بحقوق الطباعة والنشر. وإلى أقصى حد يسمح به القانون المعمول به، <strong>لا يتحمل صاحب الموقع مطلقاً أي مسؤولية</strong> عن أي ضرر غير مقصود يسببه الرافع أو الملف المحمَّل. ولا تستبعد هذه الشروط أي مسؤولية لا يجوز استبعادها قانوناً بموجب القوانين الإلزامية.</li>
-              <li><strong>القانون الواجب التطبيق وقابلية الفصل والتحديثات:</strong> تخضع هذه الشروط للقوانين الإلزامية في بلدك؛ وإذا تبيّن بطلان أي بند، تبقى بقية البنود سارية. تُعلَن التحديثات الجوهرية مع تاريخ سريان محدث ويُطلب تجديد الموافقة حيثما يستوجب القانون ذلك.</li>
+              <li><strong>القانون الواجب التطبيق وقابلية الفصل والتحديثات:</strong> تخضع هذه الشروط للقوانين الإلزامية في بلدك؛ وإذا تبيّن بطلان أي بند، تبقى بقية البنود سارية. وبموافقتك على هذه الشروط أو استمرارك في استخدام المنصة، فإنك تقر وتوافق مسبقاً على أي تغيير أو تحديث يطرأ على الشروط والأحكام مستقبلاً (بحدود ما يسمح به القانون المعمول به).</li>
             </ol>
           `,
           uploadTermsHtml: `
-            <p style="margin-bottom:8px;"><strong>إقرار الرفع والنشر المشروع:</strong></p>
+            <p style="margin-bottom:8px;"><strong>تاريخ السريان:</strong> 27 ديسمبر 2026 &nbsp;|&nbsp; <strong>المنصة:</strong> sharer (تطبيق ويب ثابت) &nbsp;|&nbsp; <strong>نطاق الإقرار:</strong> كل عملية رفع ونشر ملف.</p>
             <ol style="padding-inline-start:18px;display:flex;flex-direction:column;gap:6px;">
-              <li>أقر بأنني تحققت يدوياً من أن الملف غير محمي بحقوق الطباعة والنشر دون إذن، وبأنني فحصته يدوياً ضد الفيروسات خصوصاً إذا لم يكن يحمل شهادة رقمية، وأتحمل وحدي كامل المسؤولية حتى لو تأخرت الإزالة بعد الإبلاغ.</li>
-              <li>أؤكد خلو الملف من البرمجيات الخبيثة أو التصيد أو البيانات المسروقة أو أي محتوى محظور بموجب القوانين المعمول بها.</li>
-              <li>أؤكد أن الوصف والبيانات المرفقة وأي شروط مخصصة صحيحة وغير مضللة.</li>
-              <li>أدرك أنني المسؤول الوحيد عن الملف الذي أرفعه (بما في ذلك إذا تأخرت الإزالة بعد الإبلاغ، إلا إذا كتبت صراحةً أن المسؤول الوحيد هو المستخدم)، وأن صاحب الموقع يحاول فقط ولا يضمن 100%، ولا يتحمل مطلقاً مسؤولية أي ضرر غير مقصود (بحدود ما يسمح به القانون).</li>
-              <li>أدرك أن علامات التوثيق يضعها السيرفر فقط: <strong>✓ زرقاء</strong> (موثّق)، <strong>? صفراء</strong> (قيد الفحص/المراجعة)، <strong>! صفراء</strong> (تعذّر الفحص — يلزم فحص يدوي)، <strong>! حمراء</strong> (فشل الفحص)، و<strong>بدون علامة</strong> (غير موثّق).</li>
+              <li><strong>الأهلية والإقرار الملزم:</strong> بإتمام أي عملية رفع أو نشر، فإنك تقر باستيفاء السن القانوني الأدنى في بلدك (أو موافقة ولي الأمر عند اللزوم) وبموافقتك الكاملة على هذه الشروط وعلى شروط الموقع العامة وعلى القوانين المعمول بها.</li>
+              <li><strong>حظر البرمجيات الخبيثة والمحتوى غير المشروع:</strong> يُحظر تماماً رفع أي فيروسات، برمجيات خبيثة، فدية، تجسس، أبواب خلفية، روابط تصيد، احتيال، مواد استغلال أطفال، إرهاب، تحريض على العنف، خطاب كراهية، مضايقة، بيانات شخصية مسروقة، أسرار تجارية، أو أي محتوى ينتهك القانون.</li>
+              <li><strong>الملكية الفكرية والترخيص التقني:</strong> تتعهد بأنك تملك كامل الحقوق القانونية للملف ومرفقاته أو تحمل ترخيصاً سارياً لنشره ومشاركته، وتمنح المنصة ترخيصاً تقنياً محدوداً لتخزينه وعرضه وفق إعداداتك دون نقل الملكية. تتحمل وحدك كامل مطالبات حقوق النشر والعلامات التجارية.</li>
+              <li><strong>الفحص اليدوي ومسؤولية الملفات التنفيذية:</strong> نظراً لكون المنصة تطبيقاً ثابتاً (Static)، لا يتم فحص الملفات (مثل <code>.exe</code> أو السكربتات أو الأرشيفات) تلقائياً عبر خادم مكافحة فيروسات. تقر بأنك فحصت الملف يدوياً ضد الفيروسات خصوصاً إذا لم يحمل شهادة رقمية، وألا تحاول إخفاء طبيعته أو تزوير امتداده.</li>
+              <li><strong>دقة البيانات والشروط المرفقة:</strong> تتعهد بأن اسم الملف والوصف والتصنيف وأي شروط مخصصة صحيحة وغير مضللة، ولا تتضمن ادعاء توثيق زائف أو انتحال صفة المالك أو جهة رسمية أو رابطاً خبيثاً.</li>
+              <li><strong>علامات التوثيق من السيرفر فقط:</strong> تُعيَّن علامات التوثيق حصراً من السيرفر ولا يحق لك محاولة تزويرها أو التحايل عليها: <strong>✓ زرقاء</strong> (موثّق بعد موافقة المالك)، <strong>? صفراء</strong> (قيد الفحص أو بانتظار الكريتور)، <strong>! صفراء</strong> (تعذّر الفحص — يلزم فحص يدوي كامل)، <strong>! حمراء</strong> (فشل الفحص أو الامتداد مزيّف أو غير موقّع رقمياً)، و<strong>بدون علامة</strong> (غير موثّق).</li>
+              <li><strong>سياسات الحذف والإشراف والتعاون القانوني:</strong> يخضع الملف لسياسة الحذف المختارة، ويجوز للمشرفين المخوّلين وحساب <strong>الصانع</strong> تعليق أو إزالة الملف أو الحساب المخالف فوراً ودون إشعار مسبق، وحفظ سجلات الأدلة الفنية للامتثال لأي أمر قانوني صحيح صادر عن جهة مختصة.</li>
+              <li><strong>توزيع المسؤولية والتعويض وحماية صانع الموقع:</strong> تقع المسؤولية الكاملة والوحيدة عن الملف المرفوع على عاتقك بصفتك <strong>الرافع (ناشر الملف)</strong>، <strong>بما في ذلك إذا تأخرت ردة الفعل أو الإزالة بعد الإبلاغ عنه</strong>، <strong>إلا إذا</strong> نصصتَ صراحةً في وصف الملف أو شروطه المرفقة على أن المسؤول الوحيد هو <strong>المستخدم (المحمِّل)</strong>. تلتزم بتعويض صاحب الموقع وإبراء ذمته من أي مطالبات أو غرامات أو أضرار ناتجة عن ملفك أو مخالفتك لهذه الشروط.</li>
+              <li><strong>إخلاء المسؤولية وقابلية الفصل والتحديثات:</strong> تُقدَّم الخدمة «كما هي» دون ضمان 100% لاكتشاف أو منع المخالفات أو استمرارية التخزين؛ ويجب الاحتفاظ بنسختك الاحتياطية الخاصة. وإلى أقصى حد يسمح به القانون، <strong>لا يتحمل صاحب الموقع مطلقاً أي مسؤولية</strong> عن أي ضرر غير مقصود أو فقدان بيانات. وإذا بطل أي بند، تبقى بقية البنود سارية، وتقر بموافقتك على أي تغيير أو تحديث مستقبلي للشروط والأحكام (بحدود ما يسمح به القانون).</li>
             </ol>
           `
         }
@@ -5591,50 +5619,93 @@ create policy "vault files insert" on storage.objects
       --------------------------------------------------------------- */
       let termsPendingCallback = null;
       let termsPendingMandatory = true;
+      const STORAGE_TERMS_LAST_SIG_KEY = "sharer_last_terms_verify_sig";
+      const STORAGE_TERMS_LAST_POS_KEY = "sharer_last_terms_trigger_pos";
+
       const termsVerifyState = {
         startAt: 0,
-        requiredSec: 30,
+        requiredSec: 20,
         totalWords: 0,
         clickedWords: 0,
         scrolledBottom: false,
+        scrolledTopAfterBottom: false,
+        doubleClicked: false,
+        targetWord: "", 
+        heldDone: false,
+        holdStartAt: 0,
+        holdTimerId: null,
+        codeRequired: "",
+        codeMatched: false,
+        activeMethods: [],
+        methodsRevealed: false,
         timerId: null
       };
 
       function getTermsVerifyStrings(langCode = state.lang) {
         const dict = {
           ar: {
-            title: "طريقة التحقق من قراءة كل الكلام في شروط الاستخدام (4 شروط):",
-            timer: "مرور 30 ثانية على الأقل",
+            trigger: "كيف اوثق قرائتي للبند؟",
+            title: (n) => `طريقة التحقق من قراءة الشروط (${n} شروط):`,
+            timer: (sec) => `مرور ${sec} ثانية على الأقل`,
             words: (c, t) => `الضغط على جميع الكلمات الزرقاء (${c}/${t})`,
             scroll: "النزول إلى أسفل صندوق شروط الاستخدام",
+            scrollTop: "العودة بالتمرير للأعلى بعد الوصول للأسفل",
+            dblClick: (w) => `الضغط على كلمة «${w}» داخل البنود (أياً كان تكرارها)`,
+            hold: "الضغط المطوّل (1.5 ثانية) على الكلمة البنفسجية",
+            code: "إدخال رمز التأكيد الظاهر داخل الشروط",
+            codePlaceholder: "رمز التأكيد",
             checkbox: "الإقرار بقراءة كل شيء عبر مربع الموافقة أدناه"
           },
           en: {
-            title: "Read Verification — 4 Required Checks:",
-            timer: "Wait at least 30 seconds",
+            trigger: "How do I verify I read the clause?",
+            title: (n) => `Read Verification (${n} checks):`,
+            timer: (sec) => `Wait at least ${sec} seconds`,
             words: (c, t) => `Click all blue words (${c}/${t})`,
             scroll: "Scroll to the bottom of the Terms box",
+            scrollTop: "Scroll back to the top after reaching the bottom",
+            dblClick: (w) => `Click the word "${w}" inside the clauses (any occurrence)`,
+            hold: "Press and hold (1.5s) the purple word",
+            code: "Enter the verification code shown inside the clauses",
+            codePlaceholder: "Code",
             checkbox: "Confirm you read everything via the checkbox below"
           },
           ja: {
-            title: "利用規約の読了確認（4つの条件）:",
-            timer: "30秒以上経過すること",
+            trigger: "この条項を読んだことを確認するには？",
+            title: (n) => `利用規約の読了確認（${n}個の条件）:`,
+            timer: (sec) => `${sec}秒以上経過すること`,
             words: (c, t) => `青色の単語をすべてクリック (${c}/${t})`,
             scroll: "利用規約ボックスの一番下までスクロール",
+            scrollTop: "最下部到達後に一番上まで戻る",
+            dblClick: (w) => `条項内の「${w}」をクリック（どの箇所でも可）`,
+            hold: "紫色の単語を1.5秒間長押し",
+            code: "条項内に表示された確認コードを入力",
+            codePlaceholder: "コード",
             checkbox: "下の同意チェックボックスにチェックを入れる"
           },
           zh: {
-            title: "阅读确认 — 须完成以下 4 项验证：",
-            timer: "至少停留阅读 30 秒",
+            trigger: "如何验证我已阅读该条款？",
+            title: (n) => `阅读确认（须完成以下 ${n} 项）：`,
+            timer: (sec) => `至少停留阅读 ${sec} 秒`,
             words: (c, t) => `点击所有蓝色词语 (${c}/${t})`,
             scroll: "滚动至使用条款文本框最底部",
+            scrollTop: "到达底部后重新滚动回顶部",
+            dblClick: (w) => `点击条款中的“${w}”（任意出现处均可）`,
+            hold: "长按条款内的紫色词语 1.5 秒",
+            code: "输入条款内显示的验证码",
+            codePlaceholder: "验证码",
             checkbox: "勾选下方确认框表示已阅读全部内容"
           },
           ko: {
-            title: "이용약관 열람 확인 (4가지 조건):",
-            timer: "최소 30초 이상 경과",
+            trigger: "이 조항을 읽었는지 어떻게 인증하나요?",
+            title: (n) => `이용약관 열람 확인 (${n}가지 조건):`,
+            timer: (sec) => `최소 ${sec}초 이상 경과`,
             words: (c, t) => `파란색 단어를 모두 클릭 (${c}/${t})`,
             scroll: "이용약관 텍스트 박스 맨 아래까지 스크롤",
+            scrollTop: "맨 아래 도달 후 다시 맨 위로 스크롤",
+            dblClick: (w) => `조항 내 "${w}" 단어를 클릭 (어느 위치든 가능)`,
+            hold: "조항 내 보라색 단어를 1.5초간 길게 누르기",
+            code: "조항 내에 표시된 확인 코드 입력",
+            codePlaceholder: "확인 코드",
             checkbox: "아래 동의 체크박스 선택"
           }
         };
@@ -5646,6 +5717,10 @@ create policy "vault files insert" on storage.objects
           clearInterval(termsVerifyState.timerId);
           termsVerifyState.timerId = null;
         }
+        if (termsVerifyState.holdTimerId) {
+          clearTimeout(termsVerifyState.holdTimerId);
+          termsVerifyState.holdTimerId = null;
+        }
       }
 
       function isTermsAllVerified() {
@@ -5653,8 +5728,25 @@ create policy "vault files insert" on storage.objects
         const timerOk = elapsedMs >= termsVerifyState.requiredSec * 1000;
         const wordsOk = termsVerifyState.clickedWords >= termsVerifyState.totalWords;
         const scrollOk = termsVerifyState.scrolledBottom;
+        const scrollTopOk = termsVerifyState.scrolledTopAfterBottom;
+        const dblOk = termsVerifyState.doubleClicked;
+        const holdOk = termsVerifyState.heldDone;
+        const codeOk = termsVerifyState.codeMatched;
         const chkOk = Boolean(document.getElementById("termsAgreeCheck")?.checked);
-        return { timerOk, wordsOk, scrollOk, chkOk, allOk: timerOk && wordsOk && scrollOk && chkOk, remainingSec: Math.max(0, Math.ceil((termsVerifyState.requiredSec * 1000 - elapsedMs) / 1000)) };
+        const remainingSec = Math.max(0, Math.ceil((termsVerifyState.requiredSec * 1000 - elapsedMs) / 1000));
+
+        const statusMap = {
+          timer: timerOk,
+          blueWords: wordsOk,
+          scrollBottom: scrollOk,
+          scrollTopAfterBottom: scrollTopOk,
+          doubleClickWord: dblOk,
+          holdClause: holdOk,
+          codeInput: codeOk,
+          checkbox: chkOk
+        };
+        const allOk = termsVerifyState.activeMethods.every((m) => Boolean(statusMap[m]));
+        return { timerOk, wordsOk, scrollOk, scrollTopOk, dblOk, holdOk, codeOk, chkOk, statusMap, allOk, remainingSec };
       }
 
       function updateTermsVerifyUI() {
@@ -5669,25 +5761,37 @@ create policy "vault files insert" on storage.objects
           if (badge) badge.textContent = done ? "✓" : "";
           if (lbl) lbl.textContent = text;
         };
-        setRow("termsCheckTimer", v.timerOk, v.timerOk ? s.timer : `${s.timer} (${v.remainingSec}s)`);
+        setRow("termsCheckTimer", v.timerOk, v.timerOk ? s.timer(termsVerifyState.requiredSec) : `${s.timer(termsVerifyState.requiredSec)} (${v.remainingSec}s)`);
         setRow("termsCheckWords", v.wordsOk, s.words(termsVerifyState.clickedWords, termsVerifyState.totalWords));
         setRow("termsCheckScroll", v.scrollOk, s.scroll);
+        setRow("termsCheckScrollTop", v.scrollTopOk, s.scrollTop);
+        setRow("termsCheckDbl", v.dblOk, s.dblClick(termsVerifyState.targetWord || ""));
+        setRow("termsCheckHold", v.holdOk, s.hold);
+        setRow("termsCheckCode", v.codeOk, s.code);
         setRow("termsCheckBox", v.chkOk, s.checkbox);
         const acceptBtn = document.getElementById("termsAcceptBtn");
         if (acceptBtn) acceptBtn.disabled = !v.allOk;
-        if (v.timerOk && termsVerifyState.timerId) stopTermsTimer();
+        const needTimer = termsVerifyState.activeMethods.includes("timer");
+        if ((!needTimer || v.timerOk) && termsVerifyState.timerId) {
+          clearInterval(termsVerifyState.timerId);
+          termsVerifyState.timerId = null;
+        }
       }
 
       function checkTermsScrollBottom() {
         const body = document.getElementById("termsModalBody");
         if (!body) return;
-        if (body.scrollHeight <= body.clientHeight + 4 || body.scrollTop + body.clientHeight >= body.scrollHeight - 6) {
+        const noScroll = body.scrollHeight <= body.clientHeight + 4;
+        if (noScroll || body.scrollTop + body.clientHeight >= body.scrollHeight - 8) {
           termsVerifyState.scrolledBottom = true;
+          if (noScroll) termsVerifyState.scrolledTopAfterBottom = true;
+        } else if (termsVerifyState.scrolledBottom && body.scrollTop <= 8) {
+          termsVerifyState.scrolledTopAfterBottom = true;
         }
         updateTermsVerifyUI();
       }
 
-      function highlightRandomTermsWords(bodyEl, count = 5) {
+      function pickTermsTextCandidates(bodyEl) {
         const candidates = [];
         const skipTags = new Set(["SCRIPT", "STYLE", "CODE", "BUTTON", "INPUT"]);
         const isCJK = state.lang === "ja" || state.lang === "zh";
@@ -5696,6 +5800,7 @@ create policy "vault files insert" on storage.objects
         while ((node = walker.nextNode())) {
           const parent = node.parentElement;
           if (!parent || skipTags.has(parent.tagName)) continue;
+          if (parent.closest(".terms-verify-box, .terms-verify-trigger, .terms-verify-trigger-item, .terms-blue-word, .terms-dbl-word, .terms-hold-word, .terms-inline-code")) continue;
           const val = node.nodeValue || "";
           if (!val.trim()) continue;
           if (isCJK) {
@@ -5712,13 +5817,17 @@ create policy "vault files insert" on storage.objects
             }
           }
         }
-        // Shuffle candidates randomly for each user/open
         for (let i = candidates.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
           const tmp = candidates[i];
           candidates[i] = candidates[j];
           candidates[j] = tmp;
         }
+        return candidates;
+      }
+
+      function wrapRandomTermsWord(bodyEl, className, count = 1, extraAttrs = {}) {
+        const candidates = pickTermsTextCandidates(bodyEl);
         const selected = [];
         const usedNormalized = new Set();
         const usedRanges = new Map();
@@ -5726,7 +5835,6 @@ create policy "vault files insert" on storage.objects
           const arr = usedRanges.get(item.node) || [];
           return arr.some((r) => !(item.end <= r.start || item.start >= r.end));
         };
-        // First pass: strictly unique words (never more than 1 highlight on the same word)
         for (const item of candidates) {
           if (selected.length >= count) break;
           const norm = item.word.toLowerCase();
@@ -5736,7 +5844,6 @@ create policy "vault files insert" on storage.objects
           usedRanges.get(item.node).push({ start: item.start, end: item.end });
           selected.push(item);
         }
-        // Fallback if text is unusually short with < 5 unique words
         if (selected.length < count) {
           for (const item of candidates) {
             if (selected.length >= count) break;
@@ -5746,7 +5853,6 @@ create policy "vault files insert" on storage.objects
             selected.push(item);
           }
         }
-        // Apply highlights grouped by text node in reverse offset order
         const byNode = new Map();
         for (const item of selected) {
           if (!byNode.has(item.node)) byNode.set(item.node, []);
@@ -5759,16 +5865,186 @@ create policy "vault files insert" on storage.objects
             const after = curNode.splitText(it.end);
             const wordNode = curNode.splitText(it.start);
             const span = document.createElement("span");
-            span.className = "terms-blue-word";
+            span.className = className;
             span.setAttribute("role", "button");
             span.setAttribute("tabindex", "0");
             span.setAttribute("data-no-i18n", "1");
+            Object.entries(extraAttrs).forEach(([k, v]) => span.setAttribute(k, v));
             span.textContent = wordNode.nodeValue;
             wordNode.parentNode.replaceChild(span, wordNode);
             void after;
           }
         });
         return selected.length;
+      }
+
+      function highlightRandomTermsWords(bodyEl, count = 5) {
+        return wrapRandomTermsWord(bodyEl, "terms-blue-word", count);
+      }
+
+      function wrapAllOccurrencesOfRandomWord(bodyEl, className) {
+        const candidates = pickTermsTextCandidates(bodyEl);
+        if (!candidates.length) return "";
+        const chosenWord = candidates[0].word;
+        const targetLower = chosenWord.toLowerCase();
+        const isCJK = state.lang === "ja" || state.lang === "zh";
+        const skipTags = new Set(["SCRIPT", "STYLE", "CODE", "BUTTON", "INPUT"]);
+        const matchesByNode = new Map();
+        const walker = document.createTreeWalker(bodyEl, NodeFilter.SHOW_TEXT);
+        let node;
+        while ((node = walker.nextNode())) {
+          const parent = node.parentElement;
+          if (!parent || skipTags.has(parent.tagName)) continue;
+          if (parent.closest(".terms-verify-box, .terms-verify-trigger, .terms-verify-trigger-item, .terms-blue-word, .terms-dbl-word, .terms-hold-word, .terms-inline-code")) continue;
+          const val = node.nodeValue || "";
+          if (!val.trim()) continue;
+          const re = isCJK ? /[぀-ヿ㐀-鿿가-힯]{2,4}/g : /[؀-ۿa-zA-Z가-힯]{3,}/g;
+          let m;
+          while ((m = re.exec(val)) !== null) {
+            if (m[0].toLowerCase() === targetLower) {
+              if (!matchesByNode.has(node)) matchesByNode.set(node, []);
+              matchesByNode.get(node).push({ start: m.index, end: m.index + m[0].length });
+            }
+          }
+        }
+        matchesByNode.forEach((items, textNode) => {
+          items.sort((a, b) => b.start - a.start);
+          let curNode = textNode;
+          for (const it of items) {
+            const after = curNode.splitText(it.end);
+            const wordNode = curNode.splitText(it.start);
+            const span = document.createElement("span");
+            span.className = className;
+            span.setAttribute("data-no-i18n", "1");
+            span.textContent = wordNode.nodeValue;
+            wordNode.parentNode.replaceChild(span, wordNode);
+            void after;
+          }
+        });
+        return chosenWord;
+      }
+
+      function chooseTermsVerificationCombo() {
+        const pool = ["timer", "blueWords", "scrollBottom", "scrollTopAfterBottom", "doubleClickWord", "holdClause", "codeInput"];
+        const timerOptions = [15, 20, 25, 30];
+        const wordOptions = [3, 4, 5, 6];
+        const shuffle = (arr) => {
+          const copy = arr.slice();
+          for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = copy[i];
+            copy[i] = copy[j];
+            copy[j] = tmp;
+          }
+          return copy;
+        };
+
+        let lastMethods = [];
+        try {
+          const rawLast = safeLocalGet(STORAGE_TERMS_LAST_SIG_KEY, "");
+          if (Array.isArray(rawLast)) {
+            lastMethods = rawLast;
+          } else if (typeof rawLast === "string" && rawLast) {
+            const methodPart = rawLast.split("|")[0] || "";
+            lastMethods = methodPart.split(",").map((s) => s.trim()).filter(Boolean);
+          }
+        } catch (_) {
+          lastMethods = [];
+        }
+        const lastSet = new Set(lastMethods);
+        const lastSigKey = lastMethods.slice().sort().join(",");
+
+        let chosen = [];
+        let fresh = shuffle(pool.filter((m) => !lastSet.has(m)));
+        let previous = shuffle(pool.filter((m) => lastSet.has(m)));
+
+        // Prioritize methods that were NOT used last time
+        const desiredCount = Math.min(fresh.length >= 4 ? 3 + Math.floor(Math.random() * 2) : 3, pool.length);
+        for (const m of fresh) {
+          if (chosen.length >= desiredCount) break;
+          chosen.push(m);
+        }
+        for (const m of previous) {
+          if (chosen.length >= desiredCount) break;
+          chosen.push(m);
+        }
+
+        // Keep scroll dependency valid without duplicating
+        if (chosen.includes("scrollTopAfterBottom") && !chosen.includes("scrollBottom")) {
+          if (fresh.includes("scrollBottom")) {
+            chosen.push("scrollBottom");
+          } else {
+            // If scrollBottom was used last time and we already have 3 fresh methods, swap scrollTopAfterBottom for another fresh method if available
+            const altFresh = fresh.find((m) => !chosen.includes(m) && m !== "scrollTopAfterBottom");
+            if (altFresh) {
+              chosen = chosen.filter((m) => m !== "scrollTopAfterBottom");
+              chosen.push(altFresh);
+            } else {
+              chosen.push("scrollBottom");
+            }
+          }
+        }
+
+        // Guarantee method-set signature differs from previous even if only 1-2 items overlapped
+        const newSigKey = chosen.slice().sort().join(",");
+        if (newSigKey === lastSigKey) {
+          const alt = pool.find((m) => !chosen.includes(m));
+          if (alt) chosen[0] = alt;
+        }
+
+        const requiredSec = timerOptions[Math.floor(Math.random() * timerOptions.length)];
+        const blueCount = wordOptions[Math.floor(Math.random() * wordOptions.length)];
+        const code = String(1000 + Math.floor(Math.random() * 9000));
+        const finalSig = chosen.slice().sort().join(",");
+
+        safeLocalSet(STORAGE_TERMS_LAST_SIG_KEY, finalSig);
+        return { methods: [...chosen, "checkbox"], requiredSec, blueCount, code, sig: finalSig };
+      }
+
+      function insertTermsVerifyTrigger(bodyEl, triggerText) {
+        const listItems = Array.from(bodyEl.querySelectorAll("ol > li, ul > li"));
+        const lastPos = safeLocalGet(STORAGE_TERMS_LAST_POS_KEY, -1);
+
+        const triggerBtn = document.createElement("span");
+        triggerBtn.id = "termsVerifyTrigger";
+        triggerBtn.className = "terms-verify-trigger";
+        triggerBtn.setAttribute("role", "button");
+        triggerBtn.setAttribute("tabindex", "0");
+        triggerBtn.setAttribute("data-no-i18n", "1");
+        triggerBtn.textContent = triggerText;
+
+        if (listItems.length >= 2) {
+          const slotCount = listItems.length - 1; // strictly between two clause items
+          let slot = Math.floor(Math.random() * slotCount);
+          if (slotCount > 1 && slot === lastPos) {
+            slot = (slot + 1 + Math.floor(Math.random() * (slotCount - 1))) % slotCount;
+          }
+          safeLocalSet(STORAGE_TERMS_LAST_POS_KEY, slot);
+          const wrapper = document.createElement("li");
+          wrapper.className = "terms-verify-trigger-item";
+          wrapper.setAttribute("data-no-i18n", "1");
+          wrapper.appendChild(triggerBtn);
+          const target = listItems[slot];
+          target.parentNode.insertBefore(wrapper, target.nextSibling);
+          return wrapper;
+        }
+
+        const pWrapper = document.createElement("p");
+        pWrapper.style.margin = "8px 0";
+        pWrapper.setAttribute("data-no-i18n", "1");
+        pWrapper.appendChild(triggerBtn);
+        const paras = Array.from(bodyEl.querySelectorAll("p"));
+        if (paras.length >= 2) {
+          const slotCount = paras.length - 1;
+          let slot = Math.floor(Math.random() * slotCount);
+          if (slotCount > 1 && slot === lastPos) slot = (slot + 1) % slotCount;
+          safeLocalSet(STORAGE_TERMS_LAST_POS_KEY, slot);
+          paras[slot].parentNode.insertBefore(pWrapper, paras[slot].nextSibling);
+        } else {
+          safeLocalSet(STORAGE_TERMS_LAST_POS_KEY, Math.floor(Math.random() * 100));
+          bodyEl.appendChild(pWrapper);
+        }
+        return pWrapper;
       }
 
       function openTermsModal({ title, htmlBody, agreeText, mandatory = true, onAccept }) {
@@ -5781,24 +6057,80 @@ create policy "vault files insert" on storage.objects
         bodyEl.innerHTML = htmlBody;
         bodyEl.scrollTop = 0;
 
-        // Pick 5 unique random blue words inside terms text (before appending verification box)
-        const totalBlue = highlightRandomTermsWords(bodyEl, 5);
-
-        // Append 4-condition read verification box at the end of terms text
+        const combo = chooseTermsVerificationCombo();
         const s = getTermsVerifyStrings(state.lang);
+
+        // Insert normal-looking trigger text randomly between two clauses BEFORE highlighting words
+        const triggerContainer = insertTermsVerifyTrigger(bodyEl, s.trigger);
+
+        let totalBlue = 0;
+        if (combo.methods.includes("blueWords")) {
+          totalBlue = highlightRandomTermsWords(bodyEl, combo.blueCount);
+          if (totalBlue === 0) {
+            combo.methods = combo.methods.filter((m) => m !== "blueWords");
+          }
+        }
+
+        let targetWordChosen = "";
+        if (combo.methods.includes("doubleClickWord")) {
+          targetWordChosen = wrapAllOccurrencesOfRandomWord(bodyEl, "terms-dbl-word");
+          if (!targetWordChosen) {
+            combo.methods = combo.methods.filter((m) => m !== "doubleClickWord");
+          }
+        }
+
+        let hasHold = false;
+        if (combo.methods.includes("holdClause")) {
+          hasHold = wrapRandomTermsWord(bodyEl, "terms-hold-word", 1) > 0;
+          if (!hasHold) {
+            combo.methods = combo.methods.filter((m) => m !== "holdClause");
+          }
+        }
+
+        if (combo.methods.includes("codeInput")) {
+          const clauses = Array.from(bodyEl.querySelectorAll("li:not(.terms-verify-trigger-item), p"));
+          const targetClause = clauses.length > 0 ? clauses[Math.floor(Math.random() * clauses.length)] : bodyEl;
+          const codeSpan = document.createElement("span");
+          codeSpan.className = "terms-inline-code";
+          codeSpan.setAttribute("data-no-i18n", "1");
+          codeSpan.textContent = ` (${combo.code})`;
+          targetClause.appendChild(codeSpan);
+        }
+
+        // Build hidden verification box (revealed only when user clicks the inline trigger)
         const verifyBox = document.createElement("div");
-        verifyBox.className = "terms-verify-box";
+        verifyBox.id = "termsVerifyBox";
+        verifyBox.className = "terms-verify-box hidden";
         verifyBox.setAttribute("data-no-i18n", "1");
+
+        const rowDefs = {
+          timer: `<li class="terms-verify-item" id="termsCheckTimer"><span class="terms-verify-badge"></span><span class="terms-verify-label"></span></li>`,
+          blueWords: `<li class="terms-verify-item" id="termsCheckWords"><span class="terms-verify-badge"></span><span class="terms-verify-label"></span></li>`,
+          scrollBottom: `<li class="terms-verify-item" id="termsCheckScroll"><span class="terms-verify-badge"></span><span class="terms-verify-label"></span></li>`,
+          scrollTopAfterBottom: `<li class="terms-verify-item" id="termsCheckScrollTop"><span class="terms-verify-badge"></span><span class="terms-verify-label"></span></li>`,
+          doubleClickWord: `<li class="terms-verify-item" id="termsCheckDbl"><span class="terms-verify-badge"></span><span class="terms-verify-label"></span></li>`,
+          holdClause: `<li class="terms-verify-item" id="termsCheckHold"><span class="terms-verify-badge"></span><span class="terms-verify-label"></span></li>`,
+          codeInput: `<li class="terms-verify-item" id="termsCheckCode"><span class="terms-verify-badge"></span><span class="terms-verify-label"></span></li>`,
+          checkbox: `<li class="terms-verify-item" id="termsCheckBox"><span class="terms-verify-badge"></span><span class="terms-verify-label"></span></li>`
+        };
+
+        const codeRowHtml = combo.methods.includes("codeInput")
+          ? `<div class="terms-code-row"><input id="termsCodeInput" class="terms-code-input" type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="${escapeHtml(s.codePlaceholder)}" /></div>`
+          : "";
+
         verifyBox.innerHTML = `
-          <div class="terms-verify-box-title">${escapeHtml(s.title)}</div>
+          <div class="terms-verify-box-title">${escapeHtml(s.title(combo.methods.length))}</div>
           <ul class="terms-verify-list">
-            <li class="terms-verify-item" id="termsCheckTimer"><span class="terms-verify-badge"></span><span class="terms-verify-label"></span></li>
-            <li class="terms-verify-item" id="termsCheckWords"><span class="terms-verify-badge"></span><span class="terms-verify-label"></span></li>
-            <li class="terms-verify-item" id="termsCheckScroll"><span class="terms-verify-badge"></span><span class="terms-verify-label"></span></li>
-            <li class="terms-verify-item" id="termsCheckBox"><span class="terms-verify-badge"></span><span class="terms-verify-label"></span></li>
+            ${combo.methods.map((m) => rowDefs[m] || "").join("")}
           </ul>
+          ${codeRowHtml}
         `;
-        bodyEl.appendChild(verifyBox);
+
+        if (triggerContainer && triggerContainer.parentNode) {
+          triggerContainer.parentNode.insertBefore(verifyBox, triggerContainer.nextSibling);
+        } else {
+          bodyEl.appendChild(verifyBox);
+        }
 
         document.getElementById("termsAgreeLabel").textContent = trPhrase(agreeText || "أقر بقراءة الشروط والموافقة عليها", state.lang);
         const chk = document.getElementById("termsAgreeCheck");
@@ -5812,14 +6144,25 @@ create policy "vault files insert" on storage.objects
         declineBtn.style.display = mandatory ? "none" : "inline-flex";
 
         termsVerifyState.startAt = Date.now();
-        termsVerifyState.requiredSec = 30;
+        termsVerifyState.requiredSec = combo.requiredSec;
         termsVerifyState.totalWords = totalBlue;
         termsVerifyState.clickedWords = 0;
         termsVerifyState.scrolledBottom = false;
+        termsVerifyState.scrolledTopAfterBottom = false;
+        termsVerifyState.doubleClicked = false;
+        termsVerifyState.targetWord = targetWordChosen;
+        termsVerifyState.heldDone = false;
+        termsVerifyState.holdStartAt = 0;
+        termsVerifyState.codeRequired = combo.code;
+        termsVerifyState.codeMatched = false;
+        termsVerifyState.activeMethods = combo.methods;
+        termsVerifyState.methodsRevealed = false;
 
         openModal("termsModal");
         updateTermsVerifyUI();
-        termsVerifyState.timerId = setInterval(updateTermsVerifyUI, 250);
+        if (combo.methods.includes("timer")) {
+          termsVerifyState.timerId = setInterval(updateTermsVerifyUI, 250);
+        }
         requestAnimationFrame(() => checkTermsScrollBottom());
       }
 
@@ -5856,8 +6199,9 @@ create policy "vault files insert" on storage.objects
           });
         } else {
           // Guest (no account): show EVERY time they enter
+          const everySuffix = { ar: " (كل مرة)", en: " (Every Time)", ja: "（毎回）", zh: "（每次）", ko: " (매번)" }[state.lang] || " (Every Time)";
           openTermsModal({
-            title: getLangPack().termsSiteTitle,
+            title: `${getLangPack().termsSiteTitle}${everySuffix}`,
             htmlBody: getSiteTermsHtml(),
             agreeText: getLangPack().termsAgreeDefault,
             mandatory: true,
@@ -5869,7 +6213,18 @@ create policy "vault files insert" on storage.objects
       }
 
       function ensureUploadTermsAccepted(onReady) {
-        const key = state.currentUser ? `user:${state.currentUser.username}` : "guest";
+        if (!state.currentUser) {
+          // Guest (no account): prompt every time
+          openTermsModal({
+            title: getLangPack().termsUploadTitle,
+            htmlBody: getUploadTermsHtml(),
+            agreeText: getLangPack().termsAgreeDefault,
+            mandatory: false,
+            onAccept: () => { onReady(); }
+          });
+          return;
+        }
+        const key = `user:${state.currentUser.username}`;
         const map = safeLocalGet(STORAGE_UPLOAD_TERMS_KEY, {});
         if (map && map[key]) {
           onReady();
@@ -5892,361 +6247,572 @@ create policy "vault files insert" on storage.objects
 
 
       const ACTION_TERMS_DEFS = {
-        download: {
-          ar: {
-            title: "شروط تحميل الملفات (لأول مرة)",
-            agree: "أقر بقراءة شروط التحميل والموافقة عليها",
-            items: [
-              "أدرك أن الموقع تطبيق ثابت ولا يفحص الملفات عبر خادم مكافحة فيروسات تلقائي، لذا أنصح بفحص الملف قبل فتحه أو تشغيله.",
-              "أتعهد باستخدام الملفات المحمّلة لأغراض مشروعة فقط واحترام حقوق الملكية الفكرية لأصحابها.",
-              "أدرك أن المسؤول الوحيد عن الملف هو الرافع ما لم يكتب صراحةً في وصف الملف أو شروطه أن المسؤول الوحيد هو المستخدم.",
-              "أدرك أن صاحب الموقع يبذل جهداً معقولاً دون ضمان 100%، ولا يتحمل مسؤولية أي ضرر غير مقصود (بحدود ما يسمح به القانون).",
-              "دلالة علامات التوثيق من السيرفر: ✓ زرقاء (موثّق)، ? صفراء (قيد الفحص/مراجعة الكريتور)، ! صفراء (تعذّر الفحص — افحصه يدوياً)، ! حمراء (فشل الفحص)، وبدون علامة (غير موثّق)."
-            ]
-          },
-          en: {
-            title: "File Download Terms (First Time)",
-            agree: "I have read and accept the download terms",
-            items: [
-              "I understand this is a static app and does not automatically run server-side antivirus scans; I should scan files independently before opening or running them.",
-              "I agree to use downloaded files lawfully and respect intellectual property rights.",
-              "I understand the uploader is solely responsible for the file unless they explicitly state in its description or terms that the downloading user is solely responsible.",
-              "I understand the site owner makes reasonable efforts (not a 100% guarantee) and bears no liability for unintended damage to the maximum extent permitted by law.",
-              "Server badge meanings: Blue ✓ (verified), Yellow ? (pending scan/review), Yellow ! (unable to scan — manual check required), Red ! (failed check), and no badge (unverified)."
-            ]
-          },
-          ja: {
-            title: "ファイルダウンロード規約（初回）",
-            agree: "ダウンロード規約を読み、同意します",
-            items: [
-              "本サイトは静的アプリであり自動ウイルス検査は行われないため、実行前に各自で安全確認を行うことを理解します。",
-              "ダウンロードしたファイルを適法に利用し、知的財産権を尊重することに同意します。",
-              "説明や個別規約で利用者が単独責任を負うと明記されている場合を除き、ファイルの単独責任は投稿者にあることを理解します。",
-              "運営者は合理的な努力のみを行い100%を保証せず、意図しない損害について法令の許容範囲内で責任を負わないことを理解します。",
-              "サーバー認証バッジ: 青 ✓（認証済み）、黄 ?（検査・確認待ち）、黄 !（検査不可・手動確認必須）、赤 !（検査不合格）、バッジなし（未認証）。"
-            ]
-          },
-          zh: {
-            title: "文件下载条款（首次）",
-            agree: "我已阅读并同意文件下载条款",
-            items: [
-              "本人理解本站为静态应用，不提供服务器端自动查杀，打开或运行文件前应自行检测安全。",
-              "本人承诺仅以合法方式使用下载的文件，并尊重他人的知识产权。",
-              "本人理解文件责任由上传者独自承担，除非上传者在说明或附加条款中明确声明由下载使用者独自承担。",
-              "本人理解站长仅尽合理努力（不作 100% 保证），在法律允许的最大范围内不对任何非故意损害承担责任。",
-              "服务器认证徽章含义：蓝 ✓（已认证）、黄 ?（检测/审核中）、黄 !（无法检测——须手动查杀）、红 !（检测未通过）、无徽章（未认证）。"
-            ]
-          },
-          ko: {
-            title: "파일 다운로드 약관 (최초)",
-            agree: "다운로드 약관을 읽고 동의합니다",
-            items: [
-              "정적 앱 특성상 자동 서버 바이러스 검사가 제공되지 않으므로 실행 전 직접 안전을 확인해야 함을 이해합니다.",
-              "다운로드한 파일을 적법하게 사용하고 지식재산권을 존중할 것에 동의합니다.",
-              "설명 또는 개별 약관에 사용자 단독 책임이라고 명시된 경우를 제외하고 파일의 단독 책임은 업로더에게 있음을 이해합니다.",
-              "운영자는 합리적인 노력만 하며 100%를 보장하지 않고, 법령이 허용하는 범위 내에서 의도치 않은 피해에 책임을 지지 않음을 이해합니다.",
-              "서버 인증 배지 의미: 파란 ✓(인증됨), 노란 ?(검사/검토 대기), 노란 !(검사 불가 — 수동 확인 필수), 빨간 !(검사 실패), 배지 없음(미인증)."
-            ]
-          }
-        },
-        send_message: {
-          ar: {
-            title: "شروط إرسال الرسائل في الدردشة (لأول مرة)",
-            agree: "أقر بقراءة شروط المراسلة والموافقة عليها",
-            items: [
-              "أتعهد باحترام الآخرين وعدم إرسال رسائل مسيئة أو تهديدات أو إزعاج أو محتوى مخالف للقانون أو روابط ضارة.",
-              "أتحمل المسؤولية الكاملة عن محتوى الرسائل التي أرسلها في القنوات العامة أو الخاصة.",
-              "أدرك أنني أحدد سياسة حذف رسالتي (PIN لأصحاب الإرسال، المالك، المالك أو PIN، أو أصحاب الإرسال)، وأن الإدارة قد تزيل الرسائل المخالفة.",
-              "أمتنع عن مشاركة كلمات المرور أو المعلومات الشخصية الحساسة أو الوثائق الرسمية داخل الدردشة."
-            ]
-          },
-          en: {
-            title: "Messaging & Chat Terms (First Time)",
-            agree: "I have read and accept the messaging terms",
-            items: [
-              "I agree to treat others respectfully and not send abusive, threatening, spamming, unlawful, or malicious links/messages.",
-              "I take sole responsibility for the content of messages I send in public or private chats.",
-              "I understand I choose the delete policy for each message (PIN for senders, Owner, Owner/PIN, or Send-permission holders), and moderators may remove violating messages.",
-              "I will not share passwords, sensitive personal data, or government IDs inside chat messages."
-            ]
-          },
-          ja: {
-            title: "メッセージ送信規約（初回）",
-            agree: "メッセージ送信規約を読み、同意します",
-            items: [
-              "他者を尊重し、誹謗中傷・脅迫・スパム・違法内容・悪意あるリンクを送信しないことに同意します。",
-              "全体および個別チャットで送信する内容について単独で責任を負います。",
-              "各メッセージの削除権限（送信権限者PIN・所有者・所有者またはPIN・送信権限者）を設定でき、違反メッセージは削除され得ることを理解します。",
-              "パスワードや機密性の高い個人情報をチャットに書き込まないことに同意します。"
-            ]
-          },
-          zh: {
-            title: "发送消息条款（首次）",
-            agree: "我已阅读并同意聊天消息条款",
-            items: [
-              "本人承诺尊重他人，不发送辱骂、威胁、垃圾信息、违法内容或恶意链接。",
-              "本人对在公开或私信中发送的消息内容独自承担责任。",
-              "本人理解每条消息可设置删除权限（有发送权限者PIN、所有者、所有者或PIN、有发送权限者），违规消息可能被管理员移除。",
-              "本人不在聊天中发送密码、敏感个人数据或证件信息。"
-            ]
-          },
-          ko: {
-            title: "메시지 전송 약관 (최초)",
-            agree: "메시지 이용 약관을 읽고 동의합니다",
-            items: [
-              "타인을 존중하며 욕설, 위협, 스팸, 불법 내용 또는 악성 링크를 보내지 않을 것에 동의합니다.",
-              "전체 및 개인 채팅에 전송하는 메시지 내용에 대해 단독으로 책임을 집니다.",
-              "메시지별 삭제 정책(전송 권한자 PIN, 소유자, 소유자/PIN, 전송 권한자)을 설정하며 위반 메시지는 삭제될 수 있음을 이해합니다.",
-              "비밀번호나 민감한 개인정보를 채팅에 공유하지 않을 것에 동의합니다."
-            ]
-          }
-        },
-        delete_message: {
-          ar: {
-            title: "شروط حذف الرسائل (لأول مرة)",
-            agree: "أقر بقراءة شروط حذف الرسائل والموافقة عليها",
-            items: [
-              "أؤكد أنني أملك الصلاحية النظامية لحذف هذه الرسالة وفق سياسة الحذف المحددة لها أو صلاحية الإشراف المخوّلة لي.",
-              "أدرك أن حذف الرسالة يُخفيها من المحادثة وقد يتعذر استرجاعها لاحقاً.",
-              "أتعهد بعدم إساءة استخدام صلاحية حذف الرسائل لإخفاء مخالفات أو الإضرار بسير المحادثات المشروعة."
-            ]
-          },
-          en: {
-            title: "Message Deletion Terms (First Time)",
-            agree: "I have read and accept the message deletion terms",
-            items: [
-              "I confirm I am authorized to delete this message under its configured delete policy or my assigned moderation permission.",
-              "I understand deleting a message removes it from the thread and it may not be recoverable.",
-              "I agree not to misuse message deletion privileges to conceal violations or disrupt legitimate conversations."
-            ]
-          },
-          ja: {
-            title: "メッセージ削除規約（初回）",
-            agree: "メッセージ削除規約を読み、同意します",
-            items: [
-              "設定された削除権限または付与された管理権限に基づき、削除する正当な権利を有することを確認します。",
-              "削除したメッセージは会話から非表示となり、復元できない場合があることを理解します。",
-              "違反の隠蔽や正当な会話の妨害のために削除権限を悪用しないことに同意します。"
-            ]
-          },
-          zh: {
-            title: "删除消息条款（首次）",
-            agree: "我已阅读并同意删除消息条款",
-            items: [
-              "本人确认有权依据消息的删除策略或本人的管理权限删除该消息。",
-              "本人理解删除后消息将从对话中移除，且可能无法恢复。",
-              "本人承诺不滥用删除权限掩盖违规行为或破坏正常交流。"
-            ]
-          },
-          ko: {
-            title: "메시지 삭제 약관 (최초)",
-            agree: "메시지 삭제 약관을 읽고 동의합니다",
-            items: [
-              "설정된 삭제 정책 또는 부여된 관리 권한에 따라 삭제 권한이 있음을 확인합니다.",
-              "삭제된 메시지는 대화에서 사라지며 복구되지 않을 수 있음을 이해합니다.",
-              "위반 은폐나 정상적인 대화 방해를 위해 삭제 권한을 남용하지 않을 것에 동의합니다."
-            ]
-          }
-        },
-        delete_file: {
-          ar: {
-            title: "شروط حذف الملفات (لأول مرة)",
-            agree: "أقر بقراءة شروط حذف الملفات والموافقة عليها",
-            items: [
-              "أؤكد أنني أملك الحق في حذف هذا الملف وفق سياسة الحذف المحددة له أو صلاحيات الإشراف المخوّلة لي.",
-              "أدرك أن الحذف نهائي وقد يؤدي إلى فقدان الملف لدى جميع المستخدمين دون إمكانية استعادته.",
-              "أتحمل المسؤولية عن التحقق من الملف المستهدف قبل تأكيد الحذف لتجنب الحذف الخاطئ."
-            ]
-          },
-          en: {
-            title: "File Deletion Terms (First Time)",
-            agree: "I have read and accept the file deletion terms",
-            items: [
-              "I confirm I am authorized to delete this file under its delete policy or my moderation permission.",
-              "I understand deletion is permanent and may make the file unavailable to all users with no recovery option.",
-              "I accept responsibility for verifying the target file before confirming deletion."
-            ]
-          },
-          ja: {
-            title: "ファイル削除規約（初回）",
-            agree: "ファイル削除規約を読み、同意します",
-            items: [
-              "削除権限または管理権限に基づき、このファイルを削除する権利を有することを確認します。",
-              "削除は取り消しできず、全ユーザーがファイルを利用できなくなる可能性があることを理解します。",
-              "誤削除を防ぐため、削除前に対象ファイルを確認する責任を負います。"
-            ]
-          },
-          zh: {
-            title: "文件删除条款（首次）",
-            agree: "我已阅读并同意文件删除条款",
-            items: [
-              "本人确认有权依据文件删除策略或管理权限删除该文件。",
-              "本人理解删除为不可逆操作，可能使所有用户无法再访问该文件。",
-              "本人承担在确认删除前核对目标文件的责任，以避免误删。"
-            ]
-          },
-          ko: {
-            title: "파일 삭제 약관 (최초)",
-            agree: "파일 삭제 약관을 읽고 동의합니다",
-            items: [
-              "파일 삭제 정책 또는 관리 권한에 따라 삭제할 권한이 있음을 확인합니다.",
-              "삭제는 영구적이며 복구가 불가능할 수 있음을 이해합니다.",
-              "오삭제를 방지하기 위해 확인 전 대상 파일을 점검할 책임이 있음을 확인합니다."
-            ]
-          }
-        },
-        submit_report: {
-          ar: {
-            title: "شروط إرسال الإبلاغات (لأول مرة)",
-            agree: "أقر بقراءة شروط الإبلاغ والموافقة عليها",
-            items: [
-              "أتعهد بأن يكون البلاغ صادقاً وبحسن نية ومبنياً على مخالفة فعلية، مع الامتناع عن البلاغات الكيدية أو الكاذبة.",
-              "أدرك أن تقديم بلاغ لا يضمن اتخاذ إجراء معيّن بنسبة 100%، لكن الإدارة تبذل جهداً معقولاً لمراجعته.",
-              "أمتنع عن إدراج بيانات شخصية غير ضرورية أو معلومات سرية في نص البلاغ."
-            ]
-          },
-          en: {
-            title: "Reporting & Moderation Terms (First Time)",
-            agree: "I have read and accept the reporting terms",
-            items: [
-              "I agree to submit truthful, good-faith reports about genuine violations and avoid false or abusive reporting.",
-              "I understand submitting a report does not guarantee a 100% specific outcome, though moderators make reasonable efforts to review it.",
-              "I will not include unnecessary sensitive personal data or secrets in the report description."
-            ]
-          },
-          ja: {
-            title: "通報規約（初回）",
-            agree: "通報規約を読み、同意します",
-            items: [
-              "虚偽や悪意ある通報を避け、誠実かつ正確な情報に基づいて通報することに同意します。",
-              "通報によって100%特定の結果が保証されるものではないものの、運営者が合理的に確認することを理解します。",
-              "通報内容に不要な個人情報や機密情報を含めないことに同意します。"
-            ]
-          },
-          zh: {
-            title: "举报条款（首次）",
-            agree: "我已阅读并同意举报条款",
-            items: [
-              "本人承诺如实、善意举报实际违规行为，不进行虚假或恶意举报。",
-              "本人理解提交举报不保证 100% 产生特定结果，但管理员将尽合理努力审核。",
-              "本人不在举报内容中填写不必要的敏感个人信息或机密。"
-            ]
-          },
-          ko: {
-            title: "신고 이용 약관 (최초)",
-            agree: "신고 이용 약관을 읽고 동의합니다",
-            items: [
-              "허위나 악의적 신고를 하지 않고 실제 위반 사항에 대해 성실하게 신고할 것에 동의합니다.",
-              "신고가 특정 결과를 100% 보장하지는 않으나 운영자가 합리적인 범위 내에서 검토함을 이해합니다.",
-              "신고 내용에 불필요한 민감 개인정보나 기밀을 포함하지 않을 것에 동의합니다."
-            ]
-          }
-        },
-        update_avatar: {
-          ar: {
-            title: "شروط تغيير الصورة الشخصية (لأول مرة)",
-            agree: "أقر بقراءة شروط الصورة الشخصية والموافقة عليها",
-            items: [
-              "أؤكد أنني أملك الحق في استخدام الصورة المرفوعة وأنها لا تنتهك حقوق الملكية أو خصوصية الآخرين.",
-              "أتعهد بخلو الصورة من أي محتوى مخالف للقانون أو مسيء أو غير لائق أو منتحل لهوية جهات أو أشخاص.",
-              "أدرك أن الصورة قد تظهر للمستخدمين الآخرين في الموقع، ويمكن للإدارة إزالتها إذا خالفت الشروط."
-            ]
-          },
-          en: {
-            title: "Profile Picture Terms (First Time)",
-            agree: "I have read and accept the profile picture terms",
-            items: [
-              "I confirm I have the right to use this image and it does not infringe third-party rights or privacy.",
-              "I confirm the image contains no unlawful, offensive, explicit, or impersonating content.",
-              "I understand my avatar may be visible to other users and may be removed by moderators if it violates these Terms."
-            ]
-          },
-          ja: {
-            title: "プロフィール画像規約（初回）",
-            agree: "プロフィール画像規約を読み、同意します",
-            items: [
-              "この画像を使用する権利を有し、第三者の権利やプライバシーを侵害しないことを確認します。",
-              "違法・不適切・なりすましに当たる画像でないことを確認します。",
-              "画像は他のユーザーに表示される場合があり、規約違反時は削除される可能性があることを理解します。"
-            ]
-          },
-          zh: {
-            title: "更换头像条款（首次）",
-            agree: "我已阅读并同意头像条款",
-            items: [
-              "本人确认有权使用该图片，且不侵犯他人知识产权或隐私权。",
-              "本人确认图片不含违法、低俗、冒充他人或不当内容。",
-              "本人理解头像可能对其他用户可见，若违规可被管理员移除。"
-            ]
-          },
-          ko: {
-            title: "프로필 사진 약관 (최초)",
-            agree: "프로필 사진 약관을 읽고 동의합니다",
-            items: [
-              "해당 이미지를 사용할 권리가 있으며 제3자의 권리나 개인정보를 침해하지 않음을 확인합니다.",
-              "불법·불쾌감 유발·사칭 콘텐츠가 포함되지 않았음을 확인합니다.",
-              "이미지가 다른 사용자에게 표시될 수 있으며 위반 시 관리자가 삭제할 수 있음을 이해합니다."
-            ]
-          }
-        },
-        create_account: {
-          ar: {
-            title: "شروط إنشاء الحساب (لأول مرة)",
-            agree: "أقر بقراءة شروط إنشاء الحساب والموافقة عليها",
-            items: [
-              "أؤكد استيفاء السن القانوني المطلوب في بلدي لإنشاء حساب أو الحصول على موافقة ولي الأمر عند اللزوم.",
-              "أتحمل المسؤولية الكاملة عن الحفاظ على سرية كلمة المرور وعن جميع الأنشطة التي تتم عبر حسابي.",
-              "ألتزم بعدم انتحال هوية الآخرين أو اختيار اسم مستخدم مسيء أو مخالف للقانون."
-            ]
-          },
-          en: {
-            title: "Account Creation Terms (First Time)",
-            agree: "I have read and accept the account creation terms",
-            items: [
-              "I confirm I meet the minimum legal age in my jurisdiction to create an account (or have parent/guardian consent).",
-              "I am solely responsible for keeping my password confidential and for all activities performed under my account.",
-              "I agree not to impersonate others or choose an offensive or unlawful username."
-            ]
-          },
-          ja: {
-            title: "アカウント作成規約（初回）",
-            agree: "アカウント作成規約を読み、同意します",
-            items: [
-              "居住国の最低年齢要件を満たしていること（または保護者の同意があること）を確認します。",
-              "パスワードの管理およびアカウント上で行われるすべての活動について責任を負います。",
-              "なりすましや不適切・違法なユーザー名を使用しないことに同意します。"
-            ]
-          },
-          zh: {
-            title: "创建账号条款（首次）",
-            agree: "我已阅读并同意创建账号条款",
-            items: [
-              "本人确认已达到所在地区的最低法定年龄（或已获监护人同意）。",
-              "本人对保管密码及账号下发生的一切活动承担全部责任。",
-              "本人承诺不冒充他人，也不使用侮辱性或违法用户名。"
-            ]
-          },
-          ko: {
-            title: "계정 생성 약관 (최초)",
-            agree: "계정 생성 약관을 읽고 동의합니다",
-            items: [
-              "거주 국가의 법정 최소 연령 요건을 충족하거나 법정대리인의 동의를 받았음을 확인합니다.",
-              "비밀번호 보안 유지 및 계정에서 발생하는 모든 활동에 대해 책임을 집니다.",
-              "타인을 사칭하거나 불쾌감·위법성이 있는 사용자명을 사용하지 않을 것에 동의합니다."
-            ]
-          }
-        }
-      };
+  "download": {
+    "ar": {
+      "title": "شروط تحميل الملفات (كل مرة)",
+      "agree": "أقر بقراءة جميع شروط التحميل والموافقة عليها",
+      "meta": "تاريخ السريان: 27 ديسمبر 2026 | المنصة: sharer | النطاق: كل عملية تحميل ملف.",
+      "items": [
+        "طبيعة التطبيق الثابت وعدم الفحص التلقائي: أدرك أن المنصة تطبيق ويب ثابت ولا تُجري فحصاً تلقائياً للفيروسات عبر خادم، ولا تضمن خلو أي ملف من البرمجيات الخبيثة أو الشيفرات الضارة أو التصيد.",
+        "واجب الفحص اليدوي قبل التشغيل: أتعهد بعدم فتح أو تشغيل أي ملف (خاصةً <code>.exe</code> أو السكربتات أو الماكرو أو الأرشيفات) قبل فحصه يدوياً بأداة حماية موثوقة والتحقق من توقيعه الرقمي ومصدره.",
+        "علامات التوثيق من السيرفر فقط: أدرك أن العلامات تعكس حالة المراجعة التقنية ولا تمثل ضماناً مطلقاً: <strong>✓ زرقاء</strong> (موثّق بعد موافقة المالك)، <strong>? صفراء</strong> (قيد الفحص أو بانتظار الكريتور)، <strong>! صفراء</strong> (تعذّر الفحص — يلزم فحص يدوي كامل)، <strong>! حمراء</strong> (فشل الفحص أو الامتداد مزيّف أو غير موقّع رقمياً)، و<strong>بدون علامة</strong> (غير موثّق).",
+        "الاستخدام المشروع واحترام الملكية الفكرية: أتعهد باستخدام الملفات المحمّلة لأغراض قانونية فقط، والتحقق من عدم كونها محمية بحقوق نشر أو علامات تجارية دون ترخيص، وعدم إعادة نشرها بطريقة غير مشروعة.",
+        "توزيع المسؤولية بين الرافع والمحمِّل: أدرك أن المسؤولية الكاملة والوحيدة عن محتوى الملف ومخاطره تقع على <strong>الرافع (ناشر الملف)</strong> حتى لو تأخرت الإزالة بعد الإبلاغ عنه، <strong>إلا إذا</strong> كتب الرافع صراحةً في وصف الملف أو شروطه المرفقة أن المسؤول الوحيد هو <strong>المستخدم (المحمِّل)</strong>.",
+        "مخاطر الأجهزة والبيانات والروابط الخارجية: أتحمل كامل مخاطر فقدان البيانات، تلف الجهاز أو النظام، سرقة الحسابات، أو الانتقال إلى روابط خارجية داخل الملف، ولا أعتمد على المنصة في استعادة أي أضرار ناتجة عن التحميل.",
+        "إخلاء المسؤولية والتعويض وحماية صانع الموقع: تُقدَّم خدمة التحميل «كما هي» دون ضمان 100%؛ وإلى أقصى حد يسمح به القانون، <strong>لا يتحمل صاحب الموقع مطلقاً أي مسؤولية</strong> عن أي ضرر مباشر أو غير مباشر أو غير مقصود ناتج عن التحميل أو الاستخدام، وأتعهد بإبراء ذمته من أي مطالبات ناتجة عن سوء استخدامي.",
+        "الحذف والإبلاغ وقابلية الفصل: يجوز لصاحب الموقع حجب أو إزالة أي ملف أو الامتثال لأمر قانوني في أي وقت دون إشعار. يمكن الإبلاغ عن أي ملف مشبوه عبر قسم الإبلاغات، وإذا بطل أي بند تبقى بقية البنود سارية."
+      ]
+    },
+    "en": {
+      "title": "File Download Terms (Every Time)",
+      "agree": "I have read and accept all download terms",
+      "meta": "Effective Date: December 27, 2026 | Platform: sharer | Scope: Every file download.",
+      "items": [
+        "Static App & No Automated Antivirus: I understand this is a static web app with no automatic server-side antivirus scanning and no guarantee that any file is free of malware, harmful code, or phishing.",
+        "Mandatory Manual Verification Before Running: I agree not to open or execute any file (especially <code>.exe</code>, scripts, macros, or archives) without first scanning it manually with trusted security tools and checking its digital signature and source.",
+        "Server-Only Badge Meanings: Badges reflect technical review state only and are not an absolute guarantee: <strong>Blue ✓</strong> (owner-verified), <strong>Yellow ?</strong> (pending scan/creator review), <strong>Yellow !</strong> (unable to scan — full manual check required), <strong>Red !</strong> (failed scan, spoofed extension, or unsigned), and <strong>No Badge</strong> (unverified).",
+        "Lawful Use & Intellectual Property: I agree to use downloaded files strictly for lawful purposes, verify they do not infringe copyrights or trademarks without license, and refrain from unauthorized redistribution.",
+        "Uploader vs. Downloader Liability: I understand the <strong>uploader/publisher</strong> bears sole responsibility for the file and its risks—including if removal is delayed after a report—<strong>unless</strong> the uploader explicitly states in the file description or attached terms that the <strong>downloading user</strong> is solely responsible.",
+        "Device, Data & External Link Risks: I assume all risks of data loss, device/system damage, credential theft, or external links contained within downloaded files, with no expectation of recovery or compensation from the platform.",
+        "Warranty Disclaimer & Indemnification: Downloads are provided \"as is\" with no 100% guarantee. To the maximum extent permitted by law, the <strong>site owner bears zero liability</strong> for direct, indirect, or unintended damages arising from downloading or using any file, and I indemnify the owner against claims caused by my misuse.",
+        "Removal Rights, Reporting & Severability: The site owner may block or remove any file or comply with valid legal orders at any time without notice. Suspicious files may be reported via the Reports section; remaining clauses stay valid if any clause is unenforceable."
+      ]
+    },
+    "ja": {
+      "title": "ファイルダウンロード規約（毎回）",
+      "agree": "ダウンロード規約をすべて読み、同意します",
+      "meta": "施行日: 2026年12月27日 | プラットフォーム: sharer | 対象: 毎回のダウンロード。",
+      "items": [
+        "静的アプリおよび自動検査の不在: 本サイトは静的アプリでありサーバー側自動ウイルス検査は行われず、マルウェアやフィッシングが含まれないことを保証しないことを理解します。",
+        "実行前の手動安全確認義務: 信頼できるセキュリティツールで手動検査し、電子署名と出所を確認するまでファイル（特に <code>.exe</code>、スクリプト、マクロ、圧縮ファイル）を開いたり実行したりしません。",
+        "サーバー認証バッジの意味: バッジは絶対的な安全保証ではありません: <strong>青 ✓</strong>（認証済み）、<strong>黄 ?</strong>（検査・確認待ち）、<strong>黄 !</strong>（検査不可・手動確認必須）、<strong>赤 !</strong>（検査不合格・拡張子偽装・未署名）、<strong>バッジなし</strong>（未認証）。",
+        "適法利用と知的財産権の尊重: ダウンロードしたファイルを適法な目的のみに利用し、無断転載や著作権・商標権侵害を行わないことに同意します。",
+        "投稿者と利用者の責任配分: 説明や個別規約でダウンロード利用者が単独責任を負うと明記されている場合を除き、<strong>通報後の削除遅延を含め</strong>投稿者が単独責任を負うことを理解します。",
+        "端末・データ・外部リンクのリスク: データ消失、端末損傷、認証情報漏えい、ファイル内外部リンクに関するリスクはすべて利用者が負担します。",
+        "免責・補償・運営者保護: ダウンロードは現状有姿で提供され100%の保証はありません。法令が許容する最大限の範囲で運営者は直接・間接・意図しない損害に一切責任を負わず、不正利用による請求から運営者を免責します。",
+        "削除権限・通報・分離可能性: 運営者は予告なくファイルを遮断・削除し適法な命令に応じることができます。不審なファイルは通報機能で報告でき、一部条項が無効でも残りの条項は有効です。"
+      ]
+    },
+    "zh": {
+      "title": "文件下载条款（每次）",
+      "agree": "我已阅读并同意全部文件下载条款",
+      "meta": "生效日期：2026年12月27日 | 平台：sharer | 适用范围：每次下载文件。",
+      "items": [
+        "静态应用与无自动查杀声明：本人理解本站为静态网页应用，不提供服务器端自动查杀，也不保证任何文件不含病毒、恶意代码或钓鱼内容。",
+        "运行前手动核验义务：在打开或运行任何文件（特别是 <code>.exe</code>、脚本、宏或压缩包）之前，本人承诺使用可信安全工具手动扫描并核实数字签名与来源。",
+        "服务器认证徽章含义：徽章仅代表技术审核状态而非绝对担保：<strong>蓝 ✓</strong>（站长已认证）、<strong>黄 ?</strong>（检测/审核中）、<strong>黄 !</strong>（无法检测——须彻底手动查杀）、<strong>红 !</strong>（检测失败/扩展名伪造/未签名）、<strong>无徽章</strong>（未认证）。",
+        "合法使用与知识产权：本人承诺仅以合法目的使用下载文件，尊重版权与商标权，不作未经授权的传播。",
+        "上传者与下载者责任划分：除上传者在描述或附加条款中明确声明由<strong>下载使用者</strong>独自承担外，文件责任（包括举报后处理或移除延迟的情况）由<strong>上传者</strong>独自承担。",
+        "设备、数据与外部链接风险：本人自行承担因下载引发的数据丢失、设备损坏、账号被盗及文件内外部链接的全部风险。",
+        "免责声明与赔偿保护：下载服务“按现状”提供，不作 100% 保证。在法律允许的最大范围内，<strong>站长不对任何直接、间接或非故意损害承担责任</strong>，本人并就因自身滥用引发的索赔保护站长免责。",
+        "移除权利、举报与可分割性：站长可随时无需通知地屏蔽或移除文件并履行合法命令。发现可疑文件可通过举报入口反馈；个别条款无效不影响其余条款。"
+      ]
+    },
+    "ko": {
+      "title": "파일 다운로드 약관 (매번)",
+      "agree": "모든 다운로드 약관을 읽고 동의합니다",
+      "meta": "시행일: 2026년 12월 27일 | 플랫폼: sharer | 적용 범위: 매회 파일 다운로드.",
+      "items": [
+        "정적 앱 및 자동 검사 미제공: 본 사이트는 정적 웹 앱이며 서버 자동 바이러스 검사가 없고 악성코드·피싱 부재를 보장하지 않음을 이해합니다.",
+        "실행 전 수동 검증 의무: 파일(특히 <code>.exe</code>, 스크립트, 매크로, 압축 파일)을 열거나 실행하기 전에 신뢰할 수 있는 보안 도구로 수동 검사하고 디지털 서명과 출처를 확인합니다.",
+        "서버 인증 배지 의미: 배지는 절대적 안전 보증이 아닙니다: <strong>파란 ✓</strong>(인증됨), <strong>노란 ?</strong>(검사/검토 대기), <strong>노란 !</strong>(검사 불가 — 수동 확인 필수), <strong>빨간 !</strong>(검사 실패/확장자 위조/미서명), <strong>배지 없음</strong>(미인증).",
+        "적법한 이용 및 지식재산권 준수: 다운로드한 파일을 적법한 목적으로만 사용하고 저작권·상표권을 침해하거나 무단 재배포하지 않습니다.",
+        "업로더와 다운로더 책임 배분: 설명이나 개별 약관에 다운로드 사용자가 단독 책임을 진다고 명시되지 않는 한, 신고 후 삭제 지연 경우를 포함해 업로더가 단독 책임을 집니다.",
+        "기기·데이터·외부 링크 위험: 데이터 손실, 기기 손상, 계정 탈취 및 파일 내 외부 링크로 인한 모든 위험은 사용자가 부담합니다.",
+        "면책 및 배상 보호: 다운로드 서비스는 “있는 그대로” 제공되며 100% 보장을 하지 않습니다. 법령이 허용하는 최대 범위 내에서 <strong>운영자는 직접·간접·의도치 않은 피해에 책임을 지지 않습니다</strong>.",
+        "삭제 권한, 신고 및 분리 가능성: 운영자는 사전 통지 없이 파일을 차단·삭제하고 적법한 법적 명령을 이행할 수 있습니다. 일부 조항이 무효여도 나머지 조항은 유지됩니다."
+      ]
+    }
+  },
+  "send_message": {
+    "ar": {
+      "title": "شروط إرسال الرسائل في الدردشة (كل مرة)",
+      "agree": "أقر بقراءة جميع شروط المراسلة والموافقة عليها",
+      "meta": "تاريخ السريان: 27 ديسمبر 2026 | المنصة: sharer | النطاق: كل رسالة مرسلة في الدردشة.",
+      "items": [
+        "الأهلية والاستخدام القانوني: أقر باستيفاء السن القانوني الأدنى في بلدي (أو موافقة ولي الأمر) وبالتزامي بالقوانين المعمول بها وآداب التواصل عند إرسال أي رسالة.",
+        "المحتوى المحظور في الرسائل: يُحظر إرسال المضايقات، التهديدات، خطاب الكراهية، التشهير، التحريض على العنف، الإرهاب، مواد استغلال الأطفال، الاحتيال، التصيد، الروابط الخبيثة، السبام، التكرار المزعج، أو نشر بيانات خاصة/شخصية للغير دون رضا.",
+        "الملكية الفكرية والترخيص التقني: أضمن عدم انتهاك رسالتي لحقوق نشر أو أسرار تجارية، وأمنح المنصة ترخيصاً تقنياً محدوداً لتخزين الرسالة وعرضها للمستلمين وفق إعدادات الدردشة.",
+        "سياسات الحذف وعدم ضمان الخصوصية المطلقة: أدرك أن الرسالة تخضع لسياسة الحذف المختارة (PIN لأصحاب الإرسال / المالك / المالك أو PIN / أصحاب الإرسال)، وأنه لا يمكن ضمان منع المستخدمين الآخرين من نسخ الرسالة أو تصوير الشاشة.",
+        "الإشراف والإزالة الفورية: يجوز للمشرفين المخوّلين وحساب <strong>الصانع</strong> حذف أي رسالة أو تقييد أو حظر الحساب المخالف فوراً ودون إشعار مسبق لحماية المستخدمين والامتثال للنظام.",
+        "الروابط الخارجية ومحتوى الغير: لا يتحمل صاحب الموقع أي مسؤولية عن الروابط أو الادعاءات أو الملفات التي يشاركها المستخدمون في الدردشة؛ ويجب التحقق يدوياً من أي رابط قبل فتحه.",
+        "توزيع المسؤولية والتعويض وحماية صانع الموقع: أتحمل وحدي كامل المسؤولية القانونية عن كل ما أرسله، بما في ذلك إذا تأخرت الإزالة بعد الإبلاغ، وأتعهد بإبراء ذمة صاحب الموقع وتعويضه عن أي مطالبات أو أضرار ناتجة عن رسائلي.",
+        "التعاون القانوني وقابلية الفصل: يحق للمنصة حفظ سجلات الرسائل المخالفة عند اللزوم للامتثال للأوامر القانونية الصحيحة، وإلى أقصى حد يسمح به القانون لا يتحمل صاحب الموقع أي مسؤولية عن أي ضرر غير مقصود، وتبقى بقية البنود سارية إذا بطل أي بند."
+      ]
+    },
+    "en": {
+      "title": "Messaging & Chat Terms (Every Time)",
+      "agree": "I have read and accept all messaging terms",
+      "meta": "Effective Date: December 27, 2026 | Platform: sharer | Scope: Every chat message sent.",
+      "items": [
+        "Eligibility & Lawful Conduct: I confirm I meet the minimum legal age in my jurisdiction (or have guardian consent) and will comply with all applicable laws and respectful communication standards.",
+        "Prohibited Message Content: I will not send harassment, threats, hate speech, defamation, incitement to violence, terrorism, CSAM, fraud, phishing, malicious links, spam, flooding, or non-consensual private/personal data.",
+        "Intellectual Property & Hosting License: I warrant my messages do not infringe copyrights or trade secrets, granting the platform only a limited technical license to store and display them per chat settings.",
+        "Deletion Policies & No Absolute Privacy: I understand messages follow the selected deletion policy (sender PIN / owner / owner or PIN / sender) and that the platform cannot prevent recipients from copying or taking screenshots.",
+        "Moderation & Immediate Removal: Authorized moderators and the <strong>Creator</strong> account may remove violating messages or restrict/ban accounts immediately without prior notice.",
+        "External Links & Third-Party Claims: The site owner bears no responsibility for links, claims, or files shared by chat users; verify any external link independently before opening.",
+        "Sole Liability & Indemnification: I bear sole legal responsibility for every message I send—including if removal is delayed after a report—and agree to indemnify and hold harmless the site owner against claims arising from my messages.",
+        "Legal Cooperation & Severability: The platform may preserve records of violating messages to comply with valid legal orders. To the maximum extent permitted by law, the site owner bears zero liability for unintended harm, and invalid clauses do not affect remaining clauses."
+      ]
+    },
+    "ja": {
+      "title": "メッセージ送信規約（毎回）",
+      "agree": "メッセージ送信規約をすべて読み、同意します",
+      "meta": "施行日: 2026年12月27日 | プラットフォーム: sharer | 対象: 毎回のチャット送信。",
+      "items": [
+        "適格性と適法な利用: 居住国の法定年齢（または保護者の同意）を満たし、適用法令とマナーを遵守することを保証します。",
+        "禁止コンテンツ: 嫌がらせ、脅迫、ヘイトスピーチ、名誉毀損、暴力扇動、テロ、児童搾取、詐欺、フィッシング、悪意あるリンク、スパム、無断の個人情報公開を禁じます。",
+        "知的財産権と表示ライセンス: 送信内容が他者の権利を侵害せず、チャット設定に応じた保存・表示に必要な限定ライセンスのみを付与します。",
+        "削除ポリシーと完全な秘匿性の不在: 選択された削除ポリシーに従うこと、また他者によるコピーやスクリーンショットを完全に防止できないことを理解します。",
+        "管理・即時削除: 権限ある管理者および<strong>Creator</strong>アカウントは、違反メッセージの削除やアカウント制限・停止を予告なく行えます。",
+        "外部リンクと第三者発言の免責: 他のユーザーが共有したリンクや発言について運営者は責任を負いません。",
+        "単独責任と補償: 通報後の削除遅延を含め送信内容の法的責任はすべて送信者が負い、紛争や損害から運営者を免責・補償します。",
+        "法的協力と分離可能性: 適法な法的命令のため違反記録を保持する場合があり、法令の許容範囲内で運営者は意図しない損害に一切責任を負いません。"
+      ]
+    },
+    "zh": {
+      "title": "发送消息条款（每次）",
+      "agree": "我已阅读并同意全部消息发送条款",
+      "meta": "生效日期：2026年12月27日 | 平台：sharer | 适用范围：每次发送聊天消息。",
+      "items": [
+        "资格与合法行为：本人确认达到法定年龄（或已获监护人同意），并遵守相关法律与文明交流规范。",
+        "禁止发送的内容：严禁发送骚扰、威胁、仇恨言论、诽谤、煽动暴力、恐怖主义、儿童剥削、欺诈、钓鱼、恶意链接、垃圾刷屏或未经授权的他人隐私数据。",
+        "知识产权与技术许可：本人保证消息不侵犯他人版权或商业秘密，仅授予平台按设置存储与展示的有限技术许可。",
+        "删除策略与非绝对隐私：本人理解消息受所选删除策略约束，且平台无法阻止其他用户复制或截图。",
+        "审核与即时移除：授权管理员及 <strong>Creator</strong> 账号可无需事先通知地删除违规消息或限制、封禁账号。",
+        "外部链接与第三方内容免责：站长不对用户分享的链接、言论或文件负责，请自行核实链接安全。",
+        "唯一责任与赔偿：本人对所发消息承担全部法律责任（包括举报后移除延迟的情况），并保护站长免受由此引发的索赔与损失。",
+        "执法配合与可分割性：平台可按合法命令留存违规记录；法律允许的最大范围内站长不对非故意损害负责，个别条款无效不影响其余条款。"
+      ]
+    },
+    "ko": {
+      "title": "메시지 전송 약관 (매번)",
+      "agree": "모든 메시지 전송 약관을 읽고 동의합니다",
+      "meta": "시행일: 2026년 12월 27일 | 플랫폼: sharer | 적용 범위: 매회 메시지 전송.",
+      "items": [
+        "자격 및 적법한 행동: 최소 법정 연령(또는 보호자 동의)을 충족하며 관련 법령과 건전한 소통 기준을 준수합니다.",
+        "금지된 메시지 내용: 괴롭힘, 협박, 혐오 표현, 명예훼손, 폭력 선동, 테러, 아동 착취, 사기, 피싱, 악성 링크, 스팸, 무단 개인정보 유출을 금지합니다.",
+        "지식재산권 및 표시 라이선스: 메시지가 타인의 권리를 침해하지 않으며 채팅 설정에 따른 저장·표시에 필요한 제한적 기술 라이선스만 부여합니다.",
+        "삭제 정책 및 절대적 비밀 보장 부재: 메시지는 선택한 삭제 정책을 따르며 타인의 복사·스크린샷을 완전히 차단할 수 없음을 이해합니다.",
+        "관리 및 즉시 삭제: 권한 있는 관리자 및 <strong>Creator</strong> 계정은 사전 통지 없이 위반 메시지를 삭제하거나 계정을 제한·정지할 수 있습니다.",
+        "외부 링크 및 제3자 주장 면책: 사용자가 공유한 링크·주장·파일에 대해 운영자는 책임을 지지 않습니다.",
+        "단독 책임 및 배상: 신고 후 삭제 지연을 포함해 모든 메시지의 법적 책임은 발신자에게 있으며 운영자를 청구·손해로부터 면책·배상합니다.",
+        "법적 협조 및 분리 가능성: 적법한 명령 이행을 위해 위반 기록을 보존할 수 있으며, 법령 허용 범위 내에서 운영자는 의도치 않은 피해에 책임을 지지 않습니다."
+      ]
+    }
+  },
+  "delete_message": {
+    "ar": {
+      "title": "شروط حذف الرسائل (كل مرة)",
+      "agree": "أقر بقراءة جميع شروط حذف الرسائل والموافقة عليها",
+      "meta": "تاريخ السريان: 27 ديسمبر 2026 | المنصة: sharer | النطاق: كل عملية حذف رسالة.",
+      "items": [
+        "التخويل والالتزام بسياسة الحذف: أقر بأنني مخوّل قانونياً وتقنياً بحذف هذه الرسالة وفق السياسة المحددة لها (PIN لأصحاب الإرسال / المالك / المالك أو PIN / أصحاب الإرسال) ودون تجاوز لصلاحيات الغير.",
+        "عدم قابلية الاسترجاع: أدرك أن عملية الحذف نهائية ولا يمكن التراجع عنها، وأن المنصة غير ملزمة بتوفير نسخ احتياطية أو استعادة الرسائل المحذوفة.",
+        "عدم ضمان محو النسخ الخارجية: أتفهم أن الحذف يزيل الرسالة من واجهة المنصة فقط ولا يضمن حذف أي لقطات شاشة أو نسخ محفوظة لدى مستخدمين آخرين أو في ذاكرة المتصفحات المؤقتة.",
+        "حظر إساءة الاستخدام أو إتلاف الأدلة: أتعهد بعدم استخدام ميزة الحذف لإخفاء مخالفات قانونية أو إتلاف أدلة متعلقة بإبلاغات أو تحقيقات أو تحرش أو احتيال.",
+        "الاحتفاظ بالسجلات القانونية والأمنية: يحق للمنصة حفظ البيانات الوصفية أو سجلات التدقيق أو محتوى البلاغات المرتبطة بالرسالة المحذوفة متى استدعى ذلك القانون أو حماية المستخدمين أو حل النزاعات.",
+        "المحددات التقنية ومزامنة التخزين: أدرك أن تأخر المزامنة أو انقطاع الاتصال في التخزين المحلي أو قاعدة البيانات الخارجية (Supabase) قد يؤخر إظهار الحذف أو يفشل العملية دون أي ضمان بنسبة 100%.",
+        "إخلاء المسؤولية وحماية صانع الموقع: أتحمل وحدي كامل المسؤولية عن أي حذف خاطئ أو ناتج عن كشف رمز PIN، ولا يتحمل صاحب الموقع مطلقاً أي مسؤولية عن أي ضرر أو فقدان ناتج عن الحذف إلى أقصى حد يسمح به القانون.",
+        "قابلية الفصل والتحديثات: إذا تبيّن بطلان أي بند تبقى بقية البنود سارية، وتخضع هذه الشروط للقوانين الإلزامية المعمول بها في بلدك."
+      ]
+    },
+    "en": {
+      "title": "Message Deletion Terms (Every Time)",
+      "agree": "I have read and accept all message deletion terms",
+      "meta": "Effective Date: December 27, 2026 | Platform: sharer | Scope: Every message deletion.",
+      "items": [
+        "Authorization & Policy Compliance: I confirm I am authorized to delete this message under its active deletion policy (sender PIN / owner / owner or PIN / sender) without exceeding others' permissions.",
+        "Irreversibility & No Recovery Guarantee: I understand deletion is permanent and cannot be undone, and the platform is not obligated to maintain backups or restore deleted messages.",
+        "No Control Over External Copies: Deletion removes the message from the platform interface only and cannot erase screenshots, copies, or browser caches held by other users.",
+        "No Evidence Destruction or Abuse: I will not use deletion to conceal illegal activity, harassment, fraud, or destroy evidence linked to active reports or investigations.",
+        "Legal Retention & Audit Logs: The platform may retain metadata, audit logs, or report records related to deleted messages where required by law, safety, or dispute resolution.",
+        "Technical & Sync Limitations: Local storage or external database (Supabase) sync delays or outages may delay or interrupt deletion with no 100% uptime guarantee.",
+        "Liability Disclaimer & Owner Protection: I bear sole responsibility for accidental deletion or leaked PIN codes; to the maximum extent permitted by law, the site owner bears zero liability for any loss or harm from deletion.",
+        "Severability & Governing Law: If any clause is unenforceable, remaining clauses remain effective under mandatory applicable law."
+      ]
+    },
+    "ja": {
+      "title": "メッセージ削除規約（毎回）",
+      "agree": "メッセージ削除規約をすべて読み、同意します",
+      "meta": "施行日: 2026年12月27日 | プラットフォーム: sharer | 対象: 毎回のメッセージ削除。",
+      "items": [
+        "権限とポリシー遵守: 設定された削除ポリシーに基づき正当に削除する権限があることを確認します。",
+        "不可逆性と復旧不可: 削除は元に戻せず、運営者に復元・バックアップ義務がないことを理解します。",
+        "外部コピーの制御不可: 削除は本プラットフォーム上に限定され、他者のスクリーンショットやキャッシュは消去されません。",
+        "証拠隠滅の禁止: 違法行為・嫌がらせ・詐欺・通報調査の証拠を隠す目的で削除を利用しません。",
+        "法的記録の保持: 法令遵守や安全・紛争解決のため、関連メタデータや通報記録を保持する場合があります。",
+        "技術的制限: 同期遅延や通信障害により削除反映が遅れる場合があり100%の保証はありません。",
+        "免責と運営者保護: 誤削除やPIN漏えいによる損害は利用者の責任とし、法令の範囲内で運営者は一切責任を負いません。",
+        "分離可能性: 一部条項が無効でも残りの条項は有効です。"
+      ]
+    },
+    "zh": {
+      "title": "删除消息条款（每次）",
+      "agree": "我已阅读并同意全部删除消息条款",
+      "meta": "生效日期：2026年12月27日 | 平台：sharer | 适用范围：每次删除消息。",
+      "items": [
+        "授权与策略合规：本人确认依据该消息的删除策略拥有合法删除权限，不越权操作。",
+        "不可逆与不承诺恢复：删除操作不可撤销，平台无义务保留备份或恢复已删消息。",
+        "外部副本不在控制内：删除仅影响平台界面，无法清除他人截图、转发副本或浏览器缓存。",
+        "严禁毁灭证据：不得借删除掩盖违法、骚扰、欺诈行为或销毁与举报/调查相关的证据。",
+        "合法留存权利：因法律义务、安全或争议解决需要，平台可保留相关元数据及举报记录。",
+        "技术与同步限制：本地存储或外部数据库（Supabase）同步延迟可能影响删除生效时间。",
+        "免责与站长保护：因误删或 PIN 泄露导致的后果由本人承担，法律允许最大范围内站长零责任。",
+        "可分割性：个别条款无效不影响其余条款的效力。"
+      ]
+    },
+    "ko": {
+      "title": "메시지 삭제 약관 (매번)",
+      "agree": "모든 메시지 삭제 약관을 읽고 동의합니다",
+      "meta": "시행일: 2026년 12월 27일 | 플랫폼: sharer | 적용 범위: 매회 메시지 삭제.",
+      "items": [
+        "권한 및 정책 준수: 해당 메시지의 삭제 정책에 따라 정당한 삭제 권한이 있음을 확인합니다.",
+        "복구 불가: 삭제는 영구적이며 플랫폼은 백업·복구 의무를 지지 않습니다.",
+        "외부 사본 통제 불가: 삭제는 플랫폼 화면에만 적용되며 타인의 스크린샷·캐시는 지워지지 않습니다.",
+        "증거 인멸 금지: 불법 행위·괴롭힘·사기·신고 조사 증거를 은폐할 목적으로 삭제하지 않습니다.",
+        "법적 기록 보존: 법령·안전·분쟁 해결을 위해 관련 메타데이터 및 신고 기록을 보존할 수 있습니다.",
+        "기술적 한계: 동기화 지연이나 장애로 삭제 반영이 지연될 수 있으며 100% 보장은 없습니다.",
+        "면책 및 운영자 보호: 오삭제 또는 PIN 유출 책임은 사용자에게 있으며 법령 범위 내에서 운영자는 책임을 지지 않습니다.",
+        "분리 가능성: 일부 조항이 무효여도 나머지 조항은 유지됩니다."
+      ]
+    }
+  },
+  "delete_file": {
+    "ar": {
+      "title": "شروط حذف الملفات (كل مرة)",
+      "agree": "أقر بقراءة جميع شروط حذف الملفات والموافقة عليها",
+      "meta": "تاريخ السريان: 27 ديسمبر 2026 | المنصة: sharer | النطاق: كل عملية حذف ملف.",
+      "items": [
+        "التخويل وسياسة الحذف: أقر بأنني مخوّل بحذف هذا الملف وفق سياسة الحذف المحددة (PIN / المالك / المالك أو PIN / عام) وبأنني لا أعتدي على حقوق مالك الملف أو الغير.",
+        "عدم قابلية الاسترجاع ومسؤولية النسخ الاحتياطي: أدرك أن حذف الملف نهائي ولا يمكن التراجع عنه، وأن عليّ الاحتفاظ بنسخ احتياطية خارجية لملفاتي المهمة لأن المنصة لا تضمن الاستعادة.",
+        "النسخ المحمَّلة والمرايا الخارجية: أتفهم أن الحذف يزيل الملف من المنصة فقط ولا يمكنه سحب أو حذف النسخ التي حمّلها المستخدمون سابقاً أو شاركوها خارج المنصة.",
+        "حظر التملص من المساءلة أو إتلاف الأدلة: أتعهد بعدم حذف ملفات للتهرب من بلاغ أو تحقيق أو مراجعة أمنية أو إخفاء محتوى مخالف للقانون أو حقوق الملكية الفكرية.",
+        "الاحتفاظ القانوني والأمني بالسجلات: يحق للمنصة الاحتفاظ بسجلات التجزئة (Hash) أو البيانات الوصفية أو تفاصيل البلاغات المرتبطة بالملف المحذوف عند اللزوم القانوني أو لحماية المستخدمين.",
+        "أعطال المزامنة والتخزين السحابي: أدرك أن أي تأخر أو خطأ في IndexedDB أو خادم Supabase الخارجي قد يؤدي إلى تأخير إزالة الملف أو عدم اكتمال الحذف فوراً دون ضمان 100%.",
+        "إخلاء المسؤولية والتعويض وحماية صانع الموقع: أتحمل وحدي كامل المسؤولية عن أي حذف خاطئ أو حذف ناتج عن تسريب رمز PIN أو صلاحية عامة، ولا يتحمل صاحب الموقع مطلقاً أي مسؤولية عن فقدان البيانات أو أي ضرر غير مقصود إلى أقصى حد يسمح به القانون.",
+        "قابلية الفصل والتحديثات: تبقى بقية البنود نافذة إذا تبيّن بطلان أي بند، وتخضع هذه الشروط للقوانين الإلزامية المعمول بها."
+      ]
+    },
+    "en": {
+      "title": "File Deletion Terms (Every Time)",
+      "agree": "I have read and accept all file deletion terms",
+      "meta": "Effective Date: December 27, 2026 | Platform: sharer | Scope: Every file deletion.",
+      "items": [
+        "Authorization & Policy Compliance: I confirm I am authorized to delete this file under its active policy (PIN / owner / owner or PIN / public) without violating the uploader's or third parties' rights.",
+        "Irreversibility & Backup Duty: File deletion is permanent and irreversible; I must maintain my own external backups as the platform does not guarantee recovery.",
+        "Previously Downloaded & External Copies: Deletion removes the file from the platform only and cannot recall or erase copies already downloaded or mirrored elsewhere.",
+        "No Evasion or Evidence Destruction: I will not delete files to evade reports, investigations, security reviews, or conceal unlawful or copyright-infringing material.",
+        "Legal & Hash Retention Rights: The platform may preserve hash records, metadata, or report logs tied to deleted files where required by law or user safety.",
+        "Sync & Storage Outages: IndexedDB or external Supabase delays/outages may delay or interrupt deletion with no 100% availability guarantee.",
+        "Liability Disclaimer & Owner Protection: I bear sole responsibility for accidental deletion, leaked PINs, or public-delete actions; to the maximum extent permitted by law, the site owner bears zero liability for data loss or unintended harm.",
+        "Severability & Governing Law: Remaining clauses stay enforceable if any clause is invalidated under mandatory applicable law."
+      ]
+    },
+    "ja": {
+      "title": "ファイル削除規約（毎回）",
+      "agree": "ファイル削除規約をすべて読み、同意します",
+      "meta": "施行日: 2026年12月27日 | プラットフォーム: sharer | 対象: 毎回のファイル削除。",
+      "items": [
+        "権限とポリシー遵守: 選択された削除ポリシーに基づき正当に削除する権限があることを確認します。",
+        "不可逆性とバックアップ義務: 削除は永久的であり復元できないため、重要ファイルは各自でバックアップします。",
+        "既ダウンロードコピーの免責: 削除は本プラットフォーム上のみに適用され、既取得のコピーは消去できません。",
+        "調査回避・証拠隠滅の禁止: 通報・調査・安全確認を逃れる目的で削除しません。",
+        "法的・ハッシュ記録の保持: 法令遵守や安全保護のためハッシュやメタデータ・通報記録を保持する場合があります。",
+        "同期・通信障害: ローカルやSupabase同期の遅延・障害により削除反映が遅れる場合があります。",
+        "免責と運営者保護: 誤削除・PIN漏えい・公開削除による損失は利用者の責任とし、法令の範囲内で運営者は一切責任を負いません。",
+        "分離可能性: 一部条項が無効でも残りの条項は有効です。"
+      ]
+    },
+    "zh": {
+      "title": "删除文件条款（每次）",
+      "agree": "我已阅读并同意全部删除文件条款",
+      "meta": "生效日期：2026年12月27日 | 平台：sharer | 适用范围：每次删除文件。",
+      "items": [
+        "授权与策略合规：本人确认按文件删除策略拥有合法操作权限，不侵害上传者或他人权利。",
+        "不可逆与备份义务：删除不可撤销，请自行保管重要文件备份，平台不保证恢复。",
+        "已下载副本免责：删除仅从平台移除文件，无法撤回他人已下载或外部镜像的副本。",
+        "严禁规避审查：不得为逃避举报、调查、安全审核或隐藏违法侵权内容而删除文件。",
+        "合法记录留存：因法律或安全需要，平台可保留与已删文件相关的哈希、元数据及举报记录。",
+        "同步与故障风险：IndexedDB 或 Supabase 延迟/故障可能导致删除延迟或未立即生效。",
+        "免责与站长保护：因误删、PIN 泄露或公开删除造成的数据丢失由本人负责，法律允许最大范围内站长零责任。",
+        "可分割性：个别条款无效不影响其余条款。"
+      ]
+    },
+    "ko": {
+      "title": "파일 삭제 약관 (매번)",
+      "agree": "모든 파일 삭제 약관을 읽고 동의합니다",
+      "meta": "시행일: 2026년 12월 27일 | 플랫폼: sharer | 적용 범위: 매회 파일 삭제.",
+      "items": [
+        "권한 및 정책 준수: 파일 삭제 정책에 따라 정당한 권한으로 삭제함을 확인합니다.",
+        "복구 불가 및 백업 의무: 삭제는 영구적이며 복구가 보장되지 않으므로 별도 백업을 유지합니다.",
+        "기다운로드 사본 면책: 삭제는 플랫폼에만 적용되며 이미 다운로드된 사본은 회수할 수 없습니다.",
+        "조사 회피·증거 인멸 금지: 신고·조사·보안 검토 회피 또는 불법 자료 은폐 목적으로 삭제하지 않습니다.",
+        "법적·해시 기록 보존: 법령 및 안전을 위해 해시·메타데이터·신고 기록을 보존할 수 있습니다.",
+        "동기화 장애: IndexedDB 또는 Supabase 지연·장애로 삭제가 지연될 수 있습니다.",
+        "면책 및 운영자 보호: 오삭제·PIN 유출·공개 삭제 손실 책임은 사용자에게 있으며 법령 범위 내에서 운영자는 책임을 지지 않습니다.",
+        "분리 가능성: 일부 조항이 무효여도 나머지 조항은 유지됩니다."
+      ]
+    }
+  },
+  "submit_report": {
+    "ar": {
+      "title": "شروط إرسال الإبلاغات (كل مرة)",
+      "agree": "أقر بقراءة جميع شروط الإبلاغ والموافقة عليها",
+      "meta": "تاريخ السريان: 27 ديسمبر 2026 | المنصة: sharer | النطاق: كل بلاغ يتم إرساله.",
+      "items": [
+        "حسن النية ودقة المعلومات: أقر بأن البلاغ صادق ومبني على وقائع حقيقية ومفصّلة، وبدون تضليل أو مبالغة أو تحريف لطبيعة الملف أو الرسالة.",
+        "حظر البلاغات الكيدية والكاذبة: يُحظر إرسال بلاغات كاذبة أو انتقامية أو مكررة أو بغرض الإزعاج أو تعطيل ملفات مشروعة؛ وقد يؤدي ذلك إلى تقييد أو حظر الحساب نهائياً.",
+        "عدم ضمان الاستجابة الفورية أو النتيجة: أدرك أن إرسال البلاغ لا يُلزم المنصة بنتيجة معينة أو إزالة فورية أو ضمان بنسبة 100% لاكتشاف أو منع جميع المخالفات.",
+        "حماية الخصوصية وعدم تضمين بيانات حساسة: أتعهد بعدم إدراج كلمات مرور أو رموز PIN أو بيانات شخصية أو أسرار مالية للغير دون ضرورة قانونية داخل نص البلاغ.",
+        "استمرار مسؤولية الرافع والمخالف: أدرك أن المسؤولية القانونية الكاملة عن المحتوى المخالف تبقى على عاتق <strong>الرافع (ناشر الملف)</strong> أو المرسل <strong>حتى إذا تأخرت ردة الفعل أو الإزالة بعد الإبلاغ عنه</strong>.",
+        "السلطة التقديرية للإشراف والتوثيق: يعود تقييم البلاغات وتحديد علامات التوثيق (✓ / ? / ! / ! حمراء) واتخاذ قرار الإبقاء أو الإزالة أو التصعيد لتقدير المشرفين المخوّلين وحساب <strong>الصانع</strong> فقط.",
+        "إخلاء المسؤولية والتعويض وحماية صانع الموقع: إلى أقصى حد يسمح به القانون، <strong>لا يتحمل صاحب الموقع أي مسؤولية</strong> عن أي تأخر في المراجعة أو عن أي ضرر ناتج عن إجراء إشرافي تم بحسن نية، وأتعهد بتعويضه عن أي مطالبات ناتجة عن بلاغي الكاذب.",
+        "التعاون القانوني وقابلية الفصل: يجوز حفظ سجلات البلاغ والأدلة الفنية وتقديمها للجهات القضائية عند ورود أمر قانوني صحيح، وتبقى بقية البنود سارية إذا بطل أي بند."
+      ]
+    },
+    "en": {
+      "title": "Reporting & Moderation Terms (Every Time)",
+      "agree": "I have read and accept all reporting terms",
+      "meta": "Effective Date: December 27, 2026 | Platform: sharer | Scope: Every submitted report.",
+      "items": [
+        "Good Faith & Accuracy: I confirm my report is truthful, fact-based, detailed, and free of misrepresentation regarding the file or message.",
+        "Ban on False or Malicious Reports: Retaliatory, fabricated, duplicate, or spam reports aimed at disrupting lawful content are prohibited and may lead to account restriction or permanent ban.",
+        "No Guarantee of Immediate Action: Submitting a report does not guarantee a specific outcome, instant removal, or 100% detection/prevention of all violations.",
+        "Privacy & Sensitive Data Restraint: I will not include passwords, PINs, financial secrets, or unnecessary third-party personal data in report text.",
+        "Continued Uploader Liability: Legal responsibility for unlawful content remains solely with the <strong>uploader/sender</strong>, <strong>including if response or removal is delayed after reporting</strong>.",
+        "Moderation & Badge Discretion: Authorized moderators and the <strong>Creator</strong> account hold sole discretion to review reports, assign verification badges (✓ / ? / ! / Red !), retain, remove, or escalate items.",
+        "Liability Disclaimer & Indemnification: To the maximum extent permitted by law, the <strong>site owner bears zero liability</strong> for moderation delays or good-faith actions/inactions, and I indemnify the owner against claims from false reports.",
+        "Legal Cooperation & Severability: Report records and technical evidence may be retained and disclosed under valid legal orders; remaining clauses remain effective if any clause is invalid."
+      ]
+    },
+    "ja": {
+      "title": "通報規約（毎回）",
+      "agree": "通報規約をすべて読み、同意します",
+      "meta": "施行日: 2026年12月27日 | プラットフォーム: sharer | 対象: 毎回の通報送信。",
+      "items": [
+        "誠実さと正確性: 通報内容が事実に基づき正確で、誤解や虚偽を含まないことを確認します。",
+        "虚偽・悪意ある通報の禁止: 報復・虚偽・重複・妨害目的の通報は禁止され、アカウント制限・停止の対象となります。",
+        "即時対応・結果の不保証: 通報は即時削除や特定の結果、100%の検知・防止を保証するものではありません。",
+        "個人情報・機密情報の保護: パスワード、PIN、不要な第三者の個人情報を記載しません。",
+        "投稿者の継続責任: 通報後の削除や対応が遅れた場合を含め、違法コンテンツの責任は投稿者・送信者が負います。",
+        "管理・バッジ判断の裁量: 審査・認証バッジ付与・削除・保持の判断は管理者および<strong>Creator</strong>の裁量に委ねられます。",
+        "免責と補償: 善意の対応や審査遅延について運営者は責任を負わず、虚偽通報による請求から運営者を免責します。",
+        "法的協力と分離可能性: 適法な命令に基づき記録を保持・提供する場合があり、一部条項が無効でも残りは有効です。"
+      ]
+    },
+    "zh": {
+      "title": "举报条款（每次）",
+      "agree": "我已阅读并同意全部举报条款",
+      "meta": "生效日期：2026年12月27日 | 平台：sharer | 适用范围：每次提交举报。",
+      "items": [
+        "善意与真实性：本人确认举报内容真实、基于事实且描述准确，不含误导或夸大。",
+        "严禁恶意与虚假举报：禁止报复性、捏造、重复或干扰合法内容的举报，违者可能被限制或封禁账号。",
+        "不保证即时处理或结果：提交举报不代表承诺立即移除、特定结果或 100% 检出拦截。",
+        "隐私与敏感信息限制：不得在举报中填入密码、PIN 或无关他人的敏感个人信息。",
+        "上传者责任不变：即使举报后处理或移除延迟，违法内容的全部法律责任仍由<strong>上传者/发送者</strong>承担。",
+        "审核与徽章裁量权：审核、认证徽章调整、保留或移除均由授权管理员及 <strong>Creator</strong> 账号独立决定。",
+        "免责与赔偿：法律允许最大范围内站长不对审核延迟或善意处理承担责任，本人对虚假举报导致的索赔承担赔偿。",
+        "执法配合与可分割性：平台可按合法命令留存与提供举报证据；个别条款无效不影响其余条款。"
+      ]
+    },
+    "ko": {
+      "title": "신고 이용 약관 (매번)",
+      "agree": "모든 신고 이용 약관을 읽고 동의합니다",
+      "meta": "시행일: 2026년 12월 27일 | 플랫폼: sharer | 적용 범위: 매회 신고 제출.",
+      "items": [
+        "선의 및 정확성: 신고가 사실에 근거하여 정확하며 허위나 과장이 없음을 확인합니다.",
+        "허위·악의적 신고 금지: 보복·조작·중복·업무방해 목적의 신고는 금지되며 계정 제한·정지될 수 있습니다.",
+        "즉시 조치·결과 미보장: 신고가 즉각 삭제나 특정 결과, 100% 탐지·차단을 보장하지 않습니다.",
+        "민감 정보 기재 금지: 비밀번호, PIN, 불필요한 제3자 개인정보를 포함하지 않습니다.",
+        "업로더 책임 유지: 신고 후 대응·삭제가 지연된 경우를 포함해 불법 콘텐츠 책임은 업로더·발신자에게 있습니다.",
+        "관리 및 배지 재량권: 검토·배지 부여·유지·삭제 여부는 관리자 및 <strong>Creator</strong> 계정의 단독 재량입니다.",
+        "면책 및 배상: 검토 지연이나 선의의 조치에 대해 운영자는 책임을 지지 않으며 허위 신고로 인한 청구를 배상합니다.",
+        "법적 협조 및 분리 가능성: 적법한 명령에 따라 신고 기록을 보존·제출할 수 있으며 일부 조항이 무효여도 나머지는 유지됩니다."
+      ]
+    }
+  },
+  "update_avatar": {
+    "ar": {
+      "title": "شروط تغيير الصورة الشخصية (كل مرة)",
+      "agree": "أقر بقراءة جميع شروط الصورة الشخصية والموافقة عليها",
+      "meta": "تاريخ السريان: 27 ديسمبر 2026 | المنصة: sharer | النطاق: كل تحديث للصورة الشخصية.",
+      "items": [
+        "ملكية الصورة وحقوق الاستخدام: أقر بأنني أملك حقوق الصورة أو أحمل ترخيصاً قانونياً سارياً لاستخدامها ونشرها كصورة شخصية على المنصة.",
+        "المحتوى الصوري المحظور: يُحظر رفع صور إباحية أو خادشة، عنف أو دماء، رموز كراهية أو تطرف، استغلال أطفال، أو صور توحي بشارات توثيق رسمية أو تنتحل هوية المالك/الصانع أو أي جهة.",
+        "خصوصية وموافقة الأشخاص: أتعهد بعدم استخدام صور شخصية لأفراد آخرين أو قُصّر دون موافقتهم الصريحة والمشروعة.",
+        "الترخيص التقني للعرض والتخزين: أمنح المنصة ترخيصاً تقنياً محدوداً لضغط الصورة وتخزينها وعرضها علناً بجانب حسابي وملفاتي ورسائلي وفق إعدادات المنصة.",
+        "عدم ضمان الخصوصية المطلقة أو منع النسخ: أدرك أن الصورة الشخصية ظاهرة للمستخدمين ولا يمكن للمنصة منع حفظها أو تصويرها أو بقائها في ذاكرة التخزين المؤقت.",
+        "الإزالة الفورية والإشراف: يحق للمشرفين المخوّلين وحساب <strong>الصانع</strong> حذف الصورة المخالفة أو إعادة تعيينها أو تقييد الحساب فوراً ودون إشعار مسبق.",
+        "إخلاء المسؤولية والتعويض وحماية صانع الموقع: أتحمل وحدي كامل المسؤولية القانونية عن أي مطالبة تتعلق بالملكية الفكرية أو الخصوصية، ولا يتحمل صاحب الموقع أي مسؤولية عن تلف الصورة أو فقدانها أو أي ضرر غير مقصود، وأتعهد بإبراء ذمته.",
+        "قابلية الفصل والتحديثات: تبقى بقية البنود سارية إذا بطل أي بند، وتخضع هذه الشروط للقوانين الإلزامية المعمول بها."
+      ]
+    },
+    "en": {
+      "title": "Profile Picture Terms (Every Time)",
+      "agree": "I have read and accept all profile picture terms",
+      "meta": "Effective Date: December 27, 2026 | Platform: sharer | Scope: Every avatar update.",
+      "items": [
+        "Image Ownership & Rights: I warrant that I own the image or hold a valid legal license to upload and use it as my profile picture.",
+        "Prohibited Imagery: Explicit/NSFW content, gore/violence, hate/extremist symbols, CSAM, fake official/verification badges, or impersonation of the owner/Creator or any entity are strictly prohibited.",
+        "Third-Party Privacy & Consent: I will not use photos of other individuals or minors without their explicit lawful consent.",
+        "Technical Display License: I grant the platform a limited technical license to compress, store, and publicly display the avatar alongside my profile, files, and messages.",
+        "No Absolute Privacy or Anti-Save Guarantee: Profile pictures are publicly visible, and the platform cannot prevent others from saving, screenshotting, or caching them.",
+        "Immediate Removal & Moderation: Authorized moderators and the <strong>Creator</strong> account may remove or reset violating avatars or restrict accounts immediately without prior notice.",
+        "Liability Disclaimer & Indemnification: I bear sole liability for any IP or privacy claims; the site owner bears zero liability for image corruption, loss, or unintended harm, and I indemnify the owner against related claims.",
+        "Severability & Governing Law: Remaining clauses remain enforceable if any clause is invalid under mandatory applicable law."
+      ]
+    },
+    "ja": {
+      "title": "プロフィール画像規約（毎回）",
+      "agree": "プロフィール画像規約をすべて読み、同意します",
+      "meta": "施行日: 2026年12月27日 | プラットフォーム: sharer | 対象: 毎回の画像変更。",
+      "items": [
+        "権利保有の保証: 使用する画像の著作権または正当な利用許可を保有していることを確認します。",
+        "禁止画像: 性的・暴力的・ヘイト・過激派・児童搾取・偽の公式バッジ・運営者や他者のなりすまし画像を禁止します。",
+        "第三者の同意: 他者や未成年の写真を本人の明示的な同意なく使用しません。",
+        "表示ライセンス: プロフィール・ファイル・メッセージ横での圧縮・保存・公開表示に必要な技術ライセンスを付与します。",
+        "保存防止の不保証: 公開画像のため他者による保存やスクリーンショットを完全に防止できないことを理解します。",
+        "即時削除: 権限ある管理者および<strong>Creator</strong>は違反画像を予告なく削除・初期化できます。",
+        "免責と補償: 権利侵害・プライバシー請求は利用者が全責任を負い、破損・消失等について運営者は責任を負いません。",
+        "分離可能性: 一部条項が無効でも残りの条項は有効です。"
+      ]
+    },
+    "zh": {
+      "title": "更换头像条款（每次）",
+      "agree": "我已阅读并同意全部头像条款",
+      "meta": "生效日期：2026年12月27日 | 平台：sharer | 适用范围：每次更换头像。",
+      "items": [
+        "图片权利保证：本人保证拥有该图片的版权或合法使用授权。",
+        "禁止图像内容：严禁使用色情、暴力血腥、仇恨/极端标志、儿童剥削、伪造官方认证徽章或冒充站长/他人的图片。",
+        "第三方隐私与同意：未经明确合法同意，不得使用他人或未成年人照片。",
+        "技术展示许可：授予平台对头像进行压缩、存储并在账号、文件和消息旁公开展示的有限许可。",
+        "不保证防保存：公开头像无法防止他人保存、截图或浏览器缓存。",
+        "即时移除：授权管理员及 <strong>Creator</strong> 账号可无需事先通知地移除或重置违规头像。",
+        "免责与赔偿：一切知识产权或隐私索赔由本人承担；头像损坏或丢失站长不承担责任。",
+        "可分割性：个别条款无效不影响其余条款。"
+      ]
+    },
+    "ko": {
+      "title": "프로필 사진 약관 (매번)",
+      "agree": "모든 프로필 사진 약관을 읽고 동의합니다",
+      "meta": "시행일: 2026년 12월 27일 | 플랫폼: sharer | 적용 범위: 매회 프로필 사진 변경.",
+      "items": [
+        "이미지 권리 보증: 사용 이미지의 저작권 또는 정당한 사용 허락을 보유했음을 확인합니다.",
+        "금지 이미지: 음란·폭력·혐오/극단주의 상징·아동 착취·가짜 공식 배지·운영자/타인 사칭 이미지를 금지합니다.",
+        "제3자 동의: 타인이나 미성년자의 사진을 명시적 동의 없이 사용하지 않습니다.",
+        "기술적 표시 라이선스: 프로필·파일·메시지 옆에 압축·저장·공개 표시하는 제한적 기술 라이선스를 부여합니다.",
+        "저장 방지 미보장: 공개 이미지이므로 타인의 저장·스크린샷·캐시를 완전히 차단할 수 없습니다.",
+        "즉시 삭제: 관리자 및 <strong>Creator</strong> 계정은 위반 아바타를 사전 통지 없이 삭제·초기화할 수 있습니다.",
+        "면책 및 배상: 지식재산권·사생활 청구는 본인이 부담하며 이미지 손상·손실에 대해 운영자는 책임을 지지 않습니다.",
+        "분리 가능성: 일부 조항이 무효여도 나머지 조항은 유지됩니다."
+      ]
+    }
+  },
+  "create_account": {
+    "ar": {
+      "title": "شروط إنشاء الحساب (كل مرة)",
+      "agree": "أقر بقراءة جميع شروط إنشاء الحساب والموافقة عليها",
+      "meta": "تاريخ السريان: 27 ديسمبر 2026 | المنصة: sharer | النطاق: كل عملية إنشاء حساب جديد.",
+      "items": [
+        "الأهلية والسن القانوني: أقر بأنني أستوفي السن القانوني الأدنى المطلوب في بلدي لإنشاء حساب واستخدام المنصة (أو أمتلك موافقة ولي الأمر عند اللزوم).",
+        "دقة البيانات وحظر الانتحال: أتعهد باختيار اسم مستخدم مشروع وغير مسيء، وعدم انتحال شخصية المالك أو <strong>الصانع</strong> أو أي شخص أو جهة رسمية، وعدم الإيحاء بحمل شارة توثيق غير حقيقية.",
+        "أمن كلمة المرور ورمز PIN: تُحفظ كلمات المرور ورموز PIN كقيم مشفّرة (Hash) وليست نصاً واضحاً؛ وأنا المسؤول الوحيد عن سريتها وعن كل نشاط يتم عبر حسابي.",
+        "منع التحايل والحسابات الوهمية: يُحظر إنشاء حسابات متعددة للتحايل على العقوبات أو الحظر، أو تشغيل روبوتات سبام، أو التلاعب بنظام البلاغات أو التقييمات.",
+        "التخزين المحلي والسحابي ومخاطر المسح: أدرك أن الحساب والبيانات قد تُحفظ محلياً في المتصفح (IndexedDB / localStorage) ما لم يتم ربط Supabase، وأن مسح بيانات المتصفح أو فقدان الجهاز قد يؤدي إلى فقدان الوصول دون ضمان استعادة.",
+        "الخصوصية وحقوق البيانات: لا تتم معالجة إلا البيانات التشغيلية اللازمة لتشغيل الحساب، ويحق للمستخدم طلب الوصول إلى بياناته أو تصحيحها أو حذفها مع مراعاة التزامات الاحتفاظ القانوني والأمني.",
+        "الإشراف والتعليق والحذف: يحق للمشرفين المخوّلين وحساب <strong>الصانع</strong> تقييد أو تعليق أو حذف أي حساب مخالف فوراً ودون إشعار مسبق، وحفظ سجلات الأدلة الفنية عند اللزوم القانوني.",
+        "إخلاء المسؤولية والتعويض وحماية صانع الموقع: تُقدَّم الخدمة «كما هي» دون ضمان استمرارية بنسبة 100%؛ وإلى أقصى حد يسمح به القانون لا يتحمل صاحب الموقع أي مسؤولية عن فقدان الحساب أو أي ضرر غير مقصود، وأتعهد بتعويضه عن أي مطالبات ناتجة عن استخدامي، وتبقى بقية البنود سارية إذا بطل أي بند."
+      ]
+    },
+    "en": {
+      "title": "Account Creation Terms (Every Time)",
+      "agree": "I have read and accept all account creation terms",
+      "meta": "Effective Date: December 27, 2026 | Platform: sharer | Scope: Every new account created.",
+      "items": [
+        "Eligibility & Legal Age: I confirm I meet the minimum legal age in my jurisdiction to create an account (or have guardian consent where required).",
+        "Accurate Info & Anti-Impersonation: I will choose a lawful, non-offensive username and will not impersonate the owner, <strong>Creator</strong>, any individual, or official entity, nor mimic verification badges.",
+        "Password & PIN Security: Passwords and PINs are stored as cryptographic hashes rather than plain text; I am solely responsible for keeping them secret and for all activity under my account.",
+        "No Ban Evasion or Abuse: Creating multiple accounts to bypass bans/penalties, running spam bots, or manipulating reports/ratings is prohibited.",
+        "Local vs. Cloud Storage Notice: Account data may be stored locally in the browser (IndexedDB/localStorage) unless Supabase is connected; clearing browser data or losing a device may result in permanent loss with no recovery guarantee.",
+        "Privacy & Data Rights: Only operational data necessary to run the account is processed; users may request access, correction, or deletion subject to legal and security retention rules.",
+        "Moderation & Termination: Authorized moderators and the <strong>Creator</strong> account may restrict, suspend, or terminate violating accounts immediately without notice and retain technical evidence where legally required.",
+        "As-Is Disclaimer, Indemnification & Severability: Service is provided \"as is\" with no 100% uptime guarantee; to the maximum extent permitted by law, the site owner bears zero liability for account loss or unintended harm, and I indemnify the owner against claims arising from my use."
+      ]
+    },
+    "ja": {
+      "title": "アカウント作成規約（毎回）",
+      "agree": "アカウント作成規約をすべて読み、同意します",
+      "meta": "施行日: 2026年12月27日 | プラットフォーム: sharer | 対象: 毎回の新規アカウント作成。",
+      "items": [
+        "適格性と法定年齢: アカウント作成に必要な法定年齢（または保護者の同意）を満たしていることを確認します。",
+        "なりすましの禁止: 適法で不快でないユーザー名を使用し、運営者・<strong>Creator</strong>・他者・公的機関になりすましません。",
+        "パスワードとPINの保護: 認証情報はハッシュ化保存されますが、秘密保持およびアカウント内の全活動の責任は利用者が負います。",
+        "BAN回避・スパム禁止: 処分回避のための複数アカウント作成、ボット、通報操作を禁止します。",
+        "ローカル/クラウド保存の注意: Supabase未接続時はブラウザ内に保存されるため、データ消去や端末紛失でアクセス不能になる場合があります。",
+        "プライバシーとデータ権利: 運営上必要な最小限のデータのみ処理され、法令上の保持義務を除き閲覧・訂正・削除を求められます。",
+        "停止・削除権限: 権限ある管理者および<strong>Creator</strong>は違反アカウントを予告なく制限・停止・削除できます。",
+        "免責・補償・分離可能性: 現状有姿で提供され100%稼働は保証されません。法令の範囲内で運営者は一切責任を負わず、一部条項が無効でも残りは有効です。"
+      ]
+    },
+    "zh": {
+      "title": "创建账号条款（每次）",
+      "agree": "我已阅读并同意全部账号创建条款",
+      "meta": "生效日期：2026年12月27日 | 平台：sharer | 适用范围：每次创建新账号。",
+      "items": [
+        "资格与法定年龄：本人确认达到创建账号的法定年龄（如须监护人同意则已获得）。",
+        "信息准确与防冒充：使用合法且无冒犯性的用户名，不冒充站长、<strong>Creator</strong>、他人或官方机构。",
+        "密码与 PIN 安全：密码与 PIN 以哈希方式存储；本人独自负责保密及账号下发生的一切活动。",
+        "禁止绕过封禁与滥用：严禁注册小号规避处罚、使用垃圾机器人或操纵举报与评分。",
+        "本地与云端存储提示：未连接 Supabase 时数据保存在浏览器本地，清除缓存或更换设备可能导致无法恢复。",
+        "隐私与数据权利：仅处理账号运行所需的必要数据，可在符合法定留存义务前提下申请访问、更正或删除。",
+        "管理与封禁权：授权管理员及 <strong>Creator</strong> 账号可无需事先通知地限制、暂停或删除违规账号并留存证据。",
+        "按现状免责、赔偿与可分割性：服务“按现状”提供且不保证 100% 可用；法律允许最大范围内站长零责任，个别条款无效不影响其余条款。"
+      ]
+    },
+    "ko": {
+      "title": "계정 생성 약관 (매번)",
+      "agree": "모든 계정 생성 약관을 읽고 동의합니다",
+      "meta": "시행일: 2026년 12월 27일 | 플랫폼: sharer | 적용 범위: 매회 신규 계정 생성.",
+      "items": [
+        "자격 및 법정 연령: 계정 생성에 필요한 법정 연령(또는 보호자 동의)을 충족함을 확인합니다.",
+        "사칭 금지: 적법하고 불쾌감 없는 사용자명을 사용하며 운영자, <strong>Creator</strong>, 타인 및 공식 기관을 사칭하지 않습니다.",
+        "비밀번호 및 PIN 보안: 인증 정보는 해시로 저장되며 비밀 유지와 계정 내 모든 활동의 책임은 본인에게 있습니다.",
+        "제재 회피 및 어뷰징 금지: 제재 우회를 위한 다중 계정, 스팸 봇, 신고 조작을 금지합니다.",
+        "로컬/클라우드 저장 안내: Supabase 미연결 시 브라우저에 저장되므로 캐시 삭제나 기기 분실 시 복구가 보장되지 않습니다.",
+        "개인정보 및 데이터 권리: 운영에 필요한 최소 데이터만 처리하며 법적 보존 의무를 제외하고 열람·정정·삭제를 요청할 수 있습니다.",
+        "정지 및 삭제 권한: 관리자 및 <strong>Creator</strong> 계정은 위반 계정을 사전 통지 없이 제한·정지·삭제하고 증거를 보존할 수 있습니다.",
+        "현 상태 면책, 배상 및 분리 가능성: 서비스는 “있는 그대로” 제공되며 100% 가용성을 보장하지 않습니다. 법령 범위 내에서 운영자는 책임을 지지 않습니다."
+      ]
+    }
+  }
+};
 
       function ensureActionTermsAccepted(actionKey, onReady) {
         const def = ACTION_TERMS_DEFS[actionKey];
         if (!def) { onReady(); return; }
-        const userScope = state.currentUser ? `user:${state.currentUser.username}` : "guest";
-        const key = `${userScope}|${actionKey}`;
+        const pack = def[state.lang] || def.en;
+        const formatActionClause = (it) => {
+          const m = String(it).match(/^([^:：]{2,60})([:：]\s*)([\s\S]*)$/);
+          if (m) return `<strong>${m[1]}${m[2]}</strong>${m[3]}`;
+          return String(it);
+        };
+        const metaHtml = pack.meta ? `<p style="margin-bottom:8px;"><strong>${escapeHtml(pack.meta)}</strong></p>` : "";
+        const htmlBody = `${metaHtml}<ol style="padding-inline-start:18px;display:flex;flex-direction:column;gap:6px;margin:0;">${pack.items.map((it) => `<li>${formatActionClause(it)}</li>`).join("")}</ol>`;
+        if (!state.currentUser) {
+          // Guest (no account): prompt every time
+          openTermsModal({
+            title: pack.title,
+            htmlBody,
+            agreeText: pack.agree,
+            mandatory: false,
+            onAccept: () => { onReady(); }
+          });
+          return;
+        }
+        const key = `user:${state.currentUser.username}|${actionKey}`;
         const map = safeLocalGet(STORAGE_ACTION_TERMS_KEY, {}) || {};
         if (map[key]) { onReady(); return; }
-        const pack = def[state.lang] || def.en;
-        const htmlBody = `<ol style="padding-inline-start:18px;display:flex;flex-direction:column;gap:6px;margin:0;">${pack.items.map((it) => `<li>${escapeHtml(it)}</li>`).join("")}</ol>`;
         openTermsModal({
           title: pack.title,
           htmlBody,
@@ -6268,13 +6834,40 @@ create policy "vault files insert" on storage.objects
           showToast("حسابك معاقَب: ممنوع تحميل الملفات.", "err");
           return;
         }
-        const doDownload = () => {
-          const a = document.createElement("a");
-          a.href = file.dataUrl || "#";
-          a.download = sanitizeFileName(file.name);
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
+        const doDownload = async () => {
+          const targetName = sanitizeFileName(file.name || "file");
+          const url = file.dataUrl || "";
+          if (!url || url === "#") return;
+          const isExternal = /^https?:\/\//i.test(url);
+          if (!isExternal) {
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = targetName;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            return;
+          }
+          try {
+            const res = await fetch(url);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const blob = await res.blob();
+            const objUrl = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = objUrl;
+            a.download = targetName;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(objUrl), 15000);
+          } catch (_) {
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = targetName;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+          }
         };
         ensureActionTermsAccepted("download", () => {
           if (file.terms && file.terms.trim()) {
@@ -6402,6 +6995,7 @@ create policy "vault files insert" on storage.objects
             state.storageBackend = "supabase";
             updateStorageBadge();
             renderAll();
+            showSiteTermsIfNeeded();
             return;
           } catch (err) {
             showToast("تعذر الاتصال بـ Supabase — تم التبديل للوضع المحلي: " + err.message, "warn");
@@ -8659,8 +9253,30 @@ create policy "vault files insert" on storage.objects
         });
 
         // Terms modal controls
-        document.getElementById("termsModalBody").addEventListener("scroll", checkTermsScrollBottom);
-        document.getElementById("termsModalBody").addEventListener("click", (e) => {
+        const termsBodyEl = document.getElementById("termsModalBody");
+        termsBodyEl.addEventListener("scroll", checkTermsScrollBottom);
+        termsBodyEl.addEventListener("click", (e) => {
+          const triggerEl = e.target.closest("#termsVerifyTrigger");
+          if (triggerEl) {
+            const box = document.getElementById("termsVerifyBox");
+            if (box) {
+              const show = box.classList.contains("hidden");
+              box.classList.toggle("hidden", !show);
+              termsVerifyState.methodsRevealed = show;
+              if (show) {
+                box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+              }
+            }
+            return;
+          }
+          const dblClickTarget = e.target.closest(".terms-dbl-word");
+          if (dblClickTarget) {
+            termsBodyEl.querySelectorAll(".terms-dbl-word").forEach((el) => {
+              el.classList.remove("terms-dbl-word");
+            });
+            termsVerifyState.doubleClicked = true;
+            updateTermsVerifyUI();
+          }
           const wordEl = e.target.closest(".terms-blue-word");
           if (!wordEl) return;
           wordEl.classList.remove("terms-blue-word");
@@ -8669,8 +9285,49 @@ create policy "vault files insert" on storage.objects
           termsVerifyState.clickedWords += 1;
           updateTermsVerifyUI();
         });
-        document.getElementById("termsModalBody").addEventListener("keydown", (e) => {
+        termsBodyEl.addEventListener("dblclick", (e) => {
+          const dblEl = e.target.closest(".terms-dbl-word");
+          if (!dblEl) return;
+          dblEl.classList.remove("terms-dbl-word");
+          dblEl.removeAttribute("role");
+          dblEl.removeAttribute("tabindex");
+          termsVerifyState.doubleClicked = true;
+          updateTermsVerifyUI();
+        });
+        const startTermsHold = (e) => {
+          const holdEl = e.target.closest(".terms-hold-word");
+          if (!holdEl || termsVerifyState.heldDone) return;
+          if (termsVerifyState.holdTimerId) clearTimeout(termsVerifyState.holdTimerId);
+          termsVerifyState.holdTimerId = setTimeout(() => {
+            termsVerifyState.holdTimerId = null;
+            termsVerifyState.heldDone = true;
+            holdEl.classList.remove("terms-hold-word");
+            holdEl.removeAttribute("role");
+            holdEl.removeAttribute("tabindex");
+            updateTermsVerifyUI();
+          }, 1500);
+        };
+        const cancelTermsHold = () => {
+          if (termsVerifyState.holdTimerId) {
+            clearTimeout(termsVerifyState.holdTimerId);
+            termsVerifyState.holdTimerId = null;
+          }
+        };
+        termsBodyEl.addEventListener("pointerdown", startTermsHold);
+        termsBodyEl.addEventListener("pointerup", cancelTermsHold);
+        termsBodyEl.addEventListener("pointercancel", cancelTermsHold);
+        termsBodyEl.addEventListener("pointerleave", cancelTermsHold);
+        termsBodyEl.addEventListener("input", (e) => {
+          if (e.target && e.target.id === "termsCodeInput") {
+            const val = (e.target.value || "").trim();
+            termsVerifyState.codeMatched = Boolean(termsVerifyState.codeRequired) && val === termsVerifyState.codeRequired;
+            updateTermsVerifyUI();
+          }
+        });
+        termsBodyEl.addEventListener("keydown", (e) => {
           if (e.key !== "Enter" && e.key !== " ") return;
+          const trig = e.target.closest("#termsVerifyTrigger");
+          if (trig) { e.preventDefault(); trig.click(); return; }
           const wordEl = e.target.closest(".terms-blue-word");
           if (!wordEl) return;
           e.preventDefault();
