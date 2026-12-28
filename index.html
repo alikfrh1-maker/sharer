@@ -9750,6 +9750,12 @@ const accounts = getAccounts();
           const newAcc = { username, displayName, passHash, createdAt: new Date().toISOString() };
           accounts.push(newAcc);
           saveAccountsForever(accounts);
+          const termsMap = safeLocalGet(STORAGE_TERMS_USERS_KEY, {}) || {};
+          if (termsMap[username]) {
+            delete termsMap[username];
+            safeLocalSet(STORAGE_TERMS_USERS_KEY, termsMap);
+            idbMetaSet(STORAGE_TERMS_USERS_KEY, termsMap);
+          }
           state.currentUser = { username, displayName };
           persistSessionForever(state.currentUser);
           updateAuthUI();
@@ -9942,16 +9948,39 @@ const accounts = getAccounts();
             showToast("كلمة المرور غير صحيحة — تعذر حذف الحساب.", "err");
             return;
           }
-          const next = accounts.filter((a) => a.username !== state.currentUser.username);
+          const deletedUsername = state.currentUser.username;
+          const next = accounts.filter((a) => a.username !== deletedUsername);
           await saveAccountsForever(next);
-          state.currentUser = null;
+          // Remove deleted account from saved sessions list so it doesn't stay visible
+          state.sessions = state.sessions.filter((s) => s.username !== deletedUsername);
+          await persistSessionsListForever();
+          // Clear saved site terms acceptance for deleted username
+          const tMap = safeLocalGet(STORAGE_TERMS_USERS_KEY, {}) || {};
+          if (tMap[deletedUsername]) {
+            delete tMap[deletedUsername];
+            safeLocalSet(STORAGE_TERMS_USERS_KEY, tMap);
+            idbMetaSet(STORAGE_TERMS_USERS_KEY, tMap);
+          }
           state.impersonatingFromCreator = false;
-          await persistSessionForever(null);
+          // Switch to another saved session if available instead of kicking to guest mode
+          const nextSession = state.sessions.length > 0 ? state.sessions[0] : null;
           document.getElementById("deleteSelfAccountForm").reset();
-          updateAuthUI();
-          renderAll();
-          closeModal("authModal");
-          showToast("تم حذف حسابك نهائياً.", "ok");
+          if (nextSession) {
+            state.currentUser = { ...nextSession };
+            await persistSessionForever(state.currentUser);
+            updateAuthUI();
+            renderMultiSessionsList();
+            renderAll();
+            showToast(`تم حذف الحساب نهائياً والتبديل إلى @${nextSession.username}.`, "ok");
+          } else {
+            state.currentUser = null;
+            await persistSessionForever(null);
+            updateAuthUI();
+            renderMultiSessionsList();
+            renderAll();
+            closeModal("authModal");
+            showToast("تم حذف حسابك نهائياً.", "ok");
+          }
         });
 
         // Add Another Account (keeps existing sessions signed in!)
