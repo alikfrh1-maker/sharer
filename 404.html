@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <title>sharer</title>
+  <script>
+    (function () {
+      var repo = "/sharer/";
+      var path = window.location.pathname || "";
+      var rest = path.indexOf(repo) === 0 ? path.slice(repo.length) : path.replace(/^\/+/, "");
+      var target = repo + (rest ? "#" + rest : "") + (window.location.search || "");
+      window.location.replace(target);
+    })();
+  </script>
+</head>
+<body></body>
+</html>
