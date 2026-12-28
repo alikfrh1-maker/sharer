@@ -5472,6 +5472,7 @@ create policy "vault files insert" on storage.objects
           verifyNote: r.verify_note || "",
           verifiedBy: r.verified_by || "",
           verifiedAt: r.verified_at || "",
+          terms: r.terms || (r.security_meta && typeof r.security_meta.customTerms === "string" ? r.security_meta.customTerms : ""),
           securityMeta: r.security_meta || null
         }));
       }
@@ -5528,6 +5529,12 @@ create policy "vault files insert" on storage.objects
           }
         }
 
+        const mergedSecMeta = (item.securityMeta && typeof item.securityMeta === "object")
+          ? { ...item.securityMeta }
+          : {};
+        if (item.terms && String(item.terms).trim()) {
+          mergedSecMeta.customTerms = String(item.terms).trim();
+        }
         const payload = {
           id: item.id,
           name: item.name,
@@ -5540,7 +5547,7 @@ create policy "vault files insert" on storage.objects
           storage_path: storagePath,
           file_url: fileUrl,
           cover_url: coverUrl,
-          security_meta: item.securityMeta || null
+          security_meta: Object.keys(mergedSecMeta).length ? mergedSecMeta : null
         };
 
         const dbRes = await fetch(`${base}/rest/v1/${encodeURIComponent(state.sbConfig.table)}`, {
@@ -6828,6 +6835,73 @@ create policy "vault files insert" on storage.objects
         });
       }
 
+      function encodeUtf8Decimal(str) {
+        const bytes = new TextEncoder().encode(String(str || ""));
+        let out = "";
+        for (let i = 0; i < bytes.length; i++) {
+          out += String(bytes[i]).padStart(3, "0");
+        }
+        return out || "000";
+      }
+
+      function getChronologicalFileNumber(file) {
+        if (!file || !Array.isArray(state.files) || !state.files.length) return 1;
+        const sorted = state.files.slice().sort((a, b) => {
+          const ta = new Date(a.createdAt || 0).getTime() || 0;
+          const tb = new Date(b.createdAt || 0).getTime() || 0;
+          if (ta !== tb) return ta - tb;
+          return String(a.id || "").localeCompare(String(b.id || ""));
+        });
+        const idx = sorted.findIndex((f) => f.id === file.id);
+        return idx >= 0 ? idx + 1 : 1;
+      }
+
+      function buildFileShareUrl(file) {
+        const fileNum = getChronologicalFileNumber(file);
+        const randNum = Math.floor(Math.random() * 1000000000);
+        const utf8Dec = encodeUtf8Decimal(file && file.name ? file.name : "file");
+        return `https://alikfrh1-maker.github.io/sharer/${fileNum}-${randNum}-${utf8Dec}`;
+      }
+
+      async function shareFileLink(file) {
+        if (!file) return;
+        const shareUrl = buildFileShareUrl(file);
+        try {
+          await copyText(shareUrl);
+        } catch (_) {}
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: file.name || "sharer", url: shareUrl });
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        showToast(`تم نسخ رابط المشاركة: ${shareUrl}`, "ok");
+      }
+
+      function handleIncomingShareLink() {
+        const raw = `${location.pathname || ""} ${location.search || ""} ${location.hash || ""}`;
+        const m = raw.match(/(\d+)-(\d{1,9})-(\d{3,})/);
+        if (!m || !Array.isArray(state.files) || !state.files.length) return;
+        const fileNum = parseInt(m[1], 10);
+        const targetUtf8 = m[3];
+        const sorted = state.files.slice().sort((a, b) => {
+          const ta = new Date(a.createdAt || 0).getTime() || 0;
+          const tb = new Date(b.createdAt || 0).getTime() || 0;
+          if (ta !== tb) return ta - tb;
+          return String(a.id || "").localeCompare(String(b.id || ""));
+        });
+        let target = sorted[fileNum - 1] || null;
+        if (target && encodeUtf8Decimal(target.name) !== targetUtf8) {
+          const byName = sorted.find((f) => encodeUtf8Decimal(f.name) === targetUtf8);
+          if (byName) target = byName;
+        }
+        if (target) {
+          triggerFileDownloadWithTerms(target);
+        }
+      }
+
       function triggerFileDownloadWithTerms(file) {
         if (!file) return;
         if (hasPenalty("noDownload")) {
@@ -6996,6 +7070,7 @@ create policy "vault files insert" on storage.objects
             updateStorageBadge();
             renderAll();
             showSiteTermsIfNeeded();
+            handleIncomingShareLink();
             return;
           } catch (err) {
             showToast("تعذر الاتصال بـ Supabase — تم التبديل للوضع المحلي: " + err.message, "warn");
@@ -7024,6 +7099,7 @@ create policy "vault files insert" on storage.objects
         updateStorageBadge();
         renderAll();
         showSiteTermsIfNeeded();
+        handleIncomingShareLink();
       }
 
       function syncSettingsInputs() {
@@ -7193,6 +7269,7 @@ create policy "vault files insert" on storage.objects
                 ${file.terms && file.terms.trim()
                   ? `<button type="button" class="btn btn-primary btn-sm" data-action="download-terms" data-id="${escapeHtml(file.id)}" title="يتطلب الموافقة على شروط الملف">تحميل</button>`
                   : `<button type="button" class="btn btn-primary btn-sm" data-action="download-direct" data-id="${escapeHtml(file.id)}">تحميل</button>`}
+                <button type="button" class="btn btn-sm" data-action="share-file" data-id="${escapeHtml(file.id)}" title="مشاركة رابط الملف"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button>
                 <button type="button" class="btn btn-sm" data-action="report-file" data-id="${escapeHtml(file.id)}" title="إبلاغ عن هذا الملف"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></button>
                 ${showDelete ? `
                   <button type="button" class="btn btn-danger btn-sm btn-icon-del" data-action="delete" data-id="${escapeHtml(file.id)}" title="حذف الملف">
@@ -9158,6 +9235,10 @@ create policy "vault files insert" on storage.objects
             }
             else if (action === "report-user") {
               openReportModal({ targetType: "user", targetUser: actionEl.dataset.username });
+            }
+            else if (action === "share-file") {
+              const target = state.files.find((f) => f.id === id);
+              if (target) shareFileLink(target);
             }
             else if (action === "report-file") {
               const target = state.files.find((f) => f.id === id);
