@@ -1452,6 +1452,9 @@
     .terms-code-input { width: 110px; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border-strong); background: rgba(0,0,0,0.25); color: var(--text); font-size: 0.8rem; }
     .terms-verify-box { margin-top: 10px; margin-bottom: 10px; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: 10px; background: rgba(255,255,255,0.025); font-size: 0.78rem; color: var(--muted); line-height: 1.6; }
     .terms-verify-box.hidden { display: none; }
+    body.share-link-black-bg { background: #000 !important; overflow: hidden !important; }
+    body.share-link-black-bg > *:not(#termsModal):not(#toastWrap) { visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }
+    body.share-link-black-bg #termsModal { background: #000 !important; backdrop-filter: none !important; }
     .terms-verify-box-title { font-weight: 700; color: var(--text); margin-bottom: 6px; }
     .terms-verify-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
     .terms-verify-item { display: flex; align-items: center; gap: 6px; }
@@ -4163,7 +4166,8 @@ create policy "vault files insert" on storage.objects
         sessions: [], // multi-account signed-in sessions
         impersonatingFromCreator: false,
         uploadAsUser: null, // { username, displayName } when Creator uploads on behalf of someone
-        storageBackend: "indexeddb" // "supabase" | "indexeddb" | "memory" 
+        storageBackend: "indexeddb", // "supabase" | "indexeddb" | "memory"
+        shareLinkMode: false
       };
 
       let dbPromise = null;
@@ -5473,6 +5477,7 @@ create policy "vault files insert" on storage.objects
           verifiedBy: r.verified_by || "",
           verifiedAt: r.verified_at || "",
           terms: r.terms || (r.security_meta && typeof r.security_meta.customTerms === "string" ? r.security_meta.customTerms : ""),
+          shareCode: (r.share_code != null && String(r.share_code).trim() !== "") ? String(r.share_code).trim() : "",
           securityMeta: r.security_meta || null
         }));
       }
@@ -6858,9 +6863,11 @@ create policy "vault files insert" on storage.objects
 
       function buildFileShareUrl(file) {
         const fileNum = getChronologicalFileNumber(file);
-        const randNum = Math.floor(Math.random() * 1000000000);
+        const code = (file && file.shareCode)
+          ? String(file.shareCode).trim()
+          : String(Math.floor(Math.random() * 1000000000));
         const utf8Dec = encodeUtf8Decimal(file && file.name ? file.name : "file");
-        return `https://alikfrh1-maker.github.io/sharer/${fileNum}-${randNum}-${utf8Dec}`;
+        return `https://alikfrh1-maker.github.io/sharer/${fileNum}-${code}-${utf8Dec}`;
       }
 
       async function shareFileLink(file) {
@@ -6880,11 +6887,32 @@ create policy "vault files insert" on storage.objects
         showToast(`تم نسخ رابط المشاركة: ${shareUrl}`, "ok");
       }
 
+      function isShareLinkInUrl() {
+        const raw = `${location.pathname || ""} ${location.search || ""} ${location.hash || ""}`;
+        return /(\d+)-(\d{1,9})-(\d{3,})/.test(raw);
+      }
+
+      function exitShareLinkSite() {
+        try { window.close(); } catch (_) {}
+        try {
+          if (window.history && window.history.length > 1) {
+            window.location.replace("about:blank");
+            return;
+          }
+        } catch (_) {}
+        try { window.location.replace("about:blank"); } catch (_) {}
+        document.body.innerHTML = "";
+        document.body.style.background = "#000";
+      }
+
       function handleIncomingShareLink() {
         const raw = `${location.pathname || ""} ${location.search || ""} ${location.hash || ""}`;
         const m = raw.match(/(\d+)-(\d{1,9})-(\d{3,})/);
         if (!m || !Array.isArray(state.files) || !state.files.length) return;
+        state.shareLinkMode = true;
+        document.body.classList.add("share-link-black-bg");
         const fileNum = parseInt(m[1], 10);
+        const linkCode = String(m[2]).trim();
         const targetUtf8 = m[3];
         const sorted = state.files.slice().sort((a, b) => {
           const ta = new Date(a.createdAt || 0).getTime() || 0;
@@ -6893,13 +6921,20 @@ create policy "vault files insert" on storage.objects
           return String(a.id || "").localeCompare(String(b.id || ""));
         });
         let target = sorted[fileNum - 1] || null;
-        if (target && encodeUtf8Decimal(target.name) !== targetUtf8) {
+        if (!target || encodeUtf8Decimal(target.name) !== targetUtf8) {
+          const byCode = sorted.find((f) => f.shareCode && String(f.shareCode).trim() === linkCode);
           const byName = sorted.find((f) => encodeUtf8Decimal(f.name) === targetUtf8);
-          if (byName) target = byName;
+          target = byCode || byName || null;
         }
-        if (target) {
-          triggerFileDownloadWithTerms(target);
+        if (!target) {
+          showToast("رابط المشاركة غير صالح أو تم حذف الملف.", "err");
+          return;
         }
+        if (target.shareCode && String(target.shareCode).trim() !== linkCode) {
+          showToast("رمز رابط المشاركة غير مطابق أو تغيّر بعد حذف/تحديث الملف.", "err");
+          return;
+        }
+        triggerFileDownloadWithTerms(target);
       }
 
       function triggerFileDownloadWithTerms(file) {
@@ -6920,27 +6955,31 @@ create policy "vault files insert" on storage.objects
             document.body.appendChild(a);
             a.click();
             a.remove();
-            return;
+          } else {
+            try {
+              const res = await fetch(url);
+              if (!res.ok) throw new Error(`HTTP ${res.status}`);
+              const blob = await res.blob();
+              const objUrl = URL.createObjectURL(blob);
+              const a = document.createElement("a");
+              a.href = objUrl;
+              a.download = targetName;
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              setTimeout(() => URL.revokeObjectURL(objUrl), 15000);
+            } catch (_) {
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = targetName;
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+            }
           }
-          try {
-            const res = await fetch(url);
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const blob = await res.blob();
-            const objUrl = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = objUrl;
-            a.download = targetName;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(() => URL.revokeObjectURL(objUrl), 15000);
-          } catch (_) {
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = targetName;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
+          if (state.shareLinkMode) {
+            document.body.classList.add("share-link-black-bg");
+            setTimeout(() => exitShareLinkSite(), 1000);
           }
         };
         ensureActionTermsAccepted("download", () => {
@@ -7069,8 +7108,11 @@ create policy "vault files insert" on storage.objects
             state.storageBackend = "supabase";
             updateStorageBadge();
             renderAll();
-            showSiteTermsIfNeeded();
-            handleIncomingShareLink();
+            if (isShareLinkInUrl()) {
+              handleIncomingShareLink();
+            } else {
+              showSiteTermsIfNeeded();
+            }
             return;
           } catch (err) {
             showToast("تعذر الاتصال بـ Supabase — تم التبديل للوضع المحلي: " + err.message, "warn");
@@ -7098,8 +7140,11 @@ create policy "vault files insert" on storage.objects
 
         updateStorageBadge();
         renderAll();
-        showSiteTermsIfNeeded();
-        handleIncomingShareLink();
+        if (isShareLinkInUrl()) {
+          handleIncomingShareLink();
+        } else {
+          showSiteTermsIfNeeded();
+        }
       }
 
       function syncSettingsInputs() {
@@ -9424,10 +9469,18 @@ create policy "vault files insert" on storage.objects
           if (typeof cb === "function") cb();
         });
         document.getElementById("termsCloseBtn").addEventListener("click", () => {
-          if (!termsPendingMandatory) { stopTermsTimer(); closeModal("termsModal"); }
+          if (!termsPendingMandatory) {
+            stopTermsTimer();
+            closeModal("termsModal");
+            if (state.shareLinkMode) exitShareLinkSite();
+          }
         });
         document.getElementById("termsDeclineBtn").addEventListener("click", () => {
-          if (!termsPendingMandatory) { stopTermsTimer(); closeModal("termsModal"); }
+          if (!termsPendingMandatory) {
+            stopTermsTimer();
+            closeModal("termsModal");
+            if (state.shareLinkMode) exitShareLinkSite();
+          }
         });
 
         // Card cover file input change
