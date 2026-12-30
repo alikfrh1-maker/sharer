@@ -5518,21 +5518,36 @@ create policy "vault files insert" on storage.objects
         return h;
       }
 
-      async function sbRpc(fnName, params = {}) {
+      async function sbRpcDetailed(fnName, params = {}) {
         const base = sbCleanUrl();
-        if (!base || !state.sbConfig.key) return null;
+        if (!base || !state.sbConfig.key) {
+          return { ok: false, status: 0, code: "NO_CONFIG", data: null, error: "إعدادات Supabase غير متوفرة." };
+        }
         try {
           const res = await fetch(`${base}/rest/v1/rpc/${encodeURIComponent(fnName)}`, {
             method: "POST",
             headers: sbHeaders({ "Content-Type": "application/json" }),
             body: JSON.stringify(params)
           });
-          if (!res.ok) return null;
-          const txt = await res.text();
-          return txt ? JSON.parse(txt) : true;
-        } catch (_) {
-          return null;
+          const raw = await res.text();
+          let parsed = null;
+          if (raw) {
+            try { parsed = JSON.parse(raw); } catch (_) { parsed = null; }
+          }
+          if (!res.ok) {
+            const msg = (parsed && (parsed.message || parsed.error || parsed.details || parsed.hint)) || raw || `HTTP ${res.status}`;
+            const code = (parsed && parsed.code) ? String(parsed.code) : "";
+            return { ok: false, status: res.status, code, data: parsed, error: String(msg).slice(0, 260) };
+          }
+          return { ok: true, status: res.status, code: "", data: raw ? parsed : true, error: "" };
+        } catch (err) {
+          return { ok: false, status: 0, code: "NETWORK", data: null, error: err && err.message ? err.message : "خطأ في الاتصال بالخادم." };
         }
+      }
+
+      async function sbRpc(fnName, params = {}) {
+        const r = await sbRpcDetailed(fnName, params);
+        return r.ok ? r.data : null;
       }
 
       function sbRecordTermsAcceptance(scope, actionKey = "") {
@@ -5766,11 +5781,47 @@ create policy "vault files insert" on storage.objects
 
       async function sbDeleteItem(item) {
         const base = sbCleanUrl();
-        const res = await fetch(`${base}/rest/v1/${encodeURIComponent(state.sbConfig.table)}?id=eq.${encodeURIComponent(item.id)}`, {
-          method: "DELETE",
-          headers: sbHeaders()
-        });
-        if (!res.ok) throw new Error(`فشل حذف السجل (${res.status})`);
+        if (!state.sandboxToken && state.currentUser && state.currentUser.username) {
+          await sbSandboxOpen(state.currentUser.username, true);
+        }
+        const sessionToken = String(state.sandboxToken || "").trim();
+        let deletedViaRpc = false;
+
+        if (sessionToken) {
+          const rpcCall = await sbRpcDetailed("delete_vault_item", {
+            p_id: String(item.id),
+            p_session_token: sessionToken
+          });
+          if (!rpcCall.ok) {
+            const rpcMissing = rpcCall.status === 404 || rpcCall.code === "PGRST202";
+            if (!rpcMissing) {
+              throw new Error(`خطأ delete_vault_item (${rpcCall.status || "RPC"}): ${rpcCall.error}`);
+            }
+          } else if (rpcCall.data && typeof rpcCall.data === "object") {
+            if (rpcCall.data.ok === true && rpcCall.data.deleted === true) {
+              deletedViaRpc = true;
+            } else {
+              throw new Error(rpcCall.data.error || "تم رفض الحذف من السيرفر (تحقق من صلاحيات الكريتور أو جلسة الساندبوكس).");
+            }
+          }
+        }
+
+        if (!deletedViaRpc) {
+          const res = await fetch(`${base}/rest/v1/${encodeURIComponent(state.sbConfig.table)}?id=eq.${encodeURIComponent(item.id)}`, {
+            method: "DELETE",
+            headers: sbHeaders({ "Prefer": "return=representation" })
+          });
+          if (!res.ok) throw new Error(`فشل حذف السجل (${res.status})`);
+          const deletedRows = await res.json().catch(() => []);
+          if (!Array.isArray(deletedRows) || deletedRows.length === 0) {
+            throw new Error(
+              sessionToken
+                ? "لم يتم حذف الملف من Supabase — دالة delete_vault_item غير موجودة في SQL أو RLS منع الحذف."
+                : "لم يتم حذف الملف من Supabase — جلسة الساندبوكس لم تُفتح."
+            );
+          }
+        }
+
         if (item.storagePath) {
           const bucket = encodeURIComponent(state.sbConfig.bucket);
           await fetch(`${base}/storage/v1/object/${bucket}/${item.storagePath.split("/").map(encodeURIComponent).join("/")}`, {
@@ -7314,6 +7365,7 @@ create policy "vault files insert" on storage.objects
             state.sessions.push({ ...verified });
           }
           await persistSessionsListForever();
+          sbSandboxOpen(verified.username, true).catch(() => {});
         } else {
           state.currentUser = null;
           try { localStorage.removeItem(STORAGE_SESSION_KEY); } catch (_) { /* noop */ }
@@ -9543,6 +9595,7 @@ create policy "vault files insert" on storage.objects
                 : { ...targetSess };
               state.impersonatingFromCreator = false;
               persistSessionForever(state.currentUser);
+              sbSandboxOpen(state.currentUser.username, true).catch(() => {});
               updateAuthUI();
               renderAll();
               showToast(`Switched to @${state.currentUser.username}`, "ok");
@@ -10309,6 +10362,7 @@ const accounts = getAccounts();
           state.currentUser = { username: cr.username, displayName: cr.displayName, role: "creator" };
           state.impersonatingFromCreator = false;
           persistSessionForever(state.currentUser);
+          sbSandboxOpen(cr.username, true).catch(() => {});
           updateAuthUI();
           renderAll();
           closeModal("authModal");
