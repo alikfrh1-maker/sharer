@@ -5756,15 +5756,42 @@ create policy "vault files insert" on storage.objects
           security_meta: Object.keys(mergedSecMeta).length ? mergedSecMeta : null
         };
 
-        const dbRes = await fetch(`${base}/rest/v1/${encodeURIComponent(state.sbConfig.table)}`, {
-          method: "POST",
-          headers: sbHeaders({
-            "Content-Type": "application/json",
-            Prefer: "return=representation"
-          }),
-          body: JSON.stringify(payload)
-        });
-        if (!dbRes.ok) throw new Error(`فشل حفظ وصف الملف (${dbRes.status}): ${(await dbRes.text().catch(() => "")).slice(0, 160)}`);
+        if (!state.sandboxToken && state.currentUser && state.currentUser.username) {
+          await sbSandboxOpen(state.currentUser.username, true);
+        }
+        const sessionToken = String(state.sandboxToken || "").trim();
+        let insertedViaRpc = false;
+
+        if (sessionToken) {
+          const rpcCall = await sbRpcDetailed("insert_vault_item", {
+            p_payload: payload,
+            p_session_token: sessionToken
+          });
+          if (!rpcCall.ok) {
+            const rpcMissing = rpcCall.status === 404 || rpcCall.code === "PGRST202";
+            if (!rpcMissing) {
+              throw new Error(`خطأ insert_vault_item (${rpcCall.status || "RPC"}): ${rpcCall.error}`);
+            }
+          } else if (rpcCall.data && typeof rpcCall.data === "object") {
+            if (rpcCall.data.ok === true && rpcCall.data.inserted === true) {
+              insertedViaRpc = true;
+            } else {
+              throw new Error(rpcCall.data.error || "تم رفض رفع الملف من السيرفر (تحقق من الصلاحيات أو العقوبات).");
+            }
+          }
+        }
+
+        if (!insertedViaRpc) {
+          const dbRes = await fetch(`${base}/rest/v1/${encodeURIComponent(state.sbConfig.table)}`, {
+            method: "POST",
+            headers: sbHeaders({
+              "Content-Type": "application/json",
+              Prefer: "return=representation"
+            }),
+            body: JSON.stringify(payload)
+          });
+          if (!dbRes.ok) throw new Error(`فشل حفظ وصف الملف (${dbRes.status}): ${(await dbRes.text().catch(() => "")).slice(0, 160)}`);
+        }
 
         return { ...item, storagePath, dataUrl: fileUrl, coverUrl };
       }
