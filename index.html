@@ -4060,7 +4060,6 @@ create policy "vault files insert" on storage.objects
       const STORAGE_ACCOUNTS_KEY = "vault_accounts_v1";
       const CREATOR_USERNAME = "creator";
       const CREATOR_DISPLAY = "creator";
-      const CREATOR_DEFAULT_PASS = "134679";
       const STORAGE_SESSION_KEY = "vault_session_v1";
       const STORAGE_SESSIONS_LIST_KEY = "vault_sessions_list_v1";
       const STORAGE_TERMS_USERS_KEY = "vault_terms_accepted_users_v1";
@@ -5012,17 +5011,7 @@ create policy "vault files insert" on storage.objects
       async function ensureCreatorAccount() {
         const accounts = getAccounts();
         const exists = accounts.find((a) => a.username === CREATOR_USERNAME);
-        if (!exists) {
-          const passHash = await hashSecret(CREATOR_DEFAULT_PASS);
-          accounts.unshift({
-            username: CREATOR_USERNAME,
-            displayName: CREATOR_DISPLAY,
-            passHash,
-            role: "creator",
-            createdAt: new Date().toISOString()
-          });
-          await saveAccountsForever(accounts);
-        } else if (exists.role !== "creator" || exists.displayName !== CREATOR_DISPLAY) {
+        if (exists && (exists.role !== "creator" || exists.displayName !== CREATOR_DISPLAY)) {
           exists.role = "creator";
           exists.displayName = CREATOR_DISPLAY;
           await saveAccountsForever(accounts);
