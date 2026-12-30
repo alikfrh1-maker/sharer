@@ -4198,7 +4198,9 @@ create policy "vault files insert" on storage.objects
         impersonatingFromCreator: false,
         uploadAsUser: null, // { username, displayName } when Creator uploads on behalf of someone
         storageBackend: "indexeddb", // "supabase" | "indexeddb" | "memory"
-        shareLinkMode: false
+        shareLinkMode: false,
+        sandboxToken: "",
+        sandboxStep: "guest" 
       };
 
       let dbPromise = null;
@@ -5057,7 +5059,13 @@ create policy "vault files insert" on storage.objects
 
       async function ensureUserCertificateOnLogin(acc) {
         if (!acc || !acc.username) return false;
-        const res = await sbRpc("issue_user_certificate", { p_username: acc.username });
+        if (!state.sandboxToken) {
+          await sbSandboxOpen(acc.username, true);
+        }
+        const res = await sbRpc("issue_user_certificate", {
+          p_username: acc.username,
+          p_session_token: state.sandboxToken || ""
+        });
         if (res && res.issued && res.key) {
           downloadUserCertFile(acc.username, res.key, res.issued_at);
           showToast("تم إصدار وتحميل ملف الشهادة من السيرفر — احتفظ به لاسترداد الحساب!", "ok");
@@ -5534,7 +5542,85 @@ create policy "vault files insert" on storage.objects
           p_scope: String(scope || "site"),
           p_action: String(actionKey || "")
         }).catch(() => {});
+        if (state.sandboxToken && scope === "site") {
+          sbSandboxVerifyStep("terms_accepted", actionKey || "site");
+        }
       }
+
+      async function sbSandboxOpen(username = "", markAuthenticated = false) {
+        const uname = String(username || (state.currentUser ? state.currentUser.username : "guest")).trim() || "guest";
+        const res = await sbRpc("sandbox_open", {
+          p_username: uname,
+          p_mark_auth: Boolean(markAuthenticated)
+        });
+        if (res && res.session_token) {
+          state.sandboxToken = String(res.session_token);
+          state.sandboxStep = String(res.current_step || "guest");
+          return res;
+        }
+        return null;
+      }
+
+      async function sbSandboxVerifyStep(step, proof = "") {
+        if (!state.sandboxToken) return null;
+        const res = await sbRpc("sandbox_verify_step", {
+          p_session_token: state.sandboxToken,
+          p_step: String(step || ""),
+          p_proof: String(proof || "")
+        });
+        if (res && res.allowed === false) {
+          state.sandboxStep = String(res.rollback_step || "guest");
+          showToast(res.reason || "رفض السيرفر هذه الخطوة وتم إرجاعك للخطوة السابقة.", "err");
+          if (res.rollback_view && typeof switchView === "function") {
+            switchView(res.rollback_view, true);
+          }
+          return res;
+        }
+        if (res && res.current_step) state.sandboxStep = String(res.current_step);
+        return res;
+      }
+
+      async function sbSandboxCheckAccess(viewName) {
+        if (!state.sandboxToken) return true;
+        const res = await sbRpc("sandbox_check_access", {
+          p_session_token: state.sandboxToken,
+          p_view: String(viewName || "discover")
+        });
+        if (res && res.allowed === false) {
+          state.sandboxStep = String(res.rollback_step || "guest");
+          showToast(res.reason || "السيرفر لم يؤكد الخطوة المطلوبة — تم إرجاعك.", "err");
+          if (res.rollback_view && typeof switchView === "function") {
+            switchView(res.rollback_view, true);
+          }
+          return false;
+        }
+        return true;
+      }
+
+      function sbSandboxClose(useBeacon = false) {
+        if (!state.sandboxToken) return;
+        const tok = state.sandboxToken;
+        state.sandboxToken = "";
+        state.sandboxStep = "guest";
+        const base = sbCleanUrl();
+        if (!base || !state.sbConfig.key) return;
+        const url = `${base}/rest/v1/rpc/sandbox_close`;
+        const body = JSON.stringify({ p_session_token: tok });
+        if (useBeacon) {
+          try {
+            fetch(url, {
+              method: "POST",
+              headers: sbHeaders({ "Content-Type": "application/json" }),
+              body,
+              keepalive: true
+            }).catch(() => {});
+            return;
+          } catch (_) {}
+        }
+        sbRpc("sandbox_close", { p_session_token: tok }).catch(() => {});
+      }
+
+      window.addEventListener("pagehide", () => sbSandboxClose(true));
 
       function sbCleanUrl() {
         return String(state.sbConfig.url || "").trim().replace(/\/+$/, "");
@@ -8559,8 +8645,11 @@ create policy "vault files insert" on storage.objects
         settings: "إعدادات السحابة والأمان"
       };
 
-      function switchView(viewName) {
+      function switchView(viewName, skipSandboxCheck = false) {
         if (!VIEW_TITLES[viewName]) return;
+        if (!skipSandboxCheck && state.sandboxToken && ["upload", "users", "settings", "messages", "reports"].includes(viewName)) {
+          sbSandboxCheckAccess(viewName).catch(() => {});
+        }
         if (viewName === "reports" && hasPenalty("noViewReports")) {
           showToast("حسابك معاقَب: ممنوع رؤية الإبلاغات.", "err");
           return;
@@ -10001,6 +10090,7 @@ create policy "vault files insert" on storage.objects
             showToast("كلمة المرور غير صحيحة.", "err");
             return;
           }
+          await sbSandboxOpen(acc.username, true);
           const certIssuedNow = await ensureUserCertificateOnLogin(acc);
           state.currentUser = { username: acc.username, displayName: acc.displayName, role: acc.role || "user" };
           state.impersonatingFromCreator = false;
@@ -10042,6 +10132,7 @@ create policy "vault files insert" on storage.objects
             showToast("ملف الشهادة غير مطابق لما هو محفوظ على السيرفر.", "err");
             return;
           }
+          await sbSandboxOpen(acc.username, true);
           state.currentUser = { username: acc.username, displayName: acc.displayName, role: acc.role || "user" };
           state.impersonatingFromCreator = false;
           persistSessionForever(state.currentUser);
@@ -10081,6 +10172,7 @@ const accounts = getAccounts();
           const newAcc = { username, displayName, passHash, createdAt: new Date().toISOString() };
           accounts.push(newAcc);
           await saveAccountsForever(accounts);
+          await sbSandboxOpen(newAcc.username, true);
           await ensureUserCertificateOnLogin(newAcc);
           const termsMap = safeLocalGet(STORAGE_TERMS_USERS_KEY, {}) || {};
           if (termsMap[username]) {
