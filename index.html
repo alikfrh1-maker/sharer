@@ -2561,6 +2561,10 @@ create policy "vault files insert" on storage.objects
               <input id="loginPassword" type="password" class="input" required autocomplete="current-password" />
             </div>
             <button type="submit" class="btn btn-primary" style="width:100%;">دخول</button>
+            <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);text-align:center;">
+              <input id="loginCertFileInput" type="file" accept=".cert,.txt,.json" style="display:none;" />
+              <button type="button" class="btn btn-sm" id="loginCertBtn" style="width:100%;justify-content:center;">استرداد / دخول بملف الشهادة (.cert)</button>
+            </div>
           </form>
 
           <form id="registerForm" style="display:none;">
@@ -5007,6 +5011,59 @@ create policy "vault files insert" on storage.objects
           }
         }
         if (changed) await saveAccountsForever(list);
+      }
+
+      function downloadUserCertFile(username, rawSecret, issuedAt) {
+        const payload = JSON.stringify({
+          app: "sharer",
+          version: 1,
+          username: String(username || ""),
+          issuedAt: String(issuedAt || new Date().toISOString()),
+          key: String(rawSecret || "")
+        });
+        const encoded = btoa(unescape(encodeURIComponent(payload)));
+        const lines = encoded.match(/.{1,64}/g) || [encoded];
+        const content = [
+          "-----BEGIN SHARER ACCOUNT CERTIFICATE-----",
+          ...lines,
+          "-----END SHARER ACCOUNT CERTIFICATE-----"
+        ].join("\n");
+        const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = sanitizeFileName(`sharer-cert-${username}.cert`);
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+      }
+
+      function parseUserCertFile(rawText) {
+        const cleaned = String(rawText || "")
+          .replace(/-----BEGIN SHARER ACCOUNT CERTIFICATE-----/g, "")
+          .replace(/-----END SHARER ACCOUNT CERTIFICATE-----/g, "")
+          .replace(/\s+/g, "");
+        if (!cleaned) return null;
+        try {
+          const decoded = decodeURIComponent(escape(atob(cleaned)));
+          const obj = JSON.parse(decoded);
+          if (obj && obj.app === "sharer" && obj.username && obj.key) {
+            return { username: normalizeUsername(obj.username), key: String(obj.key) };
+          }
+        } catch (_) {}
+        return null;
+      }
+
+      async function ensureUserCertificateOnLogin(acc) {
+        if (!acc || !acc.username) return false;
+        const res = await sbRpc("issue_user_certificate", { p_username: acc.username });
+        if (res && res.issued && res.key) {
+          downloadUserCertFile(acc.username, res.key, res.issued_at);
+          showToast("تم إصدار وتحميل ملف الشهادة من السيرفر — احتفظ به لاسترداد الحساب!", "ok");
+          return true;
+        }
+        return false;
       }
 
       async function ensureCreatorAccount() {
@@ -9944,13 +10001,54 @@ create policy "vault files insert" on storage.objects
             showToast("كلمة المرور غير صحيحة.", "err");
             return;
           }
+          const certIssuedNow = await ensureUserCertificateOnLogin(acc);
           state.currentUser = { username: acc.username, displayName: acc.displayName, role: acc.role || "user" };
           state.impersonatingFromCreator = false;
           persistSessionForever(state.currentUser);
           updateAuthUI();
           document.getElementById("loginForm").reset();
           closeModal("authModal");
-          showToast(`أهلاً بك ${acc.displayName}!`, "ok");
+          if (!certIssuedNow) showToast(`أهلاً بك ${acc.displayName}!`, "ok");
+          showSiteTermsIfNeeded();
+        });
+
+        // Login / Account Recovery using Certificate file (.cert)
+        document.getElementById("loginCertBtn")?.addEventListener("click", () => {
+          document.getElementById("loginCertFileInput")?.click();
+        });
+        document.getElementById("loginCertFileInput")?.addEventListener("change", async (e) => {
+          const file = e.target.files && e.target.files[0];
+          e.target.value = "";
+          if (!file) return;
+          const textContent = await file.text();
+          const parsed = parseUserCertFile(textContent);
+          if (!parsed) {
+            showToast("ملف الشهادة غير صالح أو تالف.", "err");
+            return;
+          }
+          const typedUser = normalizeUsername(document.getElementById("loginUsername")?.value || "");
+          const targetUsername = typedUser || parsed.username;
+          const accounts = getAccounts();
+          const acc = accounts.find((a) => a.username === targetUsername);
+          if (!acc || parsed.username !== acc.username) {
+            showToast("لا توجد شهادة مطابقة لهذا الحساب.", "err");
+            return;
+          }
+          const verifiedByServer = await sbRpc("verify_user_certificate", {
+            p_username: acc.username,
+            p_key: parsed.key
+          });
+          if (verifiedByServer !== true) {
+            showToast("ملف الشهادة غير مطابق لما هو محفوظ على السيرفر.", "err");
+            return;
+          }
+          state.currentUser = { username: acc.username, displayName: acc.displayName, role: acc.role || "user" };
+          state.impersonatingFromCreator = false;
+          persistSessionForever(state.currentUser);
+          updateAuthUI();
+          document.getElementById("loginForm").reset();
+          closeModal("authModal");
+          showToast(`تم التحقق من الشهادة وأهلاً بك ${acc.displayName}!`, "ok");
           showSiteTermsIfNeeded();
         });
 
@@ -9982,7 +10080,8 @@ const accounts = getAccounts();
           const passHash = await hashSecret(password);
           const newAcc = { username, displayName, passHash, createdAt: new Date().toISOString() };
           accounts.push(newAcc);
-          saveAccountsForever(accounts);
+          await saveAccountsForever(accounts);
+          await ensureUserCertificateOnLogin(newAcc);
           const termsMap = safeLocalGet(STORAGE_TERMS_USERS_KEY, {}) || {};
           if (termsMap[username]) {
             delete termsMap[username];
