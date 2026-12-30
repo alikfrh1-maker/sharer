@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob: https://nsfnixhzuoxosyizsxvi.supabase.co; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://nsfnixhzuoxosyizsxvi.supabase.co https:; media-src 'self' data: blob: https://nsfnixhzuoxosyizsxvi.supabase.co; connect-src 'self' https://nsfnixhzuoxosyizsxvi.supabase.co wss://nsfnixhzuoxosyizsxvi.supabase.co; object-src 'none'; base-uri 'self';" />
   <title>sharer</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%231d2024%22%20stroke%3D%22%23535d6b%22%20stroke-width%3D%223%22%2F%3E%3Cline%20x1%3D%2221%22%20y1%3D%2232%22%20x2%3D%2243%22%20y2%3D%2219%22%20stroke%3D%22%23eef0f3%22%20stroke-width%3D%224.5%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%2221%22%20y1%3D%2232%22%20x2%3D%2243%22%20y2%3D%2245%22%20stroke%3D%22%23eef0f3%22%20stroke-width%3D%224.5%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2232%22%20r%3D%228%22%20fill%3D%22%23d49b38%22%2F%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2218%22%20r%3D%227%22%20fill%3D%22%236894bf%22%2F%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2246%22%20r%3D%227%22%20fill%3D%22%236894bf%22%2F%3E%3C%2Fsvg%3E" />
   <style>
@@ -5452,6 +5453,32 @@ create policy "vault files insert" on storage.objects
         return h;
       }
 
+      async function sbRpc(fnName, params = {}) {
+        const base = sbCleanUrl();
+        if (!base || !state.sbConfig.key) return null;
+        try {
+          const res = await fetch(`${base}/rest/v1/rpc/${encodeURIComponent(fnName)}`, {
+            method: "POST",
+            headers: sbHeaders({ "Content-Type": "application/json" }),
+            body: JSON.stringify(params)
+          });
+          if (!res.ok) return null;
+          const txt = await res.text();
+          return txt ? JSON.parse(txt) : true;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function sbRecordTermsAcceptance(scope, actionKey = "") {
+        const uname = state.currentUser ? state.currentUser.username : "guest";
+        sbRpc("log_terms_acceptance", {
+          p_username: uname,
+          p_scope: String(scope || "site"),
+          p_action: String(actionKey || "")
+        }).catch(() => {});
+      }
+
       function sbCleanUrl() {
         return String(state.sbConfig.url || "").trim().replace(/\/+$/, "");
       }
@@ -6222,6 +6249,7 @@ create policy "vault files insert" on storage.objects
               map[state.currentUser.username] = new Date().toISOString();
               safeLocalSet(STORAGE_TERMS_USERS_KEY, map);
               idbMetaSet(STORAGE_TERMS_USERS_KEY, map);
+              sbRecordTermsAcceptance("site", "entry");
               showToast("شكراً لموافقتك — لن تظهر لك هذه الشروط مجدداً في هذا الحساب.", "ok");
             }
           });
@@ -6234,6 +6262,7 @@ create policy "vault files insert" on storage.objects
             agreeText: getLangPack().termsAgreeDefault,
             mandatory: true,
             onAccept: () => {
+              sbRecordTermsAcceptance("site", "guest_entry");
               showToast("تمت الموافقة على شروط الاستخدام.", "ok");
             }
           });
@@ -6268,6 +6297,7 @@ create policy "vault files insert" on storage.objects
             next[key] = new Date().toISOString();
             safeLocalSet(STORAGE_UPLOAD_TERMS_KEY, next);
             idbMetaSet(STORAGE_UPLOAD_TERMS_KEY, next);
+            sbRecordTermsAcceptance("upload", "upload");
             onReady();
           }
         });
@@ -6820,10 +6850,16 @@ create policy "vault files insert" on storage.objects
         const def = ACTION_TERMS_DEFS[actionKey];
         if (!def) { onReady(); return; }
         const pack = def[state.lang] || def.en;
+        const sanitizeInlineTerms = (raw) =>
+          escapeHtml(String(raw || ""))
+            .replace(/&lt;strong&gt;/gi, "<strong>")
+            .replace(/&lt;\/strong&gt;/gi, "</strong>")
+            .replace(/&lt;code&gt;/gi, "<code>")
+            .replace(/&lt;\/code&gt;/gi, "</code>");
         const formatActionClause = (it) => {
           const m = String(it).match(/^([^:：]{2,60})([:：]\s*)([\s\S]*)$/);
-          if (m) return `<strong>${m[1]}${m[2]}</strong>${m[3]}`;
-          return String(it);
+          if (m) return `<strong>${escapeHtml(m[1])}${escapeHtml(m[2])}</strong>${sanitizeInlineTerms(m[3])}`;
+          return sanitizeInlineTerms(it);
         };
         const metaHtml = pack.meta ? `<p style="margin-bottom:8px;"><strong>${escapeHtml(pack.meta)}</strong></p>` : "";
         const htmlBody = `${metaHtml}<ol style="padding-inline-start:18px;display:flex;flex-direction:column;gap:6px;margin:0;">${pack.items.map((it) => `<li>${formatActionClause(it)}</li>`).join("")}</ol>`;
@@ -6851,6 +6887,7 @@ create policy "vault files insert" on storage.objects
             next[key] = new Date().toISOString();
             safeLocalSet(STORAGE_ACTION_TERMS_KEY, next);
             idbMetaSet(STORAGE_ACTION_TERMS_KEY, next);
+            sbRecordTermsAcceptance("action", actionKey);
             onReady();
           }
         });
