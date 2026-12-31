@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+https://github.com/alikfrh1-maker/sharer/nsitemap.xml
